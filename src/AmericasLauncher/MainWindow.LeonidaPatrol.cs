@@ -159,7 +159,7 @@ public partial class MainWindow
             ZipFile.ExtractToDirectory(zipPath, extractDir, overwriteFiles: true);
             foreach (var (_, dir) in picked)
             {
-                foreach (var sub in new[] { "scripts", "mods" })
+                foreach (var sub in new[] { "scripts", "plugins", "mods" })
                 {
                     var srcSub = Path.Combine(extractDir, sub);
                     if (!Directory.Exists(srcSub)) continue;
@@ -197,6 +197,19 @@ public partial class MainWindow
             var assets = Path.Combine(dir, "scripts", "leonida_patrol");
             try { if (File.Exists(script)) File.Delete(script); } catch { }
             try { if (Directory.Exists(assets)) Directory.Delete(assets, recursive: true); } catch { }
+
+            var libDir = Path.Combine(dir, "scripts", "lib");
+            if (Directory.Exists(libDir))
+            {
+                foreach (var f in Directory.EnumerateFiles(libDir, "leonida_patrol_*.luau"))
+                    try { File.Delete(f); } catch { }
+            }
+
+            foreach (var asi in new[] { "leonida_native.asi", "leonida_rs.asi", "leonida_ui.asi" })
+            {
+                var p = Path.Combine(dir, "plugins", asi);
+                try { if (File.Exists(p)) File.Delete(p); } catch { }
+            }
         }
         LeonidaPatrolLogText.Text = "Removed Leonida Patrol from installed runners.";
         RefreshLeonidaPatrol();
