@@ -96,11 +96,16 @@ public partial class MainWindow
         ];
     }
 
-    private static BackupSource SuspectSaveSource(string label, bool native)
+    private BackupSource SuspectSaveSource(string label, bool native)
     {
+        if (!native)
+        {
+            var data = SuspectClassicDataDir();
+            return new(label, FindSavesFolderIn(data), data, false);
+        }
         var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        var altData = Path.Combine(local, native ? "suspect-native" : "suspect-classic", "data");
-        var pkgData = Path.Combine(native ? SuspectPackage.NativeDir : SuspectPackage.ClassicDir, "data");
+        var altData = Path.Combine(local, "suspect-native", "data");
+        var pkgData = Path.Combine(SuspectPackage.NativeDir, "data");
         var altSaves = FindSavesFolderIn(altData);
         if (altSaves != null) return new(label, altSaves, altData, false);
         var pkgSaves = FindSavesFolderIn(pkgData);

@@ -78,10 +78,10 @@ public partial class MainWindow
 
         if (sourceId == RunnerIds.Suspect)
         {
+            if (!SuspectIsNative) return ResolveData(SuspectClassicDataDir(), forWrite);
             var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            var native = SuspectIsNative;
-            var altData = Path.Combine(local, native ? "suspect-native" : "suspect-classic", "data");
-            var pkgData = Path.Combine(SuspectPackage.DirFor(native), "data");
+            var altData = Path.Combine(local, "suspect-native", "data");
+            var pkgData = Path.Combine(SuspectPackage.NativeDir, "data");
             if (FindSavesFolderIn(altData) is { } altSaves) return altSaves;
             if (FindSavesFolderIn(pkgData) is { } pkgSaves) return pkgSaves;
             return forWrite ? ResolveData(altData, forWrite: true) : null;

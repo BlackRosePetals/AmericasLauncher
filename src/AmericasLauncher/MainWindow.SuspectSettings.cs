@@ -19,10 +19,21 @@ public partial class MainWindow
 
     private void SuspectGameSettings_Click(object sender, RoutedEventArgs e) => ShowSuspectGameSettings();
 
-    private static string SuspectSettingsPath(bool native)
+    /// <summary>Where Suspect Classic reads and writes its data. Launch Options win over the PC's variables, as they do when it starts.</summary>
+    private string SuspectClassicDataDir()
     {
+        var env = _launchStore.Get(RunnerIds.Suspect)?.Env;
+        return SuspectPackage.ClassicDataDir(
+            name => env?.TryGetValue(name, out var value) == true ? value : Environment.GetEnvironmentVariable(name),
+            Path.GetDirectoryName(SuspectPackage.ExePathFor(false)) ?? SuspectPackage.ClassicDir,
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+    }
+
+    private string SuspectSettingsPath(bool native)
+    {
+        if (!native) return Path.Combine(SuspectClassicDataDir(), "7952987A", "settings.ini");
         var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        var alt = Path.Combine(local, native ? "suspect-native" : "suspect-classic", "data", "7952987A", "settings.ini");
+        var alt = Path.Combine(local, "suspect-native", "data", "7952987A", "settings.ini");
         if (File.Exists(alt)) return alt;
         var primary = Path.Combine(SuspectPackage.DirFor(native), "data", "7952987A", "settings.ini");
         if (File.Exists(primary)) return primary;

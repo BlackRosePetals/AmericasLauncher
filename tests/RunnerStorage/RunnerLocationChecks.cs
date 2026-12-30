@@ -99,5 +99,39 @@ internal static class RunnerLocationChecks
         try { SuspectPackage.InstallExternalNative(download, suspect, "v3.2.0"); } catch (IOException) { refused = true; }
         Check(refused && File.ReadAllText(exe) == "modified executable", "external Native refuses a checksum mismatch");
         RunnerInstallPaths.Configure(null);
+        ClassicDataFolder();
+    }
+
+    // The engine picks its data folder itself. A launcher that looks elsewhere shows no saves and restores to a folder
+    // the game never reads.
+    private static void ClassicDataFolder()
+    {
+        using var f = new StorageFixture();
+        var exeDir = f.At("G", "Suspect", "classic");
+        var local = f.At("L");
+        var set = new Dictionary<string, string>();
+        string Data() => SuspectPackage.ClassicDataDir(name => set.GetValueOrDefault(name), exeDir, local);
+
+        f.Put(Path.Combine(local, "suspect-classic", "data", "7952987A", "saves", "save"));
+        Check(Data() == Path.Combine(local, "Suspect", "data"),
+            "Suspect Classic data is in its home, not beside a moved engine or in suspect-classic");
+
+        var old = Path.Combine(local, "VIctorySuspect");
+        f.Put(Path.Combine(old, "data", "7952987A", "saves", "save"));
+        Check(Data() == Path.Combine(old, "data"), "the home from before 3.0 is used until it is renamed");
+        f.Put(Path.Combine(local, "Suspect", "data", "7952987A", "saves", "save"));
+        f.Put(Path.Combine(local, "Suspect", "launcher", "home.lock"));
+        Check(Data() == Path.Combine(local, "Suspect", "data"), "a home that Suspect's launcher took wins over the earlier one");
+
+        set["VICTORY_SUSPECT_HOME"] = f.At("old-home");
+        Check(Data() == f.At("old-home", "data"), "the earlier home variable still works");
+        set["SUSPECT_HOME"] = f.At("home");
+        Check(Data() == f.At("home", "data"), "SUSPECT_HOME wins over the earlier variable");
+        Directory.CreateDirectory(Path.Combine(exeDir, "data"));
+        Check(Data() == Path.Combine(exeDir, "data"), "a data folder beside the engine wins over the home");
+        set["SUSPECT_DATA_DIR"] = f.At("chosen");
+        Check(Data() == f.At("chosen"), "SUSPECT_DATA_DIR wins over every other folder");
+        set["SUSPECT_DATA_DIR"] = "";
+        Check(Data() == Path.Combine(exeDir, "data"), "an empty variable counts as not set");
     }
 }
