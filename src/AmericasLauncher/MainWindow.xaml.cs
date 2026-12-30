@@ -193,7 +193,14 @@ public partial class MainWindow : Window
         Closing += (_, _) => FlushLaunchOptionsSave();
         Closing += (_, _) => PlayTimeCheckpoint();   // a runner still running: its time so far is kept
         Closed += (_, _) => { ThemeService.ThemeChanged -= OnThemeChanged; StopPlayTracking(); };
-        StateChanged += (_, _) => UpdateWindowCaption();
+        StateChanged += (_, _) =>
+        {
+            UpdateWindowCaption();
+            // Leaving the maximized state: a window that started maximized skipped the Loaded
+            // clamp, so fit the restored window now or its resize corners land off-screen.
+            if (_wasMaximized && WindowState == WindowState.Normal) ClampRestoredWindow();
+            _wasMaximized = WindowState == WindowState.Maximized;
+        };
         if (_config.StartMaximized)
         {
             WindowState = WindowState.Maximized;
@@ -2099,12 +2106,30 @@ public partial class MainWindow : Window
         if (RootGrid != null) RootGrid.LayoutTransform = new System.Windows.Media.ScaleTransform(pct / 100, pct / 100);
     }
 
-    /// <summary>The default 1600x900 window is taller than a 4K TV at 300% (about 1280x720 points): fit it to the work area.</summary>
+    /// <summary>The default 1600x900 window is taller than a 4K TV at 300% (about 1280x720 points): fit it to the work area.
+    /// A maximized window is skipped: its Width/Height are the maximized bounds, and writing those
+    /// into the window would make it restore at the size of the whole screen.</summary>
     private void ClampWindowToScreen()
     {
+        if (WindowState == WindowState.Maximized) return;
         var area = SystemParameters.WorkArea;
         if (Width > area.Width) Width = area.Width;
         if (Height > area.Height) Height = area.Height;
+    }
+
+    private bool _wasMaximized;
+
+    /// <summary>Leaving the maximized state: keep the restored window inside the work area. Its
+    /// restore placement can push the resize corners past the screen edge, leaving them unreachable.</summary>
+    private void ClampRestoredWindow()
+    {
+        ClampWindowToScreen();   // WindowState is Normal here, so the size clamp applies
+        var area = SystemParameters.WorkArea;
+        if (double.IsNaN(Left) || double.IsNaN(Top)) return;
+        if (Left + Width > area.Right) Left = Math.Max(area.Left, area.Right - Width);
+        if (Top + Height > area.Bottom) Top = Math.Max(area.Top, area.Bottom - Height);
+        if (Left < area.Left) Left = area.Left;
+        if (Top < area.Top) Top = area.Top;
     }
 
     private void Language_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
