@@ -97,7 +97,7 @@ public partial class MainWindow
             RunnerIds.WingVIn => ResolveData(WingVInService.SavesDir, forWrite),
             RunnerIds.ReVictory => ResolveData(Path.Combine(ReVictoryInstallFolder, "data"), forWrite),
             RunnerIds.MiniXs => ResolveData(Path.Combine(MiniXsService.Dir, "data"), forWrite),
-            RunnerIds.Bogdy => ResolveData(Path.Combine(BogdyPackage.RootFor(RunnerService.BogdyNvidia), "data"), forWrite),
+            RunnerIds.Bogdy => ResolveData(BogdyPackage.DataRootFor(RunnerService.BogdyNvidia), forWrite),
             RunnerIds.CnfOriginal => FindSavesFolderIn(Path.Combine(CnfOriginalFolder, "data")),
             RunnerIds.CnfCommunity => FindSavesFolderIn(Path.Combine(CnfCommunityFolder, "data")),
             RunnerIds.CnfGimzzy => FindSavesFolderIn(Path.Combine(GimzzyDataRoot, "data")),

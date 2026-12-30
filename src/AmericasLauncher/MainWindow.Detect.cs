@@ -53,8 +53,9 @@ public partial class MainWindow
             AddBuiltIn(RunnerRegistry.GetCnfRunner(cnf), () => Path.Combine(CnfFolderFor(cnf), "bin", "larp.exe"));
         foreach (var profile in _runnerRegistry.ExecutableProfiles)
             Add(profile.Id, DiscordBuildName(profile), () => RunnerService.ExePath(profile));
-        // Since V3.2 DELUXE Bogdy's game runs from the native folder, under the same exe name
+        // Since V3.2 DELUXE Bogdy's game runs from the native folder, under the same exe name.
         AddBuiltIn(BuiltInRunners.Bogdy, () => Path.Combine(BogdyPackage.NativeFolderFor(nvidia: false), BogdyPackage.Exe));
+        AddBuiltIn(BuiltInRunners.Bogdy, () => BogdyPackage.ExePathFor(nvidia: true));
         // Larp More Better runs larp.exe, or the engine build its launcher picks from bin
         if (LmbService.IsInstalled)
             foreach (var exe in new[] { "larp.exe", "larp-znver5.exe", "larp-alderlake.exe" })

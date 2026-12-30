@@ -90,9 +90,7 @@ public partial class MainWindow
             BogdyLog($"[ok] Installed release {release.Tag} in {BogdyPackage.RootFor(nvidia)}.");
             if (!wasInstalled)
             {
-                var dataDir = !nvidia && BogdyPackage.IsDeluxeInstalled()
-                    ? BogdyPackage.DeluxeDataRoot
-                    : Path.Combine(BogdyPackage.RootFor(nvidia), "data");
+                var dataDir = BogdyPackage.DataRootFor(nvidia);
                 _ = Dispatcher.BeginInvoke(() => OfferSaveCopyOnFirstInstall(BuiltInRunners.Bogdy.Title, dataDir, BogdyLog));
             }
             return true;
@@ -185,11 +183,48 @@ public partial class MainWindow
     private async Task BogdyNvidiaLaunchAsync(bool seriesX, CancellationToken ct)
     {
         var root = BogdyPackage.NvidiaRoot;
-        var cli = Path.Combine(root, BogdyPackage.NvidiaExe);
         var game = BogdyNvidiaGame;
         if (!File.Exists(game))
         {
             BogdyLog($"[!!] {game} was not found. Choose the game folder that holds it.");
+            return;
+        }
+        // v1.1.0-nvidia and newer ship scripts\PLAY_NVIDIA.ps1 + victory-nvidia.exe (no bogdy-cli.exe).
+        if (BogdyPackage.IsNvidiaNative(root))
+        {
+            var playNvPs1 = Path.Combine(root, "scripts", "PLAY_NVIDIA.ps1");
+            if (!File.Exists(playNvPs1))
+            {
+                BogdyLog($"[!!] scripts\\PLAY_NVIDIA.ps1 is not in {root}. Click Install / Update again.");
+                return;
+            }
+            var mode = BogdyPackage.PictureMode(!seriesX);
+            try
+            {
+                var ini = BogdyPackage.SettingsIniFor(nvidia: true);
+                if (File.Exists(ini))
+                {
+                    var text = File.ReadAllText(ini);
+                    var updated = System.Text.RegularExpressions.Regex.Replace(
+                        text, @"(?m)^([ \t]*picture_mode[ \t]*=[ \t]*)[^\r\n;#]*", "${1}" + mode);
+                    if (updated != text) File.WriteAllText(ini, updated);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            var shell = BogdyPackage.FindPowerShell();
+            var args = $"-NoProfile -ExecutionPolicy Bypass -File \"{playNvPs1}\" -GameDirectory \"{game}\" -NoConsole";
+            BogdyLog("\u001b[33mThe game is not frozen: shaders are being prepared before it starts. Keep the launcher open.\u001b[0m");
+            BogdyLog($"=== Running scripts\\PLAY_NVIDIA.ps1 ({mode}) ===");
+            // Match upstream nvnative.rs: drop inherited BOGDY_* and VICTORY_* variables.
+            var code = await ProcessRunner.RunAsync(shell, args, root, BogdyLog, ct, CleanBogdyEnvironment());
+            BogdyLog($"PLAY_NVIDIA.ps1 exited with code {code}.");
+            return;
+        }
+
+        var cli = Path.Combine(root, BogdyPackage.NvidiaExe);
+        if (!File.Exists(cli))
+        {
+            BogdyLog($"[!!] {BogdyPackage.NvidiaExe} is not in {root}. Click Install / Update again.");
             return;
         }
         var environment = BogdyNvidiaEnvironment();
@@ -247,19 +282,47 @@ public partial class MainWindow
         }
         var mode = BogdyPackage.PictureMode(ConsoleModeFor(profile) != "x");
         BogdyPackage.SaveConsole(mode);
-        var environment = new Dictionary<string, string?> { ["VICTORY_PICTURE_MODE"] = mode };
         if (File.Exists(play))
         {
+            var environment = new Dictionary<string, string?> { ["VICTORY_PICTURE_MODE"] = mode };
             BogdyLog($"=== Running {BogdyPackage.Play} ({mode}) ===");
             var code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{play}\"\"", BogdyPackage.Root, BogdyLog, ct, environment);
             BogdyLog($"{BogdyPackage.Play} exited with code {code}.");
         }
         else
         {
+            var gameFolder = _config.GameFolder;
+            if (string.IsNullOrWhiteSpace(gameFolder) || !Directory.Exists(gameFolder))
+            {
+                BogdyLog("[!!] Game folder is not set or does not exist. Choose it in Settings first.");
+                return;
+            }
+            var shell = BogdyPackage.FindPowerShell();
+            var isDeluxe = BogdyPackage.IsDeluxeInstalled();
+            if (isDeluxe) BogdyPackage.SeedDeluxeData(BogdyPackage.Root);
+            var psArgs = isDeluxe
+                ? $"-NoProfile -ExecutionPolicy Bypass -File \"{playPs1}\" -GameDirectory \"{gameFolder}\" -DataDirectory \"{BogdyPackage.DeluxeDataRoot}\" -LogDirectory \"{BogdyPackage.DeluxeLogsDir}\" -NoConsole -Console {mode}"
+                : $"-NoProfile -ExecutionPolicy Bypass -File \"{playPs1}\" -GameDirectory \"{gameFolder}\"";
+            var environment = isDeluxe
+                ? CleanBogdyEnvironment()
+                : new Dictionary<string, string?> { ["VICTORY_PICTURE_MODE"] = mode };
             BogdyLog($"=== Running scripts\\PLAY_AMD.ps1 ({mode}) ===");
-            var code = await ProcessRunner.RunAsync("powershell.exe", $"-NoProfile -ExecutionPolicy Bypass -File \"{playPs1}\"", BogdyPackage.Root, BogdyLog, ct, environment);
+            var code = await ProcessRunner.RunAsync(shell, psArgs, BogdyPackage.Root, BogdyLog, ct, environment);
             BogdyLog($"PLAY_AMD.ps1 exited with code {code}.");
         }
+    }
+
+    private static Dictionary<string, string?> CleanBogdyEnvironment()
+    {
+        var env = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        foreach (System.Collections.DictionaryEntry entry in Environment.GetEnvironmentVariables())
+        {
+            if (entry.Key is string key
+                && (key.StartsWith("BOGDY_", StringComparison.OrdinalIgnoreCase)
+                    || key.StartsWith("VICTORY_", StringComparison.OrdinalIgnoreCase)))
+                env[key] = null;
+        }
+        return env;
     }
 
     private void BogdyAddMod_Click(object sender, RoutedEventArgs e)

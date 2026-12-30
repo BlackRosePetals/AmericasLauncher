@@ -80,7 +80,7 @@ public partial class MainWindow
             RunnerSource(BuiltInRunners.Vodka, VodkaSavesFolder(), vodka ?? "Vodka's data folder (not set)", redirectedVodka != null),
             DataFolderSource(BuiltInRunners.VodkaRdna, FamilyDataFolder(RunnerIds.VodkaRdna)),
             DataFolderSource(BuiltInRunners.VodkaContinued, Path.Combine(RunnerService.VodkaContinuedRoot, "data")),
-            // Bogdy V3.2 DELUXE and newer use VIctoryBogdy\deluxe\data; older builds use the profile's data folder.
+            // Bogdy AMD (V3.2 DELUXE+ uses deluxe\data; older uses data) and NVIDIA (v1.1+ uses VIctoryBogdy-NVIDIA\nativa\data) stay separate.
             DataFolderSource(BuiltInRunners.Bogdy, bogdyData),
             DataFolderSource(BuiltInRunners.Lmb, Path.Combine(LmbService.Root, "data")),
             DataFolderSource(BuiltInRunners.ReVictory, Path.Combine(ReVIctoryLocalFolder, "data")),
@@ -93,6 +93,7 @@ public partial class MainWindow
             DataFolderSource(BuiltInRunners.WingVIn, WingVInService.SavesDir),
             SuspectSaveSource("Suspect Classic", native: false),
             SuspectSaveSource("Suspect Native", native: true),
+            new("VIctory - Bogdy (NVIDIA)", FindSavesFolderIn(BogdyPackage.DataRootFor(nvidia: true)), BogdyPackage.DataRootFor(nvidia: true), false),
         ];
     }
 

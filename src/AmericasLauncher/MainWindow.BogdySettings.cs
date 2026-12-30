@@ -167,8 +167,13 @@ public partial class MainWindow
         var path = BogdySettingsPath();
         if (!File.Exists(path))
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllText(path, "");
+            if (BogdyPackage.IsDeluxeInstalled())
+                BogdyPackage.SeedDeluxeData(BogdyPackage.Root);
+            if (!File.Exists(path))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.WriteAllText(path, "");
+            }
         }
         var text = File.ReadAllText(path);
         var cards = DetectBogdyCards();

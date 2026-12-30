@@ -84,7 +84,7 @@ public partial class MainWindow
 
         foreach (var t in ViseTargets())
         {
-            if (t.Runner.Id == RunnerIds.Suspect) continue;
+            if (t.Runner.Id is RunnerIds.Suspect or RunnerIds.Bogdy) continue;
             if (!ViseRunnerInstalled(t) || ViseRunnerDir(t) is not { } exeDir) continue;
             var id = t.Runner.Id;
             var folder = exeDir;
@@ -141,6 +141,12 @@ public partial class MainWindow
             Add(RunnerIds.Coroq, BuiltInRunners.Coroq.Title, CoroqService.Dir);
         if (WingVInService.IsInstalled)
             Add(RunnerIds.WingVIn, BuiltInRunners.WingVIn.Title, WingVInService.Dir, [WingVInService.CacheDir]);
+        if (File.Exists(BogdyPackage.ExePathFor(nvidia: false)))
+            Add(RunnerIds.Bogdy, "VIctory - Bogdy (AMD)", BogdyPackage.Root,
+                BogdyPackage.IsDeluxeInstalled() ? [BogdyPackage.DeluxeCacheRoot] : null);
+        if (File.Exists(BogdyPackage.ExePathFor(nvidia: true)))
+            Add(RunnerIds.Bogdy, "VIctory - Bogdy (NVIDIA)", BogdyPackage.NvidiaRoot,
+                BogdyPackage.IsNvidiaNative() ? [BogdyPackage.NvidiaNativeCacheRoot] : null);
 
         return list;
     }
