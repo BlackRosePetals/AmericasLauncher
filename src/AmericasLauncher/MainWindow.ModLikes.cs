@@ -174,21 +174,11 @@ public partial class MainWindow
 
     private static WrapPanel? FindActionWrapPanel(DependencyObject root)
     {
-        var count = VisualTreeHelper.GetChildrenCount(root);
-        // Logical tree works even when Border is Collapsed!
         foreach (var child in LogicalTreeHelper.GetChildren(root))
         {
             if (child is WrapPanel wp && wp.Children.OfType<Button>().Any())
                 return wp;
-            if (child is DependencyObject dep && FindActionWrapPanel(dep) is { } found)
-                return found;
-        }
-        for (var i = 0; i < count; i++)
-        {
-            var child = VisualTreeHelper.GetChild(root, i);
-            if (child is WrapPanel wp && wp.Children.OfType<Button>().Any())
-                return wp;
-            if (FindActionWrapPanel(child) is { } found)
+            if (child is FrameworkElement fe && FindActionWrapPanel(fe) is { } found)
                 return found;
         }
         return null;
