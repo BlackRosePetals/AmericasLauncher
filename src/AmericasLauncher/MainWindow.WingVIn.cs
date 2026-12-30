@@ -295,18 +295,24 @@ public partial class MainWindow
         DiscordRpcService.SetBuild(BuiltInRunners.WingVIn.Title);
         PlayTimeStart(BuiltInRunners.WingVIn);
         WingVInLog($"> \"{exe}\" {args}");
+        if (Environment.IsPrivilegedProcess)
+            WingVInLog("[!!] Americas Launcher is running as Administrator. WingVIn's graphics driver may hang or refuse to load when elevated — restart the launcher without Administrator rights.");
         HideRunProblem();
         var gameExe = Path.Combine(gameFolder, "game_scarlett_master.exe");
         var diagnosis = new RunDiagnosis(File.Exists(gameExe) ? gameExe : _config.GameExe);
         var source = _runnerLogs.Get(RunnerIds.WingVIn);
         void SetWingVInPrompt(string text) => Dispatcher.BeginInvoke(() => RunnerConsole.SetPromptFor(source, text));
         string? lastShown = null;
+        var driverCheckFailed = false;
         try
         {
             void Line(string line)
             {
                 WingVInLog(line);
                 diagnosis.Watch(line);
+                if (line.Contains("PengVIn's driver does not run here", StringComparison.OrdinalIgnoreCase)
+                    || line.Contains("graphics driver didn't load", StringComparison.OrdinalIgnoreCase))
+                    driverCheckFailed = true;
                 lastShown = null;
                 SetWingVInPrompt("");
             }
@@ -324,7 +330,16 @@ public partial class MainWindow
                 cts.Token,
                 partial: Partial);
             WingVInLog($"WingVIn.exe exited with code {code}.");
-            ShowRunProblem(diagnosis.Finish(code), WingVInLog);
+            var problem = driverCheckFailed || code == 11
+                ? new RunProblem(
+                    "WingVIn's graphics driver did not load (exit code 11).",
+                    "WingVIn's driver self-check (win-check --card) timed out or was refused. " +
+                    "1) Close Americas Launcher and start it WITHOUT Administrator rights. " +
+                    "2) Close overlay/capture apps (Overwolf, Medal, RTSS/Afterburner, OBS, Steam/Epic/GOG overlays). " +
+                    "3) Make sure you have an AMD RX 6000+ (RDNA 2/3/4) GPU with a recent Adrenalin driver and Resizable BAR (SAM) enabled in BIOS. " +
+                    "4) Check %LOCALAPPDATA%\\wingvin\\logs\\driver-check.txt for details.")
+                : diagnosis.Finish(code);
+            ShowRunProblem(problem, WingVInLog);
         }
         catch (OperationCanceledException)
         {
