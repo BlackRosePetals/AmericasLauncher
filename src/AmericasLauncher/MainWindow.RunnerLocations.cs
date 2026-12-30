@@ -59,28 +59,7 @@ public partial class MainWindow
         }
     }
 
-    private readonly HashSet<string> _acceptedDefaultLocations = new(StringComparer.OrdinalIgnoreCase);
-
-    // First installs offer a location search before any download starts.
-    private bool ConfirmFirstInstallLocation(string id)
-    {
-        var card = _runnerRegistry.Cards.FirstOrDefault(c => c.RunnerId == id);
-        if (card == null) return true;
-        var targets = RunnerLocationCatalog.For(card, StoragePaths, _config.GameFolder);
-        if (targets.Count == 0) return true;
-        var relevant = id == RunnerIds.Bogdy
-            ? targets.Where(t => t.Key == (RunnerService.BogdyNvidia ? RunnerInstallPaths.BogdyNvidiaKey : id))
-            : targets;
-        if (relevant.Any(t => _acceptedDefaultLocations.Contains(t.Key)
-                || RunnerInstallPaths.TryGet(t.Key, out _) || RunnerDirectoryDiscovery.Matches(t.Folder, t))) return true;
-        var answer = LocBox.Show("Choose a folder or search your drives for an existing installation first?\n\n" +
-            "Yes opens Runner locations. No continues with the current default.",
-            card.Title, MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
-        if (answer == MessageBoxResult.Yes) { ShowRunnerLocations(id); return false; }
-        if (answer != MessageBoxResult.No) return false;
-        foreach (var target in relevant) _acceptedDefaultLocations.Add(target.Key);
-        return true;
-    }
+    private bool ConfirmFirstInstallLocation(string id) => true;
 
 
     private string? ResolveRunnerLocationSelection(string folder, RunnerLocationTarget target, bool sharedParent = false)
