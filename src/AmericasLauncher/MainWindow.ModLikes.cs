@@ -79,8 +79,7 @@ public partial class MainWindow
             container.Children.Insert(0, _allModsSortedPanel);
         }
 
-        if (ModGroupAllTab?.IsChecked == true)
-            ApplyModGroupLayout(all: true);
+        ApplyModGroupLayout(all: ModGroupAllTab?.IsChecked == true);
 
         _ = RefreshModLikesFromServerAsync(force: true);
     }
@@ -233,9 +232,9 @@ public partial class MainWindow
             _modLikeInFlight.Remove(modId);
             foreach (var entry in _modLikeEntries.Where(e => e.ModId == modId))
                 UpdateModLikeVisual(entry);
-            // Keep the All list stable while clicking; re-sort when the user switches tabs or after server sync.
-            if (ModGroupAllTab?.IsChecked == true && !ModLikesService.IsConfigured)
-                ApplyModGroupLayout(all: true);
+            // Keep the list stable while clicking; re-sort when the user switches tabs or after server sync.
+            if (!ModLikesService.IsConfigured)
+                ApplyModGroupLayout(all: ModGroupAllTab?.IsChecked == true);
         }
     }
 
@@ -259,8 +258,7 @@ public partial class MainWindow
 
             foreach (var entry in _modLikeEntries)
                 UpdateModLikeVisual(entry);
-            if (ModGroupAllTab?.IsChecked == true)
-                ApplyModGroupLayout(all: true);
+            ApplyModGroupLayout(all: ModGroupAllTab?.IsChecked == true);
         }
         finally
         {
@@ -305,19 +303,21 @@ public partial class MainWindow
             _allModsSortedPanel.Visibility = Visibility.Collapsed;
             _allModsSortedPanel.Children.Clear();
 
-            // Restore only cards that were moved out of their original WrapPanel, in exact original XAML order.
-            foreach (var groupItems in _modLikeEntries
-                .Where(e => !ReferenceEquals(e.Pick.Parent, e.OriginalGroup))
-                .GroupBy(e => e.OriginalGroup))
+            // Return cards to their own group and sort each group by like count descending (ties keep original order).
+            foreach (var groupItems in _modLikeEntries.GroupBy(e => e.OriginalGroup))
             {
-                foreach (var item in groupItems.OrderBy(e => e.OriginalIndex))
+                var targetGroup = groupItems.Key;
+                var sortedGroup = groupItems
+                    .OrderByDescending(e => GetModLikeCount(e.ModId))
+                    .ThenBy(e => e.OriginalIndex)
+                    .ToList();
+
+                targetGroup.Children.Clear();
+                foreach (var item in sortedGroup)
                 {
-                    if (item.Pick.Parent is Panel p)
+                    if (item.Pick.Parent is Panel p && !ReferenceEquals(p, targetGroup))
                         p.Children.Remove(item.Pick);
-                    if (item.OriginalIndex >= 0 && item.OriginalIndex <= item.OriginalGroup.Children.Count)
-                        item.OriginalGroup.Children.Insert(item.OriginalIndex, item.Pick);
-                    else
-                        item.OriginalGroup.Children.Add(item.Pick);
+                    targetGroup.Children.Add(item.Pick);
                 }
             }
 
