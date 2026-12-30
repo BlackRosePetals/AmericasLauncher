@@ -11,14 +11,18 @@ internal sealed class RunnerStorageResolver(AppConfig config, string? dataHome =
     internal string Local(string name) =>
         Path.Combine(localHome ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), name);
 
-    internal string CnfDefault(CnfRunner runner) => runner switch
+    internal string CnfDefault(CnfRunner runner)
     {
-        CnfRunner.Original => Path.Combine(DataHome, "CNF-Larp"),
-        CnfRunner.Community => Path.Combine(DataHome, "CNF-Larp-Community"),
-        CnfRunner.Amd => Path.Combine(DataHome, "CNF-Larp-AMD"),
-        CnfRunner.Gimzzy => Local("gimzzylarp"),
-        _ => throw new ArgumentOutOfRangeException(nameof(runner))
-    };
+        var legacy = runner switch
+        {
+            CnfRunner.Original => Path.Combine(DataHome, "CNF-Larp"),
+            CnfRunner.Community => Path.Combine(DataHome, "CNF-Larp-Community"),
+            CnfRunner.Amd => Path.Combine(DataHome, "CNF-Larp-AMD"),
+            CnfRunner.Gimzzy => Local("gimzzylarp"),
+            _ => throw new ArgumentOutOfRangeException(nameof(runner))
+        };
+        return RunnerInstallPaths.DefaultDedicated(legacy);
+    }
 
     internal string CnfOverride(CnfRunner runner) => runner switch
     {
@@ -29,25 +33,30 @@ internal sealed class RunnerStorageResolver(AppConfig config, string? dataHome =
     };
 
     internal string CnfFolder(CnfRunner runner) =>
+        RunnerInstallPaths.TryGet(RunnerRegistry.CnfId(runner), out var path) ? path :
         string.IsNullOrWhiteSpace(CnfOverride(runner)) ? CnfDefault(runner) : CnfOverride(runner);
 
-    internal string FoxHoundRoot => string.IsNullOrWhiteSpace(config.FoxHoundFolder)
-        ? Path.Combine(DataHome, "AmericasLauncher", "foxhound") : config.FoxHoundFolder;
+    internal string FoxHoundRoot => RunnerInstallPaths.ResolveDedicated(RunnerIds.FoxHound,
+        Path.Combine(DataHome, "AmericasLauncher", "foxhound"), config.FoxHoundFolder);
 
-    internal string Executable(string id) => id switch
+    internal string Executable(string id)
     {
-        RunnerIds.Darner => InFolder(config.DarnerFolder, "darner.exe"),
-        RunnerIds.ReVictory => InFolder(config.ReVIctoryFolder, "victory.exe"),
-        RunnerIds.FoxHound => Path.Combine(FoxHoundRoot, "Foxhound.exe"),
-        _ => throw new ArgumentOutOfRangeException(nameof(id))
-    };
+        string Folder(string configured) => RunnerInstallPaths.TryGet(id, out var path) ? path : configured;
+        return id switch
+        {
+            RunnerIds.Darner => InFolder(Folder(config.DarnerFolder), "darner.exe"),
+            RunnerIds.ReVictory => InFolder(Folder(config.ReVIctoryFolder), "victory.exe"),
+            RunnerIds.FoxHound => Path.Combine(FoxHoundRoot, "Foxhound.exe"),
+            _ => throw new ArgumentOutOfRangeException(nameof(id))
+        };
+    }
 
     private static string InFolder(string folder, string name) =>
         string.IsNullOrWhiteSpace(folder) ? "" : Path.Combine(folder, name);
 
     private string LocalInstallation(string path)
     {
-        if (localHome == null) return path;
+        if (localHome == null || !string.IsNullOrWhiteSpace(RunnerService.CustomRunnersRoot)) return path;
         var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         var relative = Path.GetRelativePath(local, path);
         if (Path.IsPathRooted(relative) || relative == ".."
@@ -56,9 +65,10 @@ internal sealed class RunnerStorageResolver(AppConfig config, string? dataHome =
         return Local(relative);
     }
 
-    internal string CoroqRoot => LocalInstallation(CoroqService.Dir);
+    internal string CoroqRoot => RunnerInstallPaths.TryGet(RunnerIds.Coroq, out var coroq) ? coroq : LocalInstallation(CoroqService.Dir);
     internal string WingVInRoot => LocalInstallation(WingVInService.Dir);
-    internal string ContinuedRoot => LocalInstallation(RunnerService.VodkaContinuedRoot);
+    internal string ContinuedRoot => RunnerInstallPaths.TryGet(RunnerIds.VodkaContinued, out var continued)
+        ? continued : LocalInstallation(RunnerService.VodkaContinuedRoot);
 
     // Only scan for partial installations or retained player files if the usual EXE is absent.
     internal bool HasBuildFiles(string id, string folder)
@@ -94,8 +104,7 @@ internal sealed class RunnerStorageResolver(AppConfig config, string? dataHome =
     {
         var path = id switch
         {
-            RunnerIds.Darner => config.DarnerFolder,
-            RunnerIds.ReVictory => config.ReVIctoryFolder,
+            RunnerIds.Darner or RunnerIds.ReVictory => Path.GetDirectoryName(Executable(id)) ?? "",
             RunnerIds.FoxHound => FoxHoundRoot,
             RunnerIds.MiniXs => MiniXsService.Dir,
             RunnerIds.Vodka => RunnerService.VodkaReleaseDir,

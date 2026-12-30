@@ -22,13 +22,15 @@ internal static class BogdyPackage
     public const string VersionFile = "installed-version.txt";
 
     /// <summary>The installed package's folder: the only thing that stays after an install.</summary>
-    public static string Root => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VIctoryBogdy");
+    public static string Root => RunnerInstallPaths.ResolveDedicated(Models.RunnerIds.Bogdy,
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VIctoryBogdy"));
 
     public static string ExePath => Path.Combine(Root, Exe);
 
     public const string NvidiaExe = "bogdy-cli.exe";
     public const string NvidiaNewExe = "victory-nvidia.exe";
-    public static string NvidiaRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "victory-bogdy-n");
+    public static string NvidiaRoot => RunnerInstallPaths.ResolveDedicated(RunnerInstallPaths.BogdyNvidiaKey,
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "victory-bogdy-n"));
     public static string RootFor(bool nvidia) => nvidia ? NvidiaRoot : Root;
     public static string ExeFor(bool nvidia) => nvidia ? NvidiaExe : Exe;
     public static string ExePathFor(bool nvidia)
@@ -187,8 +189,14 @@ internal static class BogdyPackage
                          ?? throw new InvalidDataException(nvidia ? $"{NvidiaNewExe} / {NvidiaExe} is not in the package." : $"{ExeFor(nvidia)} is not in the package.");
 
             log($"Copying into {root}...");
+            RunnerPackage.RequireRealFolder(root);
             Directory.CreateDirectory(root);
+            foreach (var name in new[] { GameFolderFile, VersionFile })
+                if (new FileInfo(Path.Combine(root, name)).LinkTarget != null)
+                    throw new IOException("Cannot replace linked package metadata: " + name);
             var copied = Merge(source, root, log);
+            if (!nvidia && (RunnerInstallPaths.TryGet(Models.RunnerIds.Bogdy, out _) ||
+                !string.IsNullOrWhiteSpace(RunnerService.CustomRunnersRoot))) PreparePortableAmd(root);
             File.WriteAllText(Path.Combine(root, GameFolderFile), gameFolder);
             File.WriteAllText(Path.Combine(root, VersionFile), release.Tag);
             log($"{copied} file(s) copied; the player's data and mods are kept.");
@@ -199,6 +207,21 @@ internal static class BogdyPackage
             try { if (Directory.Exists(work)) Directory.Delete(work, recursive: true); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { log("Temporary files kept: " + work); }
         }
+    }
+
+    // The upstream script refers to LocalAppData for its working copies.
+    // Resolve those paths relative to the installed package when it is relocated.
+    internal static void PreparePortableAmd(string root)
+    {
+        var script = Path.Combine(root, "scripts", "PLAY_AMD.ps1");
+        if (!File.Exists(script)) return;
+        RunnerPackage.RequireRealFolder(Path.GetDirectoryName(script)!);
+        if (new FileInfo(script).LinkTarget != null) throw new IOException("Cannot change a linked script: " + script);
+        var original = File.ReadAllText(script);
+        var portable = original
+            .Replace("$mine = Join-Path $env:LOCALAPPDATA 'VIctoryBogdy\\deluxe'", "$mine = Join-Path $root 'deluxe'", StringComparison.Ordinal)
+            .Replace("$theirs = Join-Path $env:LOCALAPPDATA 'VIctoryBogdy\\data'", "$theirs = Join-Path $root 'data'", StringComparison.Ordinal);
+        if (portable != original) File.WriteAllText(script, portable, new UTF8Encoding(false));
     }
 
     /// <summary>The folder of the unpacked package: the one that holds its program (the zip's root or one folder below it).</summary>
@@ -222,6 +245,8 @@ internal static class BogdyPackage
             var top = rel.Split(Path.DirectorySeparatorChar)[0];
             var keepExisting = top.Equals("data", StringComparison.OrdinalIgnoreCase) || top.Equals("mods", StringComparison.OrdinalIgnoreCase);
             var dest = Path.Combine(target, rel);
+            RunnerPackage.RequireRealFolder(Path.GetDirectoryName(dest)!);
+            if (new FileInfo(dest).LinkTarget != null) throw new IOException("Cannot replace a linked file: " + dest);
             if (File.Exists(dest) && (keepExisting || SameContent(file, dest))) continue;
             Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
             File.Copy(file, dest, overwrite: true);

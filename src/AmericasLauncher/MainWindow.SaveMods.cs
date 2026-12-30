@@ -53,7 +53,7 @@ public partial class MainWindow
         catch { return false; }
     }
 
-    private string? DarnerDataHome() => DarnerFolders.Read(_config.DarnerFolder).Data;
+    private string? DarnerDataHome() => DarnerFolders.Read(DarnerInstallFolder).Data;
     private string? FindSavesFolder() => FindSavesFolderIn(DarnerDataHome());
 
     private static string FileListText(string root, out int count, bool filesOnly, bool topLevelOnly = false)
@@ -284,7 +284,7 @@ public partial class MainWindow
             CnfCommunityFolder, LmbService.Root, WingVInService.Dir, CnfAmdFolder, CnfGimzzyFolder, MiniXsService.Dir };
         var installation = Paths.IsPortable && AtOrUnder(folder, Paths.DataHome) ? null : AppContext.BaseDirectory;
         var protectedPaths = new[] { _config.GameFolder, _config.GameExe, Paths.Root, installation, VodkaDataHome(), RedirectedVodkaRoot(RuntimeVodkaProfile()),
-            _config.DarnerFolder, _config.ReVIctoryFolder, ReVIctoryLocalFolder, FoxHoundRoot,
+            DarnerInstallFolder, ReVictoryInstallFolder, ReVIctoryLocalFolder, FoxHoundRoot,
             RunnerService.CustomCacheRoot, RunnerService.CustomRunnersRoot,
             Environment.GetEnvironmentVariable("VICTORY_DATA_DIR"), Environment.GetEnvironmentVariable("DARNER_DATA_DIR"),
             Environment.GetEnvironmentVariable("LARP_DATA_DIR"), Environment.GetEnvironmentVariable("LARP_MNK_BINDINGS") };

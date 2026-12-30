@@ -70,6 +70,7 @@ public partial class MainWindow
     private async Task<bool> BogdyInstallAsync(BogdyPackage.Release? chosen, string? latestTag = null)
     {
         if (_bogdyBusy || _launchCts != null) return false;
+        if (!File.Exists(BogdyPackage.ExePathFor(RunnerService.BogdyNvidia)) && !ConfirmFirstInstallLocation(RunnerIds.Bogdy)) return false;
         if (!RequireGamePaths()) return false;
         _bogdyBusy = true;
         SetBusy(true);
@@ -140,7 +141,7 @@ public partial class MainWindow
         RunnerCheckButton.ToolTip = "Checks the newest VIctory - Bogdy release against the installed one. Nothing is downloaded.";
         BogdyGameSettingsButton.IsEnabled = true;
         var nvidia = RunnerService.BogdyNvidia;
-        var installed = BogdyPackage.InstalledTagFor(nvidia) != null && File.Exists(BogdyPackage.ExePathFor(nvidia));
+        var installed = File.Exists(BogdyPackage.ExePathFor(nvidia));
         InstallButton.Content = installed ? "↻  Update" : "⬇  Install";
         InstallButton.ToolTip = "Downloads the newest VIctory - Bogdy release and unpacks it into " + BogdyPackage.RootFor(nvidia) +
             ". Your saves, settings, data and mods are kept.";
@@ -228,6 +229,15 @@ public partial class MainWindow
         {
             BogdyLog($"[!!] {BogdyPackage.Play} is not in {BogdyPackage.Root}. Click Install / Update again.");
             return;
+        }
+        if (RunnerInstallPaths.TryGet(RunnerIds.Bogdy, out _) || !string.IsNullOrWhiteSpace(RunnerService.CustomRunnersRoot))
+        {
+            try { BogdyPackage.PreparePortableAmd(BogdyPackage.Root); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                BogdyLog("[!!] Could not prepare the relocated runner: " + ex.Message);
+                return;
+            }
         }
         var mode = BogdyPackage.PictureMode(ConsoleModeFor(profile) != "x");
         BogdyPackage.SaveConsole(mode);

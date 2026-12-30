@@ -250,6 +250,7 @@ public partial class MainWindow
 
     private async Task SuspectInstallAsync(bool native, bool stable, string? pickedTag)
     {
+        if (!SuspectPackage.IsInstalled(native) && !ConfirmFirstInstallLocation(RunnerIds.Suspect)) return;
         var label = native ? "Native" : "Classic";
         _suspectBusy = true;
         var wasInstalled = SuspectPackage.IsInstalled(native);

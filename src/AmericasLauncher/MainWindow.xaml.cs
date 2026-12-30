@@ -86,6 +86,7 @@ public partial class MainWindow : Window
         _storage = new(_config, StoragePaths, _runnerRegistry, _launchStore, _sharedSaves, SaveRunners,
             () => (VodkaDataHome(), RedirectedVodkaRoot(RuntimeVodkaProfile())));
         _storage.ApplyLocations();
+        PreserveLegacyRunnerLocations();
         _pageRunnerActions = CreatePageRunnerActions();
         foreach (var id in RunnerIds.CustomSlots)
         {
@@ -561,6 +562,7 @@ public partial class MainWindow : Window
     private void DarnerInstall_Click(object sender, RoutedEventArgs e)
     {
         if (!RequireGamePaths()) return;
+        if (!DarnerInstalled && !ConfirmFirstInstallLocation(RunnerIds.Darner)) return;
         DarnerInstallMenu.IsOpen = true;
     }
 
@@ -611,7 +613,11 @@ public partial class MainWindow : Window
 
         // Asked only the first time: later updates reuse the folder darner.exe was saved in.
         string folder;
-        if (!string.IsNullOrWhiteSpace(_config.DarnerFolder) && Directory.Exists(_config.DarnerFolder))
+        if (RunnerInstallPaths.TryGet(RunnerIds.Darner, out var chosenFolder))
+        {
+            folder = chosenFolder;
+        }
+        else if (!string.IsNullOrWhiteSpace(_config.DarnerFolder) && Directory.Exists(_config.DarnerFolder))
         {
             folder = _config.DarnerFolder;
         }
@@ -633,6 +639,16 @@ public partial class MainWindow : Window
 
         // A drive root (C:\) or a folder the launcher cannot write to (Program Files, a protected folder) fails
         // only after the download starts, with "Access to the path ... is denied". Refuse it before anything is downloaded.
+        try
+        {
+            FolderTransfer.CheckPath(folder);
+            Directory.CreateDirectory(folder);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            LocBox.Show(ex.Message, BuiltInRunners.Darner.Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
         var folderProblem = DarnerFolderProblem(folder);
         if (folderProblem != null)
         {
@@ -725,7 +741,7 @@ public partial class MainWindow : Window
         {
             Title = Localizer.T("Choose the darner.exe you added yourself"),
             Filter = "darner.exe|darner.exe",
-            InitialDirectory = Directory.Exists(_config.DarnerFolder) ? _config.DarnerFolder : ""
+            InitialDirectory = Directory.Exists(DarnerInstallFolder) ? DarnerInstallFolder : ""
         };
         if (dlg.ShowDialog(this) != true) return;
 
@@ -768,7 +784,7 @@ public partial class MainWindow : Window
         _storage.UsePlayerFolder(RunnerIds.Darner, Path.GetDirectoryName(path)!);
         _config.DarnerTag = tag;
         _configService.Save(_config);
-        if (!File.Exists(Path.Combine(_config.DarnerFolder, "game_scarlett_master.exe")))
+        if (!File.Exists(Path.Combine(DarnerInstallFolder, "game_scarlett_master.exe")))
             LocBox.Show("darner.exe is set. Note: game_scarlett_master.exe was not found in that folder; darner must be in the game's folder.",
                 BuiltInRunners.Darner.Title, MessageBoxButton.OK, MessageBoxImage.Warning);
         UpdateDarnerState();
@@ -845,7 +861,7 @@ public partial class MainWindow : Window
         PlayTimeStart(BuiltInRunners.Darner);
         DarnerLog($"> {exe}");
         HideRunProblem();
-        var diagnosis = new RunDiagnosis(Path.Combine(Path.GetDirectoryName(exe)!, "game_scarlett_master.exe"));
+        var diagnosis = new RunDiagnosis(Path.Combine(SingleFileWorkingFolder(exe), "game_scarlett_master.exe"));
         // "Preload shaders" is for this start only.
         var preload = _preloadOnce;
         _preloadOnce = false;
@@ -876,7 +892,7 @@ public partial class MainWindow : Window
                 Dispatcher.BeginInvoke(() => RunnerConsole.FocusInputFor(RunnerIds.Darner));
             }
             var code = await ProcessRunner.RunInteractiveAsync(
-                exe, "", Path.GetDirectoryName(exe), Line,
+                exe, "", SingleFileWorkingFolder(exe), Line,
                 send => { _darnerSend = send; },
                 cts.Token,
                 // Current Darner uses DARNER_PRELOAD. Keep the older name for Install old.

@@ -29,8 +29,8 @@ public static class LmbService
     /// <summary>Where the LMB folder was moved to (Manage > Move Runner folder). Empty: the default folder.</summary>
     public static string MovedDir { get; set; } = "";
 
-    public static string DefaultRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "larp-more-better");
-    public static string Root => string.IsNullOrWhiteSpace(MovedDir) ? DefaultRoot : MovedDir;
+    public static string DefaultRoot => RunnerInstallPaths.DefaultDedicated(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "larp-more-better"));
+    public static string Root => RunnerInstallPaths.Resolve(Models.RunnerIds.Lmb, DefaultRoot, MovedDir);
     public static string BinDir => Path.Combine(Root, "bin");
 
     /// <summary>LMB's mods folder. The Universal MFG-Unlocker's DLL goes here, not into bin.</summary>

@@ -178,6 +178,8 @@ public sealed class AppConfig
     public string? PendingUpdateNotes { get; set; }
     public string? PendingUpdateVersion { get; set; }
     public string CustomRunnersDir { get; set; } = "";
+/// <summary>Explicit installation folders, keyed by runner and installation method.</summary>
+public Dictionary<string, string> RunnerInstallFolders { get; set; } = new();
     public string CustomCacheDir { get; set; } = "";
     /// <summary>Vodka's folder (data and cache). Empty = %LOCALAPPDATA%\larp.</summary>
     public string VodkaRoot { get; set; } = "";

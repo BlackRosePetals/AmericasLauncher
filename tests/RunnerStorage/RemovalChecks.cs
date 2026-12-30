@@ -90,7 +90,7 @@ internal static partial class StorageChecks
         var request = new StorageRequest(RunnerIds.Coroq, StorageTarget.Installation);
         var configured = new RunnerProfile { Id = RunnerIds.Coroq, IsNew = false };
         using var f = new StorageFixture(extraProfile: configured);
-        var root = f.At("local", "coroq");
+        var root = f.At("runners", "coroq");
         var engine = f.Put(Path.Combine(root, "native", "coroq-engine.exe"));
         var save = f.Put(Path.Combine(root, "data", "save"));
         var row = (await f.Storage.InventoryAsync()).Single(e => e.RunnerId == request.RunnerId);
@@ -112,7 +112,7 @@ internal static partial class StorageChecks
     {
         var profile = new RunnerProfile { Id = RunnerIds.VodkaContinued, IsNew = false };
         using var f = new StorageFixture(extraProfile: profile);
-        var root = f.At("local", "vodka-continued");
+        var root = f.At("runners", "vodka-continued");
         var exe = f.Put(Path.Combine(root, "vodka-continued.exe"));
         var save = f.Put(Path.Combine(root, "data", "save"));
         var mod = f.Put(Path.Combine(root, "mods", "mod"));
