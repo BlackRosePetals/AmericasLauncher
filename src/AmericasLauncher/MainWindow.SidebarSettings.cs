@@ -135,6 +135,7 @@ public partial class MainWindow
         };
 
         var navButtons = new List<(SettingsSectionTab Tab, Button Btn)>();
+        var activeCardStacks = new List<StackPanel>();
         var activeTab = sections.FirstOrDefault();
 
         void Render()
@@ -149,6 +150,11 @@ public partial class MainWindow
                 btn.BorderBrush = active ? ThemeBrushes.Get("Border.InputHover") : Brushes.Transparent;
             }
 
+            // Detach every row.Element from previous card StackPanels so WPF never throws
+            // "Specified element is already the logical child of another element".
+            foreach (var cs in activeCardStacks)
+                cs.Children.Clear();
+            activeCardStacks.Clear();
             contentStack.Children.Clear();
             if (query.Length > 0)
             {
@@ -182,6 +188,7 @@ public partial class MainWindow
                 foreach (var group in matches.GroupBy(m => m.Tab))
                 {
                     var cardStack = new StackPanel();
+                    activeCardStacks.Add(cardStack);
                     cardStack.Children.Add(new TextBlock
                     {
                         Text = group.Key.Title,
@@ -191,7 +198,11 @@ public partial class MainWindow
                         Margin = new Thickness(0, 0, 0, 8),
                     });
                     foreach (var (_, row) in group)
+                    {
+                        if (row.Element is FrameworkElement { Parent: Panel oldParent })
+                            oldParent.Children.Remove(row.Element);
                         cardStack.Children.Add(row.Element);
+                    }
                     contentStack.Children.Add(WrapSettingsCard(cardStack));
                 }
             }
@@ -215,8 +226,13 @@ public partial class MainWindow
                 });
 
                 var cardStack = new StackPanel();
+                activeCardStacks.Add(cardStack);
                 foreach (var row in activeTab.Rows)
+                {
+                    if (row.Element is FrameworkElement { Parent: Panel oldParent })
+                        oldParent.Children.Remove(row.Element);
                     cardStack.Children.Add(row.Element);
+                }
                 contentStack.Children.Add(WrapSettingsCard(cardStack));
             }
             contentScroll.ScrollToTop();
