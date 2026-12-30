@@ -334,16 +334,55 @@ public static class LmbService
             using (var resp = await http.GetAsync(release.Url, HttpCompletionOption.ResponseHeadersRead))
             {
                 resp.EnsureSuccessStatusCode();
+                var total = resp.Content.Headers.ContentLength ?? -1;
+                await using var input = await resp.Content.ReadAsStreamAsync();
                 await using var fs = File.Create(zip);
-                await resp.Content.CopyToAsync(fs);
+                var buffer = new byte[64 * 1024];
+                long readTotal = 0;
+                int lastPercent = -1;
+                var lastLog = DateTime.UtcNow;
+                while (true)
+                {
+                    using var readCts = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+                    int read;
+                    try
+                    {
+                        read = await input.ReadAsync(buffer.AsMemory(0, buffer.Length), readCts.Token);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        throw new IOException("Download stalled (no data received for 60 seconds). Check your internet connection, VPN, or firewall and try again.");
+                    }
+                    if (read == 0) break;
+                    await fs.WriteAsync(buffer.AsMemory(0, read));
+                    readTotal += read;
+                    var now = DateTime.UtcNow;
+                    if (total > 0)
+                    {
+                        var pct = (int)(readTotal * 100 / total);
+                        if (pct >= lastPercent + 5 || pct == 100 || (now - lastLog).TotalSeconds >= 2.0)
+                        {
+                            lastPercent = pct;
+                            lastLog = now;
+                            log($"Downloading v{release.Version}... {pct}% ({readTotal / 1048576.0:0.0} / {total / 1048576.0:0.0} MB)");
+                        }
+                    }
+                    else if ((now - lastLog).TotalSeconds >= 2.0)
+                    {
+                        lastLog = now;
+                        log($"Downloading v{release.Version}... {readTotal / 1048576.0:0.0} MB");
+                    }
+                }
             }
 
+            log("Verifying SHA-256...");
             string actual;
             using (var sha = SHA256.Create())
             using (var read = File.OpenRead(zip))
                 actual = Convert.ToHexString(sha.ComputeHash(read)).ToLowerInvariant();
             if (actual != expected) throw new InvalidOperationException("The download does not match its SHA-256. Nothing was installed.");
 
+            log("Unpacking files...");
             var extract = Path.Combine(work, "files");
             ZipFile.ExtractToDirectory(zip, extract);
             Directory.CreateDirectory(Root);
