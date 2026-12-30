@@ -326,6 +326,69 @@ public partial class MainWindow
 
         // Advanced — Game Fixes
         new("untested", "rain_fix", "Rain fix", "Fixes rain rendering artifacts on PC.", ["default", "off", "on"], "default", true),
+
+        // Controls — General
+        new("controller", "enabled", "Keyboard & mouse controls", "Enables Vodka Continued's PC keyboard and mouse input.", ["default", "off", "on"], "default", true),
+
+        // Controls — Mouse
+        new("controller", "sensitivity", "Weapon wheel sensitivity", "Camera speed in menus and the weapon wheel, and when raw mouse aim is off.", ["default", "0.25", "0.5", "0.75", "1.0", "1.25", "1.5", "2.0", "2.5", "3.0"], "default", true),
+        new("controller", "aim_sensitivity", "Aim sensitivity", "Mouse sensitivity while aiming.", ["default", "0.25", "0.5", "0.75", "1.0", "1.25", "1.5", "2.0", "2.5", "3.0"], "default", true),
+        new("controller", "invert_y", "Invert Y axis", "Inverts vertical mouse look.", ["default", "off", "on"], "default", true),
+        new("controller", "menu_mouse", "Mouse cursor in menus", "Click menus and drag the map with the mouse.", ["default", "off", "on"], "default", true),
+        new("controller", "wheel_weapon_switch", "Scroll wheel weapon switch", "Use the mouse wheel to switch weapons.", ["default", "off", "on"], "default", true),
+
+        // Controls — Keyboard
+        new("controller", "prompts", "Button icons", "Which button icons the game shows.", ["default", "auto", "keys", "xbox", "playstation"], "default", true),
+        new("controller", "native_actions", "Extra PC keys", "Enables extra keyboard shortcuts.", ["default", "off", "on"], "default", true),
+        new("controller", "aircraft_bumper_yaw", "Aircraft bumper yaw", "Puts aircraft yaw on L1/R1 (Q/E).", ["default", "off", "on"], "default", true),
+        new("controller", "aircraft_tenkeyless", "Tenkeyless aircraft keys", "Alternate flight keys for keyboards without a numpad.", ["default", "off", "on"], "default", true),
+        new("controller", "auto_pad_layout", "Match controller layout", "Matches keyboard keys to your in-game controller layout.", ["default", "off", "on"], "default", true),
+        new("controller", "keyboard_driving", "Keyboard driving", "Keyboard steering and throttle tuning.", ["default", "off", "on"], "default", true),
+        new("controller", "vehicle_auto_center", "Vehicle camera auto-center", "Recenter delay for the driving camera.", ["default", "auto", "off", "on"], "default", true),
+        new("controller", "gas_rise_ms", "Keyboard gas ramp (ms)", "0 keeps full throttle immediately when W is pressed.", ["default", "0", "300", "500", "700", "1000", "1500"], "default", true),
+        new("controller", "sprint_mode", "Sprint mode", "Choose how sprint is activated.", ["default", "tap", "holda", "click", "hold"], "default", true),
+
+        // Controls — DualSense
+        new("controller", "controller_connection", "Controller connection", "Preferred DualSense connection mode.", ["default", "auto", "usb", "bluetooth"], "default", true),
+        new("controller", "controller_vibration_strength", "Vibration strength", "Overall controller rumble strength.", ["default", "0", "0.25", "0.5", "0.75", "1.0"], "default", true),
+        new("controller", "controller_haptics_boost", "Haptics boost", "Boosts DualSense haptic feedback intensity.", ["default", "off", "on"], "default", true),
+        new("controller", "controller_trigger_strength", "Adaptive trigger strength", "Strength of DualSense adaptive triggers.", ["default", "0", "0.25", "0.5", "0.75", "1.0"], "default", true),
+        new("controller", "controller_trigger_aim", "Aim trigger effect", "Adaptive trigger effect when aiming.", ["default", "off", "on"], "default", true),
+        new("controller", "controller_trigger_shoot", "Shoot trigger effect", "Adaptive trigger kick when firing.", ["default", "off", "on"], "default", true),
+        new("controller", "controller_trigger_brake", "Brake trigger effect", "Adaptive trigger resistance when braking.", ["default", "off", "on"], "default", true),
+        new("controller", "controller_trigger_gas", "Gas trigger effect", "Adaptive trigger resistance when accelerating.", ["default", "off", "on"], "default", true),
+        new("controller", "controller_trigger_stiffness", "Trigger stiffness", "Overall stiffness multiplier for adaptive triggers.", ["default", "0.25", "0.5", "0.75", "1.0", "1.25", "1.5"], "default", true),
+
+        // Controls — Sound and light
+        new("controller", "controller_speaker", "Controller speaker", "Plays supported game audio through the DualSense speaker.", ["default", "off", "on"], "default", true),
+        new("controller", "controller_speaker_volume", "Speaker volume", "DualSense speaker volume.", ["default", "0", "0.25", "0.5", "0.75", "1.0"], "default", true),
+        new("controller", "controller_mute_button", "Mute button action", "Behavior of the DualSense mute button.", ["default", "off", "on"], "default", true),
+        new("controller", "controller_speaker_phone", "Phone audio on speaker", "Route in-game phone calls to the controller speaker.", ["default", "off", "on"], "default", true),
+        new("controller", "controller_cop_scanner", "Police scanner on speaker", "Route police radio chatter to the controller speaker.", ["default", "off", "on"], "default", true),
+        new("controller", "controller_light_bar", "Light bar", "Game changes the color with what happens on screen.", ["default", "off", "on"], "default", true),
+        new("controller", "controller_light_bar_color", "Light bar color mode", "Static or dynamic light bar color.", ["default", "auto", "off", "on"], "default", true),
+        new("controller", "controller_light_bar_jason", "Light bar color (Jason)", "Custom light bar behavior for Jason.", ["default", "auto", "blue", "cyan", "green", "orange", "red", "white"], "default", true),
+        new("controller", "controller_light_bar_lucia", "Light bar color (Lucia)", "Custom light bar behavior for Lucia.", ["default", "auto", "pink", "purple", "red", "orange", "cyan", "white"], "default", true),
+        new("controller", "controller_wanted_stars", "Wanted stars light bar", "Flash the light bar red/blue when wanted.", ["default", "off", "on"], "default", true),
+
+        // Controls — Touchpad
+        new("controller", "controller_touchpad", "Touchpad", "Enable DualSense touchpad support.", ["default", "off", "on"], "default", true),
+        new("controller", "controller_touchpad_sensitivity", "Touchpad sensitivity", "Cursor/swipe sensitivity on the touchpad.", ["default", "0.25", "0.5", "0.75", "1.0", "1.25", "1.5", "2.0"], "default", true),
+        new("controller", "controller_touchpad_invert", "Invert touchpad", "Invert touchpad swipe direction.", ["default", "off", "on"], "default", true),
+        new("controller", "controller_swipe_up", "Swipe up", "Action when swiping up on the touchpad.", ["default", "off", "on"], "default", true),
+        new("controller", "controller_swipe_up_hold", "Swipe up (hold)", "Hold action when swiping up.", ["default", "off", "on"], "default", true),
+        new("controller", "controller_swipe_down", "Swipe down", "Action when swiping down on the touchpad.", ["default", "off", "on"], "default", true),
+        new("controller", "controller_swipe_down_hold", "Swipe down (hold)", "Hold action when swiping down.", ["default", "off", "on"], "default", true),
+        new("controller", "controller_swipe_left", "Swipe left", "Action when swiping left on the touchpad.", ["default", "off", "on"], "default", true),
+        new("controller", "controller_swipe_left_hold", "Swipe left (hold)", "Hold action when swiping left.", ["default", "off", "on"], "default", true),
+        new("controller", "controller_swipe_right", "Swipe right", "Action when swiping right on the touchpad.", ["default", "off", "on"], "default", true),
+        new("controller", "controller_swipe_right_hold", "Swipe right (hold)", "Hold action when swiping right.", ["default", "off", "on"], "default", true),
+
+        // Controls — Controller
+        new("controller", "left_stick_sensitivity", "Left stick sensitivity", "Below 100% also lowers the top movement speed.", ["default", "0.5", "0.75", "1.0", "1.25", "1.5", "2.0"], "default", true),
+        new("controller", "left_stick_curve", "Left stick response", "Response curve for the left analog stick.", ["default", "linear", "smooth", "aggressive"], "default", true),
+        new("controller", "right_stick_sensitivity", "Right stick sensitivity", "Below 100% also lowers the top turn speed.", ["default", "0.5", "0.75", "1.0", "1.25", "1.5", "2.0"], "default", true),
+        new("controller", "right_stick_curve", "Right stick response", "Response curve for the right analog stick.", ["default", "linear", "smooth", "aggressive"], "default", true),
     ];
 
     private (bool Ultimate, bool ViceCity) ReadVodkaContinuedDlc(RunnerProfile profile)
