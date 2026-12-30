@@ -93,7 +93,7 @@ public partial class MainWindow
                 var dataDir = !nvidia && BogdyPackage.IsDeluxeInstalled()
                     ? BogdyPackage.DeluxeDataRoot
                     : Path.Combine(BogdyPackage.RootFor(nvidia), "data");
-                Dispatcher.BeginInvoke(() => OfferSaveCopyOnFirstInstall(BuiltInRunners.Bogdy.Title, dataDir, BogdyLog));
+                _ = Dispatcher.BeginInvoke(() => OfferSaveCopyOnFirstInstall(BuiltInRunners.Bogdy.Title, dataDir, BogdyLog));
             }
             return true;
         }

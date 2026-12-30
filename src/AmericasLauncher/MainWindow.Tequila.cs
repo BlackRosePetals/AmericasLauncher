@@ -321,7 +321,7 @@ public partial class MainWindow
         };
         ThemeService.ApplyWindowTheme(window);
 
-        async Task Refresh()
+        Task Refresh()
         {
             rows.Children.Clear();
             foreach (var runtime in TequilaService.Runtimes)
@@ -380,6 +380,7 @@ public partial class MainWindow
                 }
                 rows.Children.Add(line);
             }
+            return Task.CompletedTask;
         }
 
         downloadAll.Click += async (_, _) =>

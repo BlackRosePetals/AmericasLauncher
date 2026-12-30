@@ -283,7 +283,7 @@ public partial class MainWindow
             {
                 Opened("runtime:suspect");
                 UpdateRuntimeButtonColor(suspectProfile);
-                Dispatcher.BeginInvoke(() =>
+                _ = Dispatcher.BeginInvoke(() =>
                 {
                     ShowVodkaRuntimeDialog(suspectProfile);
                     ShowSuspectGameSettings();
@@ -345,7 +345,7 @@ public partial class MainWindow
                 if (plain.Length == 0 || plain == lastShown) return;
                 lastShown = plain;
                 SetSuspectPrompt(plain);
-                Dispatcher.BeginInvoke(() => RunnerConsole.FocusInputFor(RunnerIds.Suspect));
+                _ = Dispatcher.BeginInvoke(() => RunnerConsole.FocusInputFor(RunnerIds.Suspect));
             }
             var launchOptions = _launchStore.Get(RunnerIds.Suspect);
             var launchEnv = launchOptions?.Env is { Count: > 0 } saved
