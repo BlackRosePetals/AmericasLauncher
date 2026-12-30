@@ -40,6 +40,10 @@ internal static class RunnerRegistryChecks
         var launch = registry.LaunchGameCards;
         var other = registry.OtherRunnerCards(RunnerIds.CustomSlots).ToArray();
         CheckIds("runner pages", visible, launch.Concat(other).Select(card => card.RunnerId));
+        var restored = registry.OtherRunnerCards(RunnerIds.CustomSlots, showRetired: true).Select(card => card.RunnerId).ToArray();
+        if (new[] { RunnerIds.FoxHound, RunnerIds.ReVictory, RunnerIds.MiniXs }.Any(id => !restored.Contains(id))
+            || restored.Distinct(StringComparer.OrdinalIgnoreCase).Count() != restored.Length)
+            throw new Exception("Opting in must show retired dedicated runners once each.");
         CheckIds("Steam with custom slots", visible, registry.SteamCards(RunnerIds.CustomSlots).Select(card => card.RunnerId));
         CheckIds("Steam without custom slots", visible.Except(RunnerIds.CustomSlots), registry.SteamCards([]).Select(card => card.RunnerId));
 

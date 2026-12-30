@@ -12,10 +12,18 @@ public partial class MainWindow
 {
     private void UpdateCustomDirBoxes()
     {
+        if (ShowRetiredRunnersBox != null) ShowRetiredRunnersBox.IsChecked = _config.ShowRetiredRunners;
         if (CustomRunnersDirBox != null)
             CustomRunnersDirBox.Text = string.IsNullOrWhiteSpace(_config.CustomRunnersDir) ? Paths.Root : _config.CustomRunnersDir;
         if (CustomCacheDirBox != null)
             CustomCacheDirBox.Text = string.IsNullOrWhiteSpace(_config.CustomCacheDir) ? RunnerService.PipelineCacheDir : _config.CustomCacheDir;
+    }
+
+    private void ShowRetiredRunners_Click(object sender, RoutedEventArgs e)
+    {
+        _config.ShowRetiredRunners = ShowRetiredRunnersBox.IsChecked == true;
+        _configService.Save(_config);
+        RebuildOtherRunnersList();
     }
 
     private static string GetFolderDialogInitialDirectory(string? candidate)

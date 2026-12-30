@@ -118,6 +118,9 @@ it. Saving a location leaves files where they are. Use Move existing to move
 an installation. A new installation needs an empty
 folder, except that single-file runners can use a game folder.
 
+To install a retired runner such as MiniXS, enable **Show retired runners in Other Runners**
+under Custom Directories. The default list retains the 3.6.11 retirement choices.
+
 The location dialog searches available drives and the usual application data
 folders in the background. It skips inaccessible, hidden, system and linked
 directories and limits search depth. Select a matching result to use it.
