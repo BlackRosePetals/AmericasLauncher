@@ -178,8 +178,9 @@ internal sealed class RunnerRegistry
     public IReadOnlyList<RunnerCard> LaunchGameCards { get; }
     // Favourites first, each group in its original order, so removing a star restores a card's default position.
     public IEnumerable<RunnerCard> LaunchGameCardsInDisplayOrder => LaunchGameCards.OrderByDescending(card => card.IsFavorite);
-    // Opening Launch Game selects the row shown at the top: the first favourite, if any.
-    public RunnerCard? DefaultLaunchGameCard => LaunchGameCardsInDisplayOrder.FirstOrDefault();
+    // Opening Launch Game selects the row shown at the top: the first clickable favourite, if any.
+    public RunnerCard? DefaultLaunchGameCard => LaunchGameCardsInDisplayOrder
+        .FirstOrDefault(card => !card.RunnerId.Equals(RunnerIds.Tequila, StringComparison.OrdinalIgnoreCase));
     public IEnumerable<RunnerCard> Cards => _cardsById.Values;
 
     private static bool IsHidden(string id) =>
