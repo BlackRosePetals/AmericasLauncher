@@ -72,6 +72,14 @@ public partial class MainWindow
     }
 
 
+    private string? ResolveRunnerLocationSelection(string folder, RunnerLocationTarget target)
+    {
+        if (RunnerLocationSelection.SharedFolder(folder, RunnerService.CustomRunnersRoot, target) is not { } shared)
+            return folder;
+        return LocBox.Show("Use this runner's folder inside the shared Runners folder?\n\n" + shared,
+            "Runner locations", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes ? shared : null;
+    }
+
     private void ShowRunnerLocations(string? first = null)
     {
         if (!CanChangeInstall()) return;
@@ -106,7 +114,7 @@ public partial class MainWindow
         fields.Children.Add(runner);
         fields.Children.Add(new TextBlock { Text = "Installation type" });
         fields.Children.Add(variant);
-        fields.Children.Add(new TextBlock { Text = "Install folder" });
+        fields.Children.Add(new TextBlock { Text = "Install folder", ToolTip = "Choose an individual install folder or the shared Runners folder." });
         var pathRow = new Grid();
         pathRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         pathRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -230,7 +238,9 @@ public partial class MainWindow
             try
             {
                 if (!RunnerInstallPaths.IsValid(path.Text.Trim())) throw new IOException("Choose a full folder path below the drive root.");
-                var folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path.Text.Trim()));
+                var selected = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path.Text.Trim()));
+                var folder = ResolveRunnerLocationSelection(selected, target);
+                if (folder == null) return;
                 FolderTransfer.CheckPath(folder);
                 if (File.Exists(folder)) throw new IOException("Choose a folder, not a file.");
                 var same = RunnerInstallPaths.TryGet(target.Key, out var saved) &&

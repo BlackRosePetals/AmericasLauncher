@@ -10,6 +10,7 @@ internal static class RunnerLocationChecks
 {
     internal static void Run()
     {
+        RunnerLocationSelectionChecks.Run();
         var searching = RunnerLocationSearchText.For("Suspect", 0, searching: true);
         var empty = RunnerLocationSearchText.For("Suspect", 0, searching: false);
         var matched = RunnerLocationSearchText.For("Suspect", 2, searching: false);

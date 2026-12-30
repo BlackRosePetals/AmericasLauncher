@@ -22,6 +22,7 @@ internal static class RunnerLocationCatalog
                     [BogdyPackage.NvidiaNewExe, BogdyPackage.NvidiaExe])];
         if (id == RunnerIds.Suspect) return [One(SuspectPackage.Root, [])];
         if (id == RunnerIds.Coroq) return [One(CoroqService.Dir, [@"native\coroq-engine.exe"])];
+        if (id == RunnerIds.WingVIn) return [One(paths.WingVInRoot, ["WingVIn.exe"])];
         if (id == RunnerIds.Tequila) return [One(TequilaService.Dir, ["tequila.exe"])];
         if (id == RunnerIds.FoxHound) return [One(paths.FoxHoundRoot, ["Foxhound.exe"])];
         if (id == RunnerIds.MiniXs) return [One(MiniXsService.Dir, ["MiniXS.exe"])];

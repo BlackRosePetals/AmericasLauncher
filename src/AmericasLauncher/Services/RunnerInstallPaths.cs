@@ -40,6 +40,7 @@ internal static class RunnerInstallPaths
         BogdyNvidiaKey => Path.Combine(localHome, "victory-bogdy-n"),
         Models.RunnerIds.Suspect => Path.Combine(localHome, "Suspect"),
         Models.RunnerIds.Coroq => Path.Combine(localHome, "coroq"),
+        Models.RunnerIds.WingVIn => Path.Combine(localHome, "wingvin"),
         Models.RunnerIds.Tequila => Path.Combine(localHome, "tequila-n"),
         Models.RunnerIds.Lmb => Path.Combine(localHome, "larp-more-better"),
         Models.RunnerIds.MiniXs => Path.Combine(localHome, "minixs"),

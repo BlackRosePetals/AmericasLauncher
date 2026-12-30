@@ -111,7 +111,10 @@ decision and `card.Title` for the label.
 Open **Settings > Custom Directories > Manage runner locations**, or choose
 **Install location** on a runner card. Select the runner and, where applicable,
 its source or release method. Bogdy has separate AMD and NVIDIA locations.
-Enter a full folder path or browse to one. A new installation needs an empty
+Enter a full folder path or browse to one. Selecting the shared Runners folder
+offers the runner-specific folder inside it. Confirm the displayed path to use
+it. Saving a location leaves files where they are. Use Move existing to move
+an installation. A new installation needs an empty
 folder, except that single-file runners can use a game folder.
 
 The location dialog searches available drives and the usual application data

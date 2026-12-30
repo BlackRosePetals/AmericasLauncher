@@ -66,7 +66,8 @@ internal sealed class RunnerStorageResolver(AppConfig config, string? dataHome =
     }
 
     internal string CoroqRoot => RunnerInstallPaths.TryGet(RunnerIds.Coroq, out var coroq) ? coroq : LocalInstallation(CoroqService.Dir);
-    internal string WingVInRoot => LocalInstallation(WingVInService.Dir);
+    internal string WingVInRoot => RunnerInstallPaths.TryGet(RunnerIds.WingVIn, out var wingvin) ? wingvin
+        : LocalInstallation(WingVInService.Dir);
     internal string ContinuedRoot => RunnerInstallPaths.TryGet(RunnerIds.VodkaContinued, out var continued)
         ? continued : LocalInstallation(RunnerService.VodkaContinuedRoot);
 

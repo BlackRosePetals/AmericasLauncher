@@ -13,7 +13,7 @@ public partial class MainWindow
     // Dedicated packages and profile installations have their own roots.
     // Single-file runners and shared folders use their existing move actions.
     private static bool CanMoveLocation(RunnerLocationTarget target) =>
-        (target.Key is RunnerIds.Bogdy or RunnerInstallPaths.BogdyNvidiaKey or RunnerIds.Suspect or RunnerIds.Coroq or RunnerIds.Tequila
+        (target.Key is RunnerIds.Bogdy or RunnerInstallPaths.BogdyNvidiaKey or RunnerIds.Suspect or RunnerIds.Coroq or RunnerIds.WingVIn or RunnerIds.Tequila
             || (target.Repository is { Length: > 0 } || target.ReleaseRepository is { Length: > 0 })
                 && target.Key != RunnerIds.Vodka)
         && RunnerDirectoryDiscovery.Matches(target.Folder, target);
@@ -29,14 +29,13 @@ public partial class MainWindow
         var source = Path.GetFullPath(target.Folder);
         var picked = PickFolder("Choose an empty folder for " + card.Title, Path.GetDirectoryName(source) ?? source);
         if (picked == null || !CanChangeInstall()) return false;
-        var destination = Path.TrimEndingDirectorySeparator(Path.GetFullPath(picked));
-        if (source.Equals(destination, StringComparison.OrdinalIgnoreCase)) return false;
-
         try
         {
+            var destination = ResolveRunnerLocationSelection(Path.TrimEndingDirectorySeparator(Path.GetFullPath(picked)), target);
+            if (destination == null || source.Equals(destination, StringComparison.OrdinalIgnoreCase)) return false;
             FolderTransfer.CheckPath(source);
             FolderTransfer.CheckPath(destination);
-            if (Directory.EnumerateFileSystemEntries(destination).Any())
+            if (Directory.Exists(destination) && Directory.EnumerateFileSystemEntries(destination).Any())
                 throw new IOException("Choose an empty destination folder.");
             if (LocationsOverlap(source, null, destination, null))
                 throw new IOException("Choose a folder outside the current installation.");
