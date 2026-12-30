@@ -619,7 +619,11 @@ public partial class MainWindow : Window
         }
         else if (!string.IsNullOrWhiteSpace(_config.DarnerFolder) && Directory.Exists(_config.DarnerFolder))
         {
-            folder = _config.DarnerFolder;
+            folder = SingleFileInstallFolder(RunnerIds.Darner, DarnerInstallFolder, "darner.exe");
+        }
+        else if (RunnerInstallPaths.HasSharedRoot)
+        {
+            folder = DarnerInstallFolder;
         }
         else
         {

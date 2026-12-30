@@ -41,7 +41,13 @@ internal sealed class RunnerStorageResolver(AppConfig config, string? dataHome =
 
     internal string Executable(string id)
     {
-        string Folder(string configured) => RunnerInstallPaths.TryGet(id, out var path) ? path : configured;
+        string Folder(string configured)
+        {
+            if (RunnerInstallPaths.TryGet(id, out var path)) return path;
+            if (!RunnerInstallPaths.HasSharedRoot || !string.IsNullOrWhiteSpace(configured))
+                return configured;
+            return RunnerInstallPaths.SharedOrExisting(RunnerService.CustomRunnersRoot, id, id);
+        }
         return id switch
         {
             RunnerIds.Darner => InFolder(Folder(config.DarnerFolder), "darner.exe"),

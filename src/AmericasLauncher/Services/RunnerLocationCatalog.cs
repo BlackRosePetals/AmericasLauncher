@@ -42,12 +42,14 @@ internal static class RunnerLocationCatalog
         if (id == RunnerIds.VodkaContinued)
             return [One(RunnerService.VodkaContinuedRoot, [profile.Exe, Path.GetFileName(profile.Exe)])];
         var targets = new List<RunnerLocationTarget>();
+        var separate = card.Definition.InstallationMethods.Any(m => m.RequiresBuild())
+            && card.Definition.Offers(InstallationKind.GitHubRelease);
         if (card.Definition.InstallationMethods.Any(m => m.RequiresBuild()))
             targets.Add(new(RunnerInstallPaths.SourceKey(id), "Source build", RunnerService.SourceDir(profile),
-                [profile.Exe, Path.GetFileName(profile.Exe)], profile.GitUrl));
+                [profile.Exe, Path.GetFileName(profile.Exe)], profile.GitUrl, SeparateMethodFolder: separate));
         if (card.Definition.Offers(InstallationKind.GitHubRelease))
             targets.Add(new(id == RunnerIds.Vodka ? id : RunnerInstallPaths.ReleaseKey(id), "Release",
-                RunnerService.ReleaseDir(profile), [Path.GetFileName(profile.Exe)], ReleaseRepository: profile.GitUrl));
+                RunnerService.ReleaseDir(profile), [Path.GetFileName(profile.Exe)], ReleaseRepository: profile.GitUrl, SeparateMethodFolder: separate));
         return targets;
     }
 }

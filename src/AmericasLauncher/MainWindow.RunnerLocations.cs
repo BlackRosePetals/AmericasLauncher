@@ -11,8 +11,19 @@ namespace AmericasLauncher;
 
 public partial class MainWindow
 {
-    private string DarnerInstallFolder => RunnerInstallPaths.Resolve(RunnerIds.Darner, _config.DarnerFolder);
-    private string ReVictoryInstallFolder => RunnerInstallPaths.Resolve(RunnerIds.ReVictory, _config.ReVIctoryFolder);
+    private string DarnerInstallFolder => Path.GetDirectoryName(StoragePaths.Executable(RunnerIds.Darner)) ?? "";
+    private string ReVictoryInstallFolder => Path.GetDirectoryName(StoragePaths.Executable(RunnerIds.ReVictory)) ?? "";
+
+    // A stale game-folder setting should not send a new download back into the game.
+    private string SingleFileInstallFolder(string id, string configured, string exe)
+    {
+        if (RunnerInstallPaths.HasSharedRoot && (string.IsNullOrWhiteSpace(configured)
+            || (Path.IsPathFullyQualified(configured) && Path.IsPathFullyQualified(_config.GameFolder)
+                && Path.GetFullPath(configured).TrimEnd('\\', '/').Equals(Path.GetFullPath(_config.GameFolder).TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase)
+                && !File.Exists(Path.Combine(configured, exe)))))
+            return RunnerInstallPaths.SharedOrExisting(RunnerService.CustomRunnersRoot, id, id);
+        return configured;
+    }
 
     private string SingleFileWorkingFolder(string exe)
     {
@@ -72,9 +83,9 @@ public partial class MainWindow
     }
 
 
-    private string? ResolveRunnerLocationSelection(string folder, RunnerLocationTarget target)
+    private string? ResolveRunnerLocationSelection(string folder, RunnerLocationTarget target, bool sharedParent = false)
     {
-        if (RunnerLocationSelection.SharedFolder(folder, RunnerService.CustomRunnersRoot, target) is not { } shared)
+        if (RunnerLocationSelection.SharedFolder(folder, RunnerService.CustomRunnersRoot, target, sharedParent) is not { } shared)
             return folder;
         return LocBox.Show("Use this runner's folder inside the shared Runners folder?\n\n" + shared,
             "Runner locations", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes ? shared : null;
@@ -122,6 +133,8 @@ public partial class MainWindow
         pathRow.Children.Add(path);
         pathRow.Children.Add(browse);
         fields.Children.Add(pathRow);
+        var sharedParent = new CheckBox { Content = "Selected folder is a shared parent for runners", Margin = new Thickness(0, 0, 0, 8) };
+        fields.Children.Add(sharedParent);
         layout.Children.Add(fields);
         var results = new DockPanel();
         DockPanel.SetDock(resultsHeading, Dock.Top);
@@ -221,7 +234,7 @@ public partial class MainWindow
         move.Click += async (_, _) =>
         {
             if (Current() is not { } target || runner.SelectedItem is not RunnerCard card) return;
-            if (await MoveSelectedRunnerLocation(card, target))
+            if (await MoveSelectedRunnerLocation(card, target, sharedParent.IsChecked == true))
             {
                 CancelSearch();
                 SelectRunner();
@@ -239,7 +252,7 @@ public partial class MainWindow
             {
                 if (!RunnerInstallPaths.IsValid(path.Text.Trim())) throw new IOException("Choose a full folder path below the drive root.");
                 var selected = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path.Text.Trim()));
-                var folder = ResolveRunnerLocationSelection(selected, target);
+                var folder = ResolveRunnerLocationSelection(selected, target, sharedParent.IsChecked == true);
                 if (folder == null) return;
                 FolderTransfer.CheckPath(folder);
                 if (File.Exists(folder)) throw new IOException("Choose a folder, not a file.");

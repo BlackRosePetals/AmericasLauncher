@@ -22,8 +22,8 @@ internal static class RunnerLocationChecks
             "matching folders show a heading and selection guidance");
         using var f = new StorageFixture();
         var root = f.Config.CustomRunnersDir;
-        Check(BogdyPackage.Root == Path.Combine(root, "VIctoryBogdy") &&
-            BogdyPackage.NvidiaRoot == Path.Combine(root, "victory-bogdy-n"), "Bogdy packages respect the shared default");
+        Check(BogdyPackage.Root == Path.Combine(root, "victory-bogdy") &&
+            BogdyPackage.NvidiaRoot == Path.Combine(root, "victory-bogdy-nvidia"), "Bogdy packages respect the shared default");
         Check(SuspectPackage.Root == Path.Combine(root, "Suspect") &&
             CoroqService.Dir == Path.Combine(root, "coroq"), "dedicated packages respect the shared default");
         Check(f.Paths.CnfFolder(CnfRunner.Community) == Path.Combine(root, "CNF-Larp-Community") &&
@@ -48,7 +48,11 @@ internal static class RunnerLocationChecks
         f.Storage.SetInstallFolder(RunnerIds.Darner, f.At("G", "game"));
         Check(f.Paths.Executable(RunnerIds.Darner) == f.At("G", "game", "darner.exe"), "single-file runner uses selected folder");
         f.Storage.SetInstallFolder(RunnerIds.Darner, null);
-        Check(f.Paths.Executable(RunnerIds.Darner) == "", "removing an override restores legacy configuration");
+        Check(f.Paths.Executable(RunnerIds.Darner) == Path.Combine(root, "darner", "darner.exe"),
+            "removing an override restores the shared runner folder");
+        f.Config.DarnerFolder = f.Config.GameFolder;
+        var oldDarner = f.Put(Path.Combine(f.Config.GameFolder, "darner.exe"));
+        Check(f.Paths.Executable(RunnerIds.Darner) == oldDarner, "an existing legacy single-file installation remains active");
         Check(!RunnerInstallPaths.IsValid(Path.GetPathRoot(source)) && !RunnerInstallPaths.IsValid("relative"),
             "drive roots and relative paths rejected");
 

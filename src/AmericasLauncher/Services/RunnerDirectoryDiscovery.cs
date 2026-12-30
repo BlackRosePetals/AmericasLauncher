@@ -6,7 +6,8 @@ namespace AmericasLauncher.Services;
 
 // Candidates are shown for confirmation. Several runners share executable names.
 internal sealed record RunnerLocationTarget(string Key, string Label, string Folder, string[] Markers,
-    string? Repository = null, string? SingleFile = null, CnfRunner? Cnf = null, string? ReleaseRepository = null);
+    string? Repository = null, string? SingleFile = null, CnfRunner? Cnf = null, string? ReleaseRepository = null,
+    bool SeparateMethodFolder = false);
 
 internal static class RunnerDirectoryDiscovery
 {

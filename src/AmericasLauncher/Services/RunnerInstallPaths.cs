@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.IO;
+using AmericasLauncher.Models;
 
 namespace AmericasLauncher.Services;
 
@@ -23,12 +24,45 @@ internal static class RunnerInstallPaths
         return legacy;
     }
 
-    // Dedicated packages use the shared runners directory when one is configured.
-    // Keep legacy paths for installations using the launcher's default storage.
-    internal static string DefaultDedicated(string legacy) =>
-        !string.IsNullOrWhiteSpace(RunnerService.CustomRunnersRoot) && Path.IsPathFullyQualified(RunnerService.CustomRunnersRoot)
-            ? Path.Combine(RunnerService.CustomRunnersRoot, Path.GetFileName(Path.TrimEndingDirectorySeparator(legacy)))
-            : legacy;
+    // The shared root contains one folder per runner. Keep an older layout in use
+    // when it already exists, so changing the layout never hides an installation.
+    internal static string SharedName(string name) => name.ToLowerInvariant() switch
+    {
+        "victorybogdy" => "victory-bogdy",
+        "victory-bogdy-n" => "victory-bogdy-nvidia",
+        "cnf-larp" => "CNF-Larp",
+        "cnf-larp-community" => "CNF-Larp-Community",
+        "cnf-larp-amd" => "CNF-Larp-AMD",
+        "suspect" => "Suspect",
+        _ => name
+    };
+
+    internal static bool HasSharedRoot => IsValid(RunnerService.CustomRunnersRoot);
+
+    internal static string SharedOrExisting(string root, string name, string legacyRelative, string? method = null)
+    {
+        var preferred = Path.Combine(root, SharedName(name));
+        if (method != null) preferred = Path.Combine(preferred, method);
+        var legacy = Path.Combine(root, legacyRelative);
+        return !Directory.Exists(preferred) && Directory.Exists(legacy) ? legacy : preferred;
+    }
+
+    internal static string DefaultDedicated(string legacy)
+    {
+        if (!HasSharedRoot) return legacy;
+        var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(legacy));
+        return SharedOrExisting(RunnerService.CustomRunnersRoot, name, name);
+    }
+
+    internal static string ProfileDefault(RunnerProfile profile, bool release)
+    {
+        var legacy = Path.Combine(RunnerService.EffectiveRunnersRoot, release ? "releases" : "sources", profile.Id);
+        if (!HasSharedRoot) return legacy;
+        var both = profile.Definition.InstallationMethods.Any(m => m.RequiresBuild())
+            && profile.Definition.Offers(InstallationKind.GitHubRelease);
+        return SharedOrExisting(RunnerService.CustomRunnersRoot, profile.Id,
+            Path.Combine(release ? "releases" : "sources", profile.Id), both ? (release ? "release" : "source") : null);
+    }
 
     internal static string ResolveDedicated(string key, string legacy, string? configured = null) =>
         Resolve(key, DefaultDedicated(legacy), configured);

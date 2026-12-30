@@ -83,7 +83,7 @@ public sealed class RunnerService
     public static string SourceDir(RunnerProfile p) => p.Definition.Id == RunnerIds.VodkaContinued
         ? VodkaContinuedRoot
         : RunnerInstallPaths.Resolve(RunnerInstallPaths.SourceKey(p.Id),
-            Path.Combine(EffectiveRunnersRoot, "sources", p.Id));
+            RunnerInstallPaths.ProfileDefault(p, release: false));
 
     /// <summary>
     /// Copies the player already had: runner id to its exe. They are only run. Building, updating and deleting stay
@@ -248,7 +248,7 @@ public sealed class RunnerService
         RunnerIds.Vodka => VodkaReleaseDir,
         RunnerIds.VodkaContinued => VodkaContinuedRoot,
         _ => RunnerInstallPaths.Resolve(RunnerInstallPaths.ReleaseKey(profile.Id),
-            Path.Combine(EffectiveRunnersRoot, "releases", profile.Id)),
+            RunnerInstallPaths.ProfileDefault(profile, release: true)),
     };
 
     /// <summary>Where Vodka's runner folder was moved to (Move runner folder). Empty: the default folder below.</summary>

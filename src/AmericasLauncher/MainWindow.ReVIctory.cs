@@ -152,9 +152,9 @@ public partial class MainWindow
     private async Task ReVIctoryInstallAsync(string? releaseTag, string? downloadUrl)
     {
         if (_reviBusy || _reviRunning) return;
-        var folder = RunnerInstallPaths.TryGet(RunnerIds.ReVictory, out var chosen) ? chosen
-            : !string.IsNullOrWhiteSpace(_config.ReVIctoryFolder) ? _config.ReVIctoryFolder
-            : _config.GameFolder;
+        string ResolveInstallFolder() => SingleFileInstallFolder(RunnerIds.ReVictory,
+            !string.IsNullOrWhiteSpace(ReVictoryInstallFolder) ? ReVictoryInstallFolder : _config.GameFolder, "victory.exe");
+        var folder = ResolveInstallFolder();
         if (string.IsNullOrWhiteSpace(folder))
         {
             LocBox.Show("Choose an install location or set the Game Folder in Settings.", BuiltInRunners.ReVictory.Title, MessageBoxButton.OK, MessageBoxImage.Information);
@@ -182,9 +182,7 @@ public partial class MainWindow
             else (tag, url) = (releaseTag, downloadUrl);
 
             await RunnerExecutable.InstallAsync(DownloadHttp, url, target,
-                () => folder == (RunnerInstallPaths.TryGet(RunnerIds.ReVictory, out var current) ? current
-                    : !string.IsNullOrWhiteSpace(_config.ReVIctoryFolder) ? _config.ReVIctoryFolder
-                    : _config.GameFolder)
+                () => folder == ResolveInstallFolder()
                     && previous == (_config.ReVIctoryFolder, _config.ReVIctoryTag, _config.LauncherInstalledReVIctoryExe)
                     && !_reviRunning && IsRunnerDestination(target),
                 () =>

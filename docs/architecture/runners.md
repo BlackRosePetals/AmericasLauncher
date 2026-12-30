@@ -112,7 +112,8 @@ Open **Settings > Custom Directories > Manage runner locations**, or choose
 **Install location** on a runner card. Select the runner and, where applicable,
 its source or release method. Bogdy has separate AMD and NVIDIA locations.
 Enter a full folder path or browse to one. Selecting the shared Runners folder
-offers the runner-specific folder inside it. Confirm the displayed path to use
+offers the runner-specific folder inside it. For a shared parent with any other
+name, select **Selected folder is a shared parent for runners**. Confirm the displayed path to use
 it. Saving a location leaves files where they are. Use Move existing to move
 an installation. A new installation needs an empty
 folder, except that single-file runners can use a game folder.
@@ -130,8 +131,10 @@ and protects the selected folder from launcher removal. For relocated AMD Bogdy
 packages, the launcher adjusts the package script's hardcoded data paths when
 needed. Other runners may keep saves or settings in their own data folders.
 
-The configured Runners Folder supplies defaults for dedicated packages as well as
-source and release installs. Existing matching installations at legacy locations
+The configured Runners Folder supplies a separate child for each runner, including
+single-file runners. A runner supporting both source and release installs uses
+`<runner>/source` and `<runner>/release`; a single-method runner uses `<runner>`.
+Existing matching installations at legacy locations
 are retained as overrides. Changing the default also retains detected installations
 at their previous paths until the player moves or reselects them.
 

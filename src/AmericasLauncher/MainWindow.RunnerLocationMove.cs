@@ -18,7 +18,7 @@ public partial class MainWindow
                 && target.Key != RunnerIds.Vodka)
         && RunnerDirectoryDiscovery.Matches(target.Folder, target);
 
-    private async Task<bool> MoveSelectedRunnerLocation(RunnerCard card, RunnerLocationTarget target)
+    private async Task<bool> MoveSelectedRunnerLocation(RunnerCard card, RunnerLocationTarget target, bool sharedParent = false)
     {
         if (!CanChangeInstall() || !CanMoveLocation(target)) return false;
         if (card.Profile is { } profile && RunnerService.LinkedExe(profile) != null)
@@ -31,7 +31,7 @@ public partial class MainWindow
         if (picked == null || !CanChangeInstall()) return false;
         try
         {
-            var destination = ResolveRunnerLocationSelection(Path.TrimEndingDirectorySeparator(Path.GetFullPath(picked)), target);
+            var destination = ResolveRunnerLocationSelection(Path.TrimEndingDirectorySeparator(Path.GetFullPath(picked)), target, sharedParent);
             if (destination == null || source.Equals(destination, StringComparison.OrdinalIgnoreCase)) return false;
             FolderTransfer.CheckPath(source);
             FolderTransfer.CheckPath(destination);
