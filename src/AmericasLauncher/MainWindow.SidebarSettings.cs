@@ -23,7 +23,8 @@ public partial class MainWindow
     private sealed record SettingsControlRow(
         string Label,
         string SearchText,
-        UIElement Element);
+        UIElement Element,
+        string? Group = null);
 
     private static string FormatSettingChoice(string value) => value switch
     {
@@ -225,15 +226,42 @@ public partial class MainWindow
                     Margin = new Thickness(2, 0, 0, 12),
                 });
 
-                var cardStack = new StackPanel();
-                activeCardStacks.Add(cardStack);
-                foreach (var row in activeTab.Rows)
+                var hasGroups = activeTab.Rows.Any(r => !string.IsNullOrWhiteSpace(r.Group));
+                if (hasGroups)
                 {
-                    if (row.Element is FrameworkElement { Parent: Panel oldParent })
-                        oldParent.Children.Remove(row.Element);
-                    cardStack.Children.Add(row.Element);
+                    foreach (var grp in activeTab.Rows.GroupBy(r => string.IsNullOrWhiteSpace(r.Group) ? "General" : r.Group!))
+                    {
+                        var cardStack = new StackPanel();
+                        activeCardStacks.Add(cardStack);
+                        cardStack.Children.Add(new TextBlock
+                        {
+                            Text = grp.Key,
+                            FontSize = 13.5,
+                            FontWeight = FontWeights.SemiBold,
+                            Foreground = ThemeBrushes.Get("Text.Heading"),
+                            Margin = new Thickness(0, 0, 0, 10),
+                        });
+                        foreach (var row in grp)
+                        {
+                            if (row.Element is FrameworkElement { Parent: Panel oldParent })
+                                oldParent.Children.Remove(row.Element);
+                            cardStack.Children.Add(row.Element);
+                        }
+                        contentStack.Children.Add(WrapSettingsCard(cardStack));
+                    }
                 }
-                contentStack.Children.Add(WrapSettingsCard(cardStack));
+                else
+                {
+                    var cardStack = new StackPanel();
+                    activeCardStacks.Add(cardStack);
+                    foreach (var row in activeTab.Rows)
+                    {
+                        if (row.Element is FrameworkElement { Parent: Panel oldParent })
+                            oldParent.Children.Remove(row.Element);
+                        cardStack.Children.Add(row.Element);
+                    }
+                    contentStack.Children.Add(WrapSettingsCard(cardStack));
+                }
             }
             contentScroll.ScrollToTop();
         }
@@ -417,7 +445,7 @@ public partial class MainWindow
         return template;
     }
 
-    private SettingsControlRow BuildIniSettingRow(string label, string? description, FrameworkElement control, string searchExtra = "")
+    private SettingsControlRow BuildIniSettingRow(string label, string? description, FrameworkElement control, string searchExtra = "", string? group = null)
     {
         var row = new Grid { Margin = new Thickness(0, 0, 0, 10) };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -450,7 +478,7 @@ public partial class MainWindow
         row.Children.Add(labelStack);
         row.Children.Add(control);
 
-        return new SettingsControlRow(label, $"{label} {description} {searchExtra}", row);
+        return new SettingsControlRow(label, $"{label} {description} {searchExtra} {group}", row, group);
     }
 
     private ComboBox BuildSettingsCombo(string[] choices, string current, string? tip = null)
