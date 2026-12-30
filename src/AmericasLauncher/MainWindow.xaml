@@ -2011,12 +2011,18 @@
                                                 <TextBlock Text="NVIDIA" FontSize="{StaticResource Type.BodyStrong}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}"/>
                                             </StackPanel>
                                             <WrapPanel Grid.Column="1">
-                                                <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.Lmb}"
+                                                <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.VodkaContinued}"
                                                         Tag="{Binding Id}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" Click="HomeRunnerChip_Click"/>
+                                                <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.Tequila}"
+                                                        Tag="{Binding Id}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" Click="HomeRunnerChip_Click"/>
+                                                <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.Suspect}"
+                                                        Tag="{Binding Id}" Content="Suspect Native" AutomationProperties.Name="Suspect Native" Click="HomeRunnerChip_Click"/>
+                                                <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.Darner}"
+                                                        Tag="{Binding Id}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" Click="HomeRunnerChip_Click"/>
+                                                <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.Lmb}"
+                                                        Tag="{Binding Id}" Content="LMB" AutomationProperties.Name="{Binding Title}" Click="HomeRunnerChip_Click"/>
                                                 <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.Vodka}"
                                                         Tag="{Binding Id}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" Click="HomeRunnerChip_Click"/>
-                                                <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.CnfCommunity}"
-                                                        Tag="{Binding Id}" Content="Larpcity" AutomationProperties.Name="{Binding Title}" Click="HomeRunnerChip_Click"/>
                                             </WrapPanel>
                                         </Grid>
                                         <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,8,0,0"/>
@@ -2030,11 +2036,13 @@
                                                 <TextBlock Text="AMD" FontSize="{StaticResource Type.BodyStrong}" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}"/>
                                             </StackPanel>
                                             <WrapPanel Grid.Column="1">
+                                                <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.WingVIn}"
+                                                        Tag="{Binding Id}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" Click="HomeRunnerChip_Click"/>
+                                                <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.Suspect}"
+                                                        Tag="{Binding Id}" Content="Suspect Native" AutomationProperties.Name="Suspect Native" Click="HomeRunnerChip_Click"/>
+                                                <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.VodkaContinued}"
+                                                        Tag="{Binding Id}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" Click="HomeRunnerChip_Click"/>
                                                 <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.Bogdy}"
-                                                        Tag="{Binding Id}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" Click="HomeRunnerChip_Click"/>
-                                                <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.VodkaRdna}"
-                                                        Tag="{Binding Id}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" Click="HomeRunnerChip_Click"/>
-                                                <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.CnfAmd}"
                                                         Tag="{Binding Id}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" Click="HomeRunnerChip_Click"/>
                                                 <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.CnfCommunity}"
                                                         Tag="{Binding Id}" Content="Larpcity" AutomationProperties.Name="{Binding Title}" Click="HomeRunnerChip_Click"/>
