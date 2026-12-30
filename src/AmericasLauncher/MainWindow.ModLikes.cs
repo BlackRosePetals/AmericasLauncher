@@ -25,9 +25,11 @@ public partial class MainWindow
         Button LikeButton);
 
     private readonly List<ModLikeEntry> _modLikeEntries = [];
+    private readonly HashSet<string> _modLikeInFlight = new(StringComparer.OrdinalIgnoreCase);
     private WrapPanel? _allModsSortedPanel;
     private bool _modLikesInitialized;
     private bool _modLikesFetching;
+    private DateTime _modLikesLastFetchUtc;
 
     private string EnsureModLikesClientId()
     {
@@ -52,7 +54,6 @@ public partial class MainWindow
 
         var detailByPick = ModPickDetailMap().ToDictionary(x => x.Pick, x => x.Detail);
         var entries = AllModStatusEntries();
-        var groupIndex = new Dictionary<WrapPanel, int>();
 
         foreach (var (name, pick, _) in entries)
         {
@@ -61,13 +62,13 @@ public partial class MainWindow
             if (!detailByPick.TryGetValue(pick, out var detail)) continue;
 
             var modId = ModLikesService.NormalizeModId(name);
-            var idx = groupIndex.GetValueOrDefault(originalWrap);
-            groupIndex[originalWrap] = idx + 1;
+            // Capture the exact XAML index inside the group's WrapPanel so returning from All never reorders cards.
+            var actualIndex = originalWrap.Children.IndexOf(pick);
 
             var badgeText = InjectMiniCardLikeBadge(pick, modId);
             var likeBtn = InjectDetailLikeButton(detail, modId);
 
-            var entry = new ModLikeEntry(modId, pick, originalWrap, idx, detail, badgeText, likeBtn);
+            var entry = new ModLikeEntry(modId, pick, originalWrap, actualIndex, detail, badgeText, likeBtn);
             _modLikeEntries.Add(entry);
             UpdateModLikeVisual(entry);
         }
@@ -81,7 +82,7 @@ public partial class MainWindow
         if (ModGroupAllTab?.IsChecked == true)
             ApplyModGroupLayout(all: true);
 
-        _ = RefreshModLikesFromServerAsync();
+        _ = RefreshModLikesFromServerAsync(force: true);
     }
 
     private TextBlock InjectMiniCardLikeBadge(RadioButton pick, string modId)
@@ -179,55 +180,83 @@ public partial class MainWindow
         entry.LikeButton.BorderBrush = liked ? ThemeBrushes.Get("Accent.Gold") : ThemeBrushes.Get("Border.Input");
         entry.LikeButton.Background = liked ? ThemeBrushes.Get("Badge.InfoSurface") : Brushes.Transparent;
         entry.LikeButton.Foreground = liked ? ThemeBrushes.Get("Accent.Gold") : ThemeBrushes.Get("Text.Heading");
+        entry.LikeButton.IsEnabled = !_modLikeInFlight.Contains(entry.ModId);
     }
 
     private async Task ToggleModLikeAsync(string modId)
     {
+        // Prevent double-click races on the same mod.
+        if (!_modLikeInFlight.Add(modId)) return;
+
         var clientId = EnsureModLikesClientId();
-        var nowLiked = !IsModLiked(modId);
-        var currentCount = GetModLikeCount(modId);
+        var previousLiked = IsModLiked(modId);
+        var previousCount = GetModLikeCount(modId);
+        var nowLiked = !previousLiked;
 
         if (nowLiked)
         {
             _config.LikedModIds.Add(modId);
-            _config.ModLikeCounts[modId] = currentCount + 1;
+            _config.ModLikeCounts[modId] = previousCount + 1;
         }
         else
         {
             _config.LikedModIds.Remove(modId);
-            _config.ModLikeCounts[modId] = Math.Max(0, currentCount - 1);
+            _config.ModLikeCounts[modId] = Math.Max(0, previousCount - 1);
         }
         _configService.Save(_config);
 
         foreach (var entry in _modLikeEntries.Where(e => e.ModId == modId))
             UpdateModLikeVisual(entry);
 
-        if (ModGroupAllTab?.IsChecked == true)
-            ApplyModGroupLayout(all: true);
-
-        var serverCount = await ModLikesService.SetLikeAsync(modId, clientId, nowLiked);
-        if (serverCount.HasValue)
+        try
         {
-            _config.ModLikeCounts[modId] = serverCount.Value;
-            _configService.Save(_config);
+            if (ModLikesService.IsConfigured)
+            {
+                var serverCount = await ModLikesService.SetLikeAsync(modId, clientId, nowLiked);
+                if (serverCount.HasValue)
+                {
+                    _config.ModLikeCounts[modId] = serverCount.Value;
+                    _configService.Save(_config);
+                }
+                else
+                {
+                    // Revert optimistic change if the server rejected or failed to respond.
+                    if (previousLiked) _config.LikedModIds.Add(modId);
+                    else _config.LikedModIds.Remove(modId);
+                    _config.ModLikeCounts[modId] = previousCount;
+                    _configService.Save(_config);
+                }
+            }
+        }
+        finally
+        {
+            _modLikeInFlight.Remove(modId);
             foreach (var entry in _modLikeEntries.Where(e => e.ModId == modId))
                 UpdateModLikeVisual(entry);
-            if (ModGroupAllTab?.IsChecked == true)
+            // Keep the All list stable while clicking; re-sort when the user switches tabs or after server sync.
+            if (ModGroupAllTab?.IsChecked == true && !ModLikesService.IsConfigured)
                 ApplyModGroupLayout(all: true);
         }
     }
 
-    private async Task RefreshModLikesFromServerAsync()
+    private async Task RefreshModLikesFromServerAsync(bool force = false)
     {
         if (_modLikesFetching || !ModLikesService.IsConfigured) return;
+        if (!force && (DateTime.UtcNow - _modLikesLastFetchUtc).TotalSeconds < 20) return;
         _modLikesFetching = true;
         try
         {
             var counts = await ModLikesService.FetchAllAsync();
             if (counts == null) return;
+            _modLikesLastFetchUtc = DateTime.UtcNow;
+
+            // Replace cached counts with the authoritative server snapshot so stale local test counts clear cleanly.
+            var next = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             foreach (var (id, count) in counts)
-                _config.ModLikeCounts[id] = Math.Max(0, count);
+                next[id] = Math.Max(0, count);
+            _config.ModLikeCounts = next;
             _configService.Save(_config);
+
             foreach (var entry in _modLikeEntries)
                 UpdateModLikeVisual(entry);
             if (ModGroupAllTab?.IsChecked == true)
@@ -276,24 +305,24 @@ public partial class MainWindow
             _allModsSortedPanel.Visibility = Visibility.Collapsed;
             _allModsSortedPanel.Children.Clear();
 
-            foreach (var item in _modLikeEntries.OrderBy(e => e.OriginalIndex))
+            // Restore only cards that were moved out of their original WrapPanel, in exact original XAML order.
+            foreach (var groupItems in _modLikeEntries
+                .Where(e => !ReferenceEquals(e.Pick.Parent, e.OriginalGroup))
+                .GroupBy(e => e.OriginalGroup))
             {
-                if (item.EntryParentMatches()) continue;
-                if (item.Pick.Parent is Panel p)
-                    p.Children.Remove(item.Pick);
-                if (item.OriginalIndex <= item.OriginalGroup.Children.Count)
-                    item.OriginalGroup.Children.Insert(item.OriginalIndex, item.Pick);
-                else
-                    item.OriginalGroup.Children.Add(item.Pick);
+                foreach (var item in groupItems.OrderBy(e => e.OriginalIndex))
+                {
+                    if (item.Pick.Parent is Panel p)
+                        p.Children.Remove(item.Pick);
+                    if (item.OriginalIndex >= 0 && item.OriginalIndex <= item.OriginalGroup.Children.Count)
+                        item.OriginalGroup.Children.Insert(item.OriginalIndex, item.Pick);
+                    else
+                        item.OriginalGroup.Children.Add(item.Pick);
+                }
             }
 
             foreach (var (group, tab) in groups)
                 group.Visibility = tab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         }
     }
-}
-
-file static class ModLikeEntryExtensions
-{
-    public static bool EntryParentMatches(this object _) => false;
 }

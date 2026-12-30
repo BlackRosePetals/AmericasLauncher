@@ -152,6 +152,7 @@ public partial class MainWindow
         RefreshViceHustlingPanel();
         RefreshViceNetPanel();
         RefreshViEmotesPanel();
+        _ = RefreshModLikesFromServerAsync();
         RefreshDiscordPhone();
         RefreshAutoIndicators();
         RefreshImmersiveLights();

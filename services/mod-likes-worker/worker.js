@@ -68,33 +68,23 @@ export default {
 
       const now = Date.now();
       if (action === "like") {
-        const insert = await env.DB.prepare(
-          "INSERT OR IGNORE INTO mod_votes (mod_id, client_id, created_at) VALUES (?, ?, ?)"
-        )
-          .bind(modId, clientId, now)
-          .run();
-
-        if (insert.meta?.changes > 0) {
-          await env.DB.prepare(
-            "INSERT INTO mod_likes (mod_id, count) VALUES (?, 1) ON CONFLICT(mod_id) DO UPDATE SET count = count + 1"
-          )
-            .bind(modId)
-            .run();
-        }
+        await env.DB.batch([
+          env.DB.prepare(
+            "INSERT OR IGNORE INTO mod_votes (mod_id, client_id, created_at) VALUES (?, ?, ?)"
+          ).bind(modId, clientId, now),
+          env.DB.prepare(
+            "INSERT INTO mod_likes (mod_id, count) VALUES (?, (SELECT COUNT(*) FROM mod_votes WHERE mod_id = ?)) ON CONFLICT(mod_id) DO UPDATE SET count = (SELECT COUNT(*) FROM mod_votes WHERE mod_id = ?)"
+          ).bind(modId, modId, modId),
+        ]);
       } else {
-        const del = await env.DB.prepare(
-          "DELETE FROM mod_votes WHERE mod_id = ? AND client_id = ?"
-        )
-          .bind(modId, clientId)
-          .run();
-
-        if (del.meta?.changes > 0) {
-          await env.DB.prepare(
-            "UPDATE mod_likes SET count = MAX(0, count - 1) WHERE mod_id = ?"
-          )
-            .bind(modId)
-            .run();
-        }
+        await env.DB.batch([
+          env.DB.prepare(
+            "DELETE FROM mod_votes WHERE mod_id = ? AND client_id = ?"
+          ).bind(modId, clientId),
+          env.DB.prepare(
+            "UPDATE mod_likes SET count = (SELECT COUNT(*) FROM mod_votes WHERE mod_id = ?) WHERE mod_id = ?"
+          ).bind(modId, modId),
+        ]);
       }
 
       const row = await env.DB.prepare(
