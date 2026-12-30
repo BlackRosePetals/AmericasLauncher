@@ -2749,5 +2749,6 @@ DLC: Vice City Pack ||| DLC: Vice City Pack
 Uninstall runtime ||| 卸载 runtime
 Download Game ||| 下载游戏
 Check setup ||| 检查配置
+Like ||| 点赞
 """;
 }

@@ -2799,5 +2799,6 @@ DLC: Vice City Pack ||| DLC: Vice City Pack
 Uninstall runtime ||| Runtime kaldır
 Download Game ||| Oyunu İndir
 Check setup ||| Kurulumu kontrol et
+Like ||| Beğen
 """;
 }

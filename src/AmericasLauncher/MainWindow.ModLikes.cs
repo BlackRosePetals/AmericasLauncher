@@ -1,0 +1,325 @@
+// SPDX-License-Identifier: GPL-2.0-only
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using AmericasLauncher.Services;
+
+namespace AmericasLauncher;
+
+/// <summary>
+/// Global mod likes UI:
+/// - Adds a thumb-up count badge in the top-right corner of each mod's mini card.
+/// - Adds a localized "Like" toggle button at the far right of each mod detail action bar.
+/// - Sorts the "All" tab by like count descending (ties keep original order).
+/// - Supports liking and unliking with optimistic UI and Cloudflare Workers + D1 sync.
+/// </summary>
+public partial class MainWindow
+{
+    private sealed record ModLikeEntry(
+        string ModId,
+        RadioButton Pick,
+        WrapPanel OriginalGroup,
+        int OriginalIndex,
+        FrameworkElement Detail,
+        TextBlock BadgeText,
+        Button LikeButton,
+        TextBlock LikeLabel);
+
+    private readonly List<ModLikeEntry> _modLikeEntries = [];
+    private WrapPanel? _allModsSortedPanel;
+    private bool _modLikesInitialized;
+    private bool _modLikesFetching;
+
+    private string EnsureModLikesClientId()
+    {
+        if (string.IsNullOrWhiteSpace(_config.ModLikesClientId))
+        {
+            _config.ModLikesClientId = Guid.NewGuid().ToString("N");
+            _configService.Save(_config);
+        }
+        return _config.ModLikesClientId;
+    }
+
+    private int GetModLikeCount(string modId) =>
+        _config.ModLikeCounts.TryGetValue(modId, out var c) ? Math.Max(0, c) : 0;
+
+    private bool IsModLiked(string modId) =>
+        _config.LikedModIds.Contains(modId);
+
+    private void InitializeModLikes()
+    {
+        if (_modLikesInitialized || ModsListScroll == null || ModGroupTrainers == null) return;
+        _modLikesInitialized = true;
+
+        var detailByPick = ModPickDetailMap().ToDictionary(x => x.Pick, x => x.Detail);
+        var entries = AllModStatusEntries();
+        var groupIndex = new Dictionary<WrapPanel, int>();
+
+        foreach (var (name, pick, _) in entries)
+        {
+            if (pick == null) continue;
+            if (pick.Parent is not WrapPanel originalWrap) continue;
+            if (!detailByPick.TryGetValue(pick, out var detail)) continue;
+
+            var modId = ModLikesService.NormalizeModId(name);
+            var idx = groupIndex.GetValueOrDefault(originalWrap);
+            groupIndex[originalWrap] = idx + 1;
+
+            var badgeText = InjectMiniCardLikeBadge(pick, modId);
+            var (likeBtn, likeLabel) = InjectDetailLikeButton(detail, modId);
+
+            var entry = new ModLikeEntry(modId, pick, originalWrap, idx, detail, badgeText, likeBtn, likeLabel);
+            _modLikeEntries.Add(entry);
+            UpdateModLikeVisual(entry);
+        }
+
+        if (ModsListScroll.Content is StackPanel container)
+        {
+            _allModsSortedPanel = new WrapPanel { ItemWidth = 280, Visibility = Visibility.Collapsed };
+            container.Children.Insert(0, _allModsSortedPanel);
+        }
+
+        if (ModGroupAllTab?.IsChecked == true)
+            ApplyModGroupLayout(all: true);
+
+        _ = RefreshModLikesFromServerAsync();
+    }
+
+    private TextBlock InjectMiniCardLikeBadge(RadioButton pick, string modId)
+    {
+        var text = new TextBlock
+        {
+            Text = $"👍 {GetModLikeCount(modId)}",
+            FontSize = 10.5,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = ThemeBrushes.Get("Text.Muted"),
+        };
+        var badge = new Border
+        {
+            Child = text,
+            Background = ThemeBrushes.Get("Surface.Inset"),
+            CornerRadius = new CornerRadius(5),
+            Padding = new Thickness(5, 1, 5, 1),
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(0, -2, -2, 0),
+            IsHitTestVisible = false,
+        };
+
+        if (pick.Content is Panel existing)
+        {
+            var grid = new Grid();
+            pick.Content = null;
+            grid.Children.Add(existing);
+            grid.Children.Add(badge);
+            pick.Content = grid;
+        }
+        return text;
+    }
+
+    private (Button Button, TextBlock Label) InjectDetailLikeButton(FrameworkElement detail, string modId)
+    {
+        var label = new TextBlock
+        {
+            Text = Localizer.T("Like"),
+            VerticalAlignment = VerticalAlignment.Center,
+            FontWeight = FontWeights.SemiBold,
+        };
+        var icon = new TextBlock
+        {
+            Text = "👍",
+            Margin = new Thickness(0, 0, 5, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        var content = new StackPanel { Orientation = Orientation.Horizontal };
+        content.Children.Add(icon);
+        content.Children.Add(label);
+
+        var btn = new Button
+        {
+            Content = content,
+            Style = (Style)FindResource("CompactDockButton"),
+            Margin = new Thickness(12, 2, 0, 2),
+            Padding = new Thickness(12, 5, 12, 5),
+            Tag = modId,
+            ToolTip = Localizer.T("Like"),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        btn.Click += (_, _) => _ = ToggleModLikeAsync(modId);
+
+        var actionBar = FindActionWrapPanel(detail);
+        if (actionBar != null)
+        {
+            // Wrap action row in a DockPanel so the Like button sits cleanly at the far right.
+            if (actionBar.Parent is StackPanel parentStack)
+            {
+                var pos = parentStack.Children.IndexOf(actionBar);
+                if (pos >= 0)
+                {
+                    parentStack.Children.RemoveAt(pos);
+                    var dock = new DockPanel { LastChildFill = true };
+                    DockPanel.SetDock(btn, Dock.Right);
+                    dock.Children.Add(btn);
+                    dock.Children.Add(actionBar);
+                    parentStack.Children.Insert(pos, dock);
+                }
+            }
+            else
+            {
+                actionBar.Children.Add(btn);
+            }
+        }
+        return (btn, label);
+    }
+
+    private static WrapPanel? FindActionWrapPanel(DependencyObject root)
+    {
+        var count = VisualTreeHelper.GetChildrenCount(root);
+        // Logical tree works even when Border is Collapsed!
+        foreach (var child in LogicalTreeHelper.GetChildren(root))
+        {
+            if (child is WrapPanel wp && wp.Children.OfType<Button>().Any())
+                return wp;
+            if (child is DependencyObject dep && FindActionWrapPanel(dep) is { } found)
+                return found;
+        }
+        for (var i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is WrapPanel wp && wp.Children.OfType<Button>().Any())
+                return wp;
+            if (FindActionWrapPanel(child) is { } found)
+                return found;
+        }
+        return null;
+    }
+
+    private void UpdateModLikeVisual(ModLikeEntry entry)
+    {
+        var liked = IsModLiked(entry.ModId);
+        var count = GetModLikeCount(entry.ModId);
+        entry.BadgeText.Text = $"👍 {count}";
+        entry.BadgeText.Foreground = liked ? ThemeBrushes.Get("Accent.Gold") : ThemeBrushes.Get("Text.Muted");
+        entry.LikeLabel.Text = Localizer.T("Like");
+        entry.LikeButton.ToolTip = Localizer.T("Like");
+        entry.LikeButton.BorderBrush = liked ? ThemeBrushes.Get("Accent.Gold") : ThemeBrushes.Get("Border.Input");
+        entry.LikeButton.Background = liked ? ThemeBrushes.Get("Badge.InfoSurface") : Brushes.Transparent;
+        entry.LikeButton.Foreground = liked ? ThemeBrushes.Get("Accent.Gold") : ThemeBrushes.Get("Text.Heading");
+    }
+
+    private async Task ToggleModLikeAsync(string modId)
+    {
+        var clientId = EnsureModLikesClientId();
+        var nowLiked = !IsModLiked(modId);
+        var currentCount = GetModLikeCount(modId);
+
+        if (nowLiked)
+        {
+            _config.LikedModIds.Add(modId);
+            _config.ModLikeCounts[modId] = currentCount + 1;
+        }
+        else
+        {
+            _config.LikedModIds.Remove(modId);
+            _config.ModLikeCounts[modId] = Math.Max(0, currentCount - 1);
+        }
+        _configService.Save(_config);
+
+        foreach (var entry in _modLikeEntries.Where(e => e.ModId == modId))
+            UpdateModLikeVisual(entry);
+
+        if (ModGroupAllTab?.IsChecked == true)
+            ApplyModGroupLayout(all: true);
+
+        var serverCount = await ModLikesService.SetLikeAsync(modId, clientId, nowLiked);
+        if (serverCount.HasValue)
+        {
+            _config.ModLikeCounts[modId] = serverCount.Value;
+            _configService.Save(_config);
+            foreach (var entry in _modLikeEntries.Where(e => e.ModId == modId))
+                UpdateModLikeVisual(entry);
+            if (ModGroupAllTab?.IsChecked == true)
+                ApplyModGroupLayout(all: true);
+        }
+    }
+
+    private async Task RefreshModLikesFromServerAsync()
+    {
+        if (_modLikesFetching || !ModLikesService.IsConfigured) return;
+        _modLikesFetching = true;
+        try
+        {
+            var counts = await ModLikesService.FetchAllAsync();
+            if (counts == null) return;
+            foreach (var (id, count) in counts)
+                _config.ModLikeCounts[id] = Math.Max(0, count);
+            _configService.Save(_config);
+            foreach (var entry in _modLikeEntries)
+                UpdateModLikeVisual(entry);
+            if (ModGroupAllTab?.IsChecked == true)
+                ApplyModGroupLayout(all: true);
+        }
+        finally
+        {
+            _modLikesFetching = false;
+        }
+    }
+
+    private void ApplyModGroupLayout(bool all)
+    {
+        if (!_modLikesInitialized || _allModsSortedPanel == null) return;
+        (StackPanel Group, RadioButton Tab)[] groups =
+        [
+            (ModGroupTrainers, ModGroupTrainersTab),
+            (ModGroupPcFixes, ModGroupPcFixesTab),
+            (ModGroupPhone, ModGroupPhoneTab),
+            (ModGroupFun, ModGroupFunTab),
+            (ModGroupMultiplayer, ModGroupMultiplayerTab),
+        ];
+
+        if (all)
+        {
+            foreach (var (group, _) in groups)
+                group.Visibility = Visibility.Collapsed;
+
+            _allModsSortedPanel.Children.Clear();
+            var sorted = _modLikeEntries
+                .Select((entry, i) => (Entry: entry, Order: i, Count: GetModLikeCount(entry.ModId)))
+                .OrderByDescending(x => x.Count)
+                .ThenBy(x => x.Order)
+                .ToList();
+
+            foreach (var item in sorted)
+            {
+                if (item.Entry.Pick.Parent is Panel p)
+                    p.Children.Remove(item.Entry.Pick);
+                _allModsSortedPanel.Children.Add(item.Entry.Pick);
+            }
+            _allModsSortedPanel.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            _allModsSortedPanel.Visibility = Visibility.Collapsed;
+            _allModsSortedPanel.Children.Clear();
+
+            foreach (var item in _modLikeEntries.OrderBy(e => e.OriginalIndex))
+            {
+                if (item.EntryParentMatches()) continue;
+                if (item.Pick.Parent is Panel p)
+                    p.Children.Remove(item.Pick);
+                if (item.OriginalIndex <= item.OriginalGroup.Children.Count)
+                    item.OriginalGroup.Children.Insert(item.OriginalIndex, item.Pick);
+                else
+                    item.OriginalGroup.Children.Add(item.Pick);
+            }
+
+            foreach (var (group, tab) in groups)
+                group.Visibility = tab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+}
+
+file static class ModLikeEntryExtensions
+{
+    public static bool EntryParentMatches(this object _) => false;
+}

@@ -2739,5 +2739,6 @@ DLC: Vice City Pack ||| DLC: Vice City Pack
 Uninstall runtime ||| Desinstalar runtime
 Download Game ||| Descargar xogo
 Check setup ||| Comprobar configuración
+Like ||| Gústame
 """;
 }

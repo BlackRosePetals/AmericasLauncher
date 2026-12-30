@@ -136,6 +136,7 @@ public partial class MainWindow : Window
         DiscordRpcService.SetShowBuild(_config.DiscordRpcShowBuild);
         DiscordRpcService.SetEnabled(_config.DiscordRpcEnabled);
         InitializeDisplayRefreshSettings();
+        InitializeModLikes();
         if (!_config.ReviewDefaultOff)
         {
             _config.ReviewBeforeBuild = false;   // Review Before Build now starts off for everyone

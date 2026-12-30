@@ -2781,5 +2781,6 @@ DLC: Vice City Pack ||| DLC: Vice City Pack
 Uninstall runtime ||| Удалить runtime
 Download Game ||| Скачать игру
 Check setup ||| Проверить настройку
+Like ||| Нравится
 """;
 }
