@@ -147,6 +147,11 @@ public partial class MainWindow
         RefreshLeonidaPatrol();
         RefreshLeonidaOutfitters();
         RefreshLocalInteractive();
+        RefreshExtendedShopsPanel();
+        RefreshMoreAppSlotsPanel();
+        RefreshViceHustlingPanel();
+        RefreshViceNetPanel();
+        RefreshViEmotesPanel();
         RefreshDiscordPhone();
         RefreshAutoIndicators();
         RefreshImmersiveLights();

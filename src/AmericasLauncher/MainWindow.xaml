@@ -3696,7 +3696,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="WorldSmithCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="WorldSmithCheck_Click"/>
                                                     <Button x:Name="WorldSmithGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="WorldSmithGitHub_Click"/>
-                                                    <Button x:Name="WorldSmithDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="WorldSmithDelete_Click"/>
+                                                    <Button x:Name="WorldSmithDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" IsEnabled="False" Click="WorldSmithDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -3738,7 +3738,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="MkCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="MkCheck_Click"/>
                                                     <Button x:Name="MkGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="MkGitHub_Click"/>
-                                                    <Button x:Name="MkDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="MkDelete_Click"/>
+                                                    <Button x:Name="MkDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" IsEnabled="False" Click="MkDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -3771,7 +3771,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="HeroCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="HeroCheck_Click"/>
                                                     <Button x:Name="HeroGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="HeroGitHub_Click"/>
-                                                    <Button x:Name="HeroDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="HeroDelete_Click"/>
+                                                    <Button x:Name="HeroDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" IsEnabled="False" Click="HeroDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -3804,7 +3804,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="VrCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="VrCheck_Click"/>
                                                     <Button x:Name="VrGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="VrGitHub_Click"/>
-                                                    <Button x:Name="VrDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="VrDelete_Click"/>
+                                                    <Button x:Name="VrDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" IsEnabled="False" Click="VrDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -3837,7 +3837,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="LogosCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="LogosCheck_Click"/>
                                                     <Button x:Name="LogosGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="LogosGitHub_Click"/>
-                                                    <Button x:Name="LogosDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="LogosDelete_Click"/>
+                                                    <Button x:Name="LogosDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" IsEnabled="False" Click="LogosDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -3870,7 +3870,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="MiamiCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="MiamiCheck_Click"/>
                                                     <Button x:Name="MiamiGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="MiamiGitHub_Click"/>
-                                                    <Button x:Name="MiamiDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="MiamiDelete_Click"/>
+                                                    <Button x:Name="MiamiDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" IsEnabled="False" Click="MiamiDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -3903,7 +3903,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="InfernoCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="InfernoCheck_Click"/>
                                                     <Button x:Name="InfernoGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="InfernoGitHub_Click"/>
-                                                    <Button x:Name="InfernoDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="InfernoDelete_Click"/>
+                                                    <Button x:Name="InfernoDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" IsEnabled="False" Click="InfernoDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -3936,7 +3936,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="SnowCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="SnowCheck_Click"/>
                                                     <Button x:Name="SnowGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="SnowGitHub_Click"/>
-                                                    <Button x:Name="SnowDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="SnowDelete_Click"/>
+                                                    <Button x:Name="SnowDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" IsEnabled="False" Click="SnowDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -3969,7 +3969,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="GaragesCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="GaragesCheck_Click"/>
                                                     <Button x:Name="GaragesGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="GaragesGitHub_Click"/>
-                                                    <Button x:Name="GaragesDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="GaragesDelete_Click"/>
+                                                    <Button x:Name="GaragesDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" IsEnabled="False" Click="GaragesDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -4002,7 +4002,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="HelpMeCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="HelpMeCheck_Click"/>
                                                     <Button x:Name="HelpMeGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="HelpMeGitHub_Click"/>
-                                                    <Button x:Name="HelpMeDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="HelpMeDelete_Click"/>
+                                                    <Button x:Name="HelpMeDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" IsEnabled="False" Click="HelpMeDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -4035,7 +4035,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="GlareCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="GlareCheck_Click"/>
                                                     <Button x:Name="GlareGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="GlareGitHub_Click"/>
-                                                    <Button x:Name="GlareDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="GlareDelete_Click"/>
+                                                    <Button x:Name="GlareDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" IsEnabled="False" Click="GlareDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -4068,7 +4068,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="LivingCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="LivingCheck_Click"/>
                                                     <Button x:Name="LivingGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="LivingGitHub_Click"/>
-                                                    <Button x:Name="LivingDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="LivingDelete_Click"/>
+                                                    <Button x:Name="LivingDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" IsEnabled="False" Click="LivingDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -4101,7 +4101,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="IPhoneCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="IPhoneCheck_Click"/>
                                                     <Button x:Name="IPhoneGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="IPhoneGitHub_Click"/>
-                                                    <Button x:Name="IPhoneDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="IPhoneDelete_Click"/>
+                                                    <Button x:Name="IPhoneDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" IsEnabled="False" Click="IPhoneDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -4134,7 +4134,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="BrandsCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="BrandsCheck_Click"/>
                                                     <Button x:Name="BrandsGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="BrandsGitHub_Click"/>
-                                                    <Button x:Name="BrandsDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="BrandsDelete_Click"/>
+                                                    <Button x:Name="BrandsDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" IsEnabled="False" Click="BrandsDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -4168,7 +4168,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="SawgrassCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="SawgrassCheck_Click"/>
                                                     <Button x:Name="SawgrassGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="SawgrassGitHub_Click"/>
-                                                    <Button x:Name="SawgrassDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="SawgrassDelete_Click"/>
+                                                    <Button x:Name="SawgrassDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" IsEnabled="False" Click="SawgrassDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -4316,7 +4316,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="AutoIndicatorsCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Margin="4,2,0,2" Click="AutoIndicatorsCheck_Click"/>
                                                     <Button Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" ToolTip="https://github.com/LoronsoDev/gta6-vise-mods" Margin="4,2,0,2" Click="LoronsoGitHub_Click"/>
-                                                    <Button x:Name="AutoIndicatorsDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove Auto Indicators" Margin="4,2,0,2" Click="AutoIndicatorsDelete_Click"/>
+                                                    <Button x:Name="AutoIndicatorsDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove Auto Indicators" Margin="4,2,0,2" IsEnabled="False" Click="AutoIndicatorsDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -4345,7 +4345,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="ImmersiveLightsCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Margin="4,2,0,2" Click="ImmersiveLightsCheck_Click"/>
                                                     <Button Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" ToolTip="https://github.com/LoronsoDev/gta6-vise-mods" Margin="4,2,0,2" Click="LoronsoGitHub_Click"/>
-                                                    <Button x:Name="ImmersiveLightsDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove Immersive Lights" Margin="4,2,0,2" Click="ImmersiveLightsDelete_Click"/>
+                                                    <Button x:Name="ImmersiveLightsDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove Immersive Lights" Margin="4,2,0,2" IsEnabled="False" Click="ImmersiveLightsDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -4374,7 +4374,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="RadioVolumeCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Margin="4,2,0,2" Click="RadioVolumeCheck_Click"/>
                                                     <Button Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" ToolTip="https://github.com/LoronsoDev/gta6-vise-mods" Margin="4,2,0,2" Click="LoronsoGitHub_Click"/>
-                                                    <Button x:Name="RadioVolumeDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove Radio Volume" Margin="4,2,0,2" Click="RadioVolumeDelete_Click"/>
+                                                    <Button x:Name="RadioVolumeDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove Radio Volume" Margin="4,2,0,2" IsEnabled="False" Click="RadioVolumeDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -4403,7 +4403,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="RealisticDamageCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Margin="4,2,0,2" Click="RealisticDamageCheck_Click"/>
                                                     <Button Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" ToolTip="https://github.com/LoronsoDev/gta6-vise-mods" Margin="4,2,0,2" Click="LoronsoGitHub_Click"/>
-                                                    <Button x:Name="RealisticDamageDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove Realistic Damage" Margin="4,2,0,2" Click="RealisticDamageDelete_Click"/>
+                                                    <Button x:Name="RealisticDamageDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove Realistic Damage" Margin="4,2,0,2" IsEnabled="False" Click="RealisticDamageDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -4523,7 +4523,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="ViEmotesCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Margin="4,2,0,2" Click="ViEmotesCheck_Click"/>
                                                     <Button x:Name="ViEmotesGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" ToolTip="https://github.com/skicarver522/VI-Emotes" Margin="4,2,0,2" Click="ViEmotesGitHub_Click"/>
-                                                    <Button x:Name="ViEmotesDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove VI Emotes from the runners" Margin="4,2,0,2" Click="ViEmotesDelete_Click"/>
+                                                    <Button x:Name="ViEmotesDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove VI Emotes from the runners" Margin="4,2,0,2" IsEnabled="False" Click="ViEmotesDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -4552,7 +4552,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="ViceHustlingCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Margin="4,2,0,2" Click="ViceHustlingCheck_Click"/>
                                                     <Button x:Name="ViceHustlingGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" ToolTip="https://github.com/Sylvester404/VICEHUSTLING" Margin="4,2,0,2" Click="ViceHustlingGitHub_Click"/>
-                                                    <Button x:Name="ViceHustlingDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove VICEHUSTLING from the runners" Margin="4,2,0,2" Click="ViceHustlingDelete_Click"/>
+                                                    <Button x:Name="ViceHustlingDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove VICEHUSTLING from the runners" Margin="4,2,0,2" IsEnabled="False" Click="ViceHustlingDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -4581,7 +4581,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="MoreAppSlotsCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Margin="4,2,0,2" Click="MoreAppSlotsCheck_Click"/>
                                                     <Button x:Name="MoreAppSlotsGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" ToolTip="https://github.com/grosskeks/More-App-slots" Margin="4,2,0,2" Click="MoreAppSlotsGitHub_Click"/>
-                                                    <Button x:Name="MoreAppSlotsDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove VISE More Tiles from the runners" Margin="4,2,0,2" Click="MoreAppSlotsDelete_Click"/>
+                                                    <Button x:Name="MoreAppSlotsDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove VISE More Tiles from the runners" Margin="4,2,0,2" IsEnabled="False" Click="MoreAppSlotsDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -4610,7 +4610,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="ExtendedShopsCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Margin="4,2,0,2" Click="ExtendedShopsCheck_Click"/>
                                                     <Button x:Name="ExtendedShopsGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" ToolTip="https://github.com/iMex6K/ExtendedShops" Margin="4,2,0,2" Click="ExtendedShopsGitHub_Click"/>
-                                                    <Button x:Name="ExtendedShopsDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove ExtendedShops from the runners" Margin="4,2,0,2" Click="ExtendedShopsDelete_Click"/>
+                                                    <Button x:Name="ExtendedShopsDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove ExtendedShops from the runners" Margin="4,2,0,2" IsEnabled="False" Click="ExtendedShopsDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -4639,7 +4639,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="ViceNetCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Margin="4,2,0,2" Click="ViceNetCheck_Click"/>
                                                     <Button x:Name="ViceNetGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" ToolTip="https://github.com/trevaun23/ViceNET" Margin="4,2,0,2" Click="ViceNetGitHub_Click"/>
-                                                    <Button x:Name="ViceNetDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove ViceNET from the runners" Margin="4,2,0,2" Click="ViceNetDelete_Click"/>
+                                                    <Button x:Name="ViceNetDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove ViceNET from the runners" Margin="4,2,0,2" IsEnabled="False" Click="ViceNetDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -4669,7 +4669,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="OberDriverCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Margin="4,2,0,2" Click="OberDriverCheck_Click"/>
                                                     <Button x:Name="OberDriverGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" ToolTip="https://github.com/armaku-mods/OberDriver" Margin="4,2,0,2" Click="OberDriverGitHub_Click"/>
-                                                    <Button x:Name="OberDriverDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove Ober Driver from the runners" Margin="4,2,0,2" Click="OberDriverDelete_Click"/>
+                                                    <Button x:Name="OberDriverDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove Ober Driver from the runners" Margin="4,2,0,2" IsEnabled="False" Click="OberDriverDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -4707,7 +4707,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="LeonidaUpdateButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Update" Click="LeonidaUpdate_Click"/>
                                                     <Button x:Name="LeonidaGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="LeonidaGitHub_Click"/>
-                                                    <Button x:Name="LeonidaDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="LeonidaDelete_Click"/>
+                                                    <Button x:Name="LeonidaDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" IsEnabled="False" Click="LeonidaDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -4738,7 +4738,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="AuxViCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Margin="4,2,0,2" Click="AuxViCheck_Click"/>
                                                     <Button x:Name="AuxViGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" ToolTip="https://github.com/MenfaMAN/auxvi" Margin="4,2,0,2" Click="AuxViGitHub_Click"/>
-                                                    <Button x:Name="AuxViDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="AuxViDelete_Click"/>
+                                                    <Button x:Name="AuxViDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" IsEnabled="False" Click="AuxViDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -4767,7 +4767,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="ExitGameCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Margin="4,2,0,2" Click="ExitGameCheck_Click"/>
                                                     <Button x:Name="ExitGameGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" ToolTip="https://github.com/Geofferey/larp-exit-game" Margin="4,2,0,2" Click="ExitGameGitHub_Click"/>
-                                                    <Button x:Name="ExitGameDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove Exit Game" Margin="4,2,0,2" Click="ExitGameDelete_Click"/>
+                                                    <Button x:Name="ExitGameDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove Exit Game" Margin="4,2,0,2" IsEnabled="False" Click="ExitGameDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -4797,7 +4797,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="JfPcCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Margin="4,2,0,2" Click="JfPcCheck_Click"/>
                                                     <Button x:Name="JfPcGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" ToolTip="https://git.gtahub.st/jfmmm/jf-pc-native-controls" Margin="4,2,0,2" Click="JfPcGitHub_Click"/>
-                                                    <Button x:Name="JfPcDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove JF PC Native Controls" Margin="4,2,0,2" Click="JfPcDelete_Click"/>
+                                                    <Button x:Name="JfPcDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove JF PC Native Controls" Margin="4,2,0,2" IsEnabled="False" Click="JfPcDelete_Click"/>
                                                     <Button x:Name="JfPcKeybindsButton" Style="{StaticResource CompactDockButton}" Tag="&#xE713;" Content="Keybind settings" Margin="4,2,0,2" Click="JfPcKeybinds_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
@@ -4828,7 +4828,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="SkipInputsCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Margin="4,2,0,2" Click="SkipInputsCheck_Click"/>
                                                     <Button x:Name="SkipInputsGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" ToolTip="https://github.com/Geofferey/larp-skip-player-inputs" Margin="4,2,0,2" Click="SkipInputsGitHub_Click"/>
-                                                    <Button x:Name="SkipInputsDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove Skip Player Inputs" Margin="4,2,0,2" Click="SkipInputsDelete_Click"/>
+                                                    <Button x:Name="SkipInputsDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove Skip Player Inputs" Margin="4,2,0,2" IsEnabled="False" Click="SkipInputsDelete_Click"/>
                                                     <Button x:Name="SkipInputsLogButton" Style="{StaticResource CompactDockButton}" Tag="&#xE9F9;" Content="Open log" Margin="4,2,0,2" Click="SkipInputsLog_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
@@ -4859,7 +4859,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="PandaMartCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Margin="4,2,0,2" Click="PandaMartCheck_Click"/>
                                                     <Button x:Name="PandaMartGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" ToolTip="https://github.com/Leering/PandaMart" Margin="4,2,0,2" Click="PandaMartGitHub_Click"/>
-                                                    <Button x:Name="PandaMartDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="PandaMartDelete_Click"/>
+                                                    <Button x:Name="PandaMartDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" IsEnabled="False" Click="PandaMartDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -4886,7 +4886,7 @@
                                                 </DockPanel>
                                                 </Border>
                                                 <WrapPanel Margin="-6,10,0,0">
-                                                    <Button x:Name="TrueKeysDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove truekeys from Vodka and Vodka Continued" Margin="2,0,0,0" Click="TrueKeysDelete_Click"/>
+                                                    <Button x:Name="TrueKeysDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove truekeys from Vodka and Vodka Continued" Margin="2,0,0,0" IsEnabled="False" Click="TrueKeysDelete_Click"/>
                                                     <Button x:Name="TrueKeysCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Margin="4,2,0,2" Click="TrueKeysCheck_Click"/>
                                                     <Button x:Name="TrueKeysSettingsButton" Style="{StaticResource CompactDockButton}" Tag="&#xE713;" Content="Open settings" Margin="4,2,0,2" Click="TrueKeysSettings_Click"/>
                                                     <Button x:Name="TrueKeysGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" ToolTip="https://github.com/FiveNine/truekeys" Margin="4,2,0,2" Click="TrueKeysGitHub_Click"/>
@@ -4921,7 +4921,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="MenyooUpdateButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Update" Click="MenyooUpdate_Click"/>
                                                     <Button x:Name="MenyooGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="MenyooGitHub_Click"/>
-                                                    <Button x:Name="MenyooDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="MenyooDelete_Click"/>
+                                                    <Button x:Name="MenyooDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" IsEnabled="False" Click="MenyooDelete_Click"/>
                                                     <Button x:Name="MenyooCoopButton" Style="{StaticResource CompactDockButton}" Content="Allow Co-Op" Margin="2,0,0,0" Click="MenyooCoop_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
@@ -4952,7 +4952,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="ViseCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Margin="4,2,0,2" Click="ViseCheck_Click"/>
                                                     <Button x:Name="ViseGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" ToolTip="https://github.com/letilav0/VISE" Margin="4,2,0,2" Click="ViseGitHub_Click"/>
-                                                    <Button x:Name="ViseDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove VISE from the runners" Margin="4,2,0,2" Click="ViseDelete_Click"/>
+                                                    <Button x:Name="ViseDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Remove VISE from the runners" Margin="4,2,0,2" IsEnabled="False" Click="ViseDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -4994,7 +4994,7 @@
                                                     <Button x:Name="RadioCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="RadioCheck_Click"/>
                                                     <Button x:Name="RadioGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="RadioGitHub_Click"/>
                                                     <Button x:Name="RadioMusicButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8B7;" Content="Music folder" Click="RadioMusic_Click"/>
-                                                    <Button x:Name="RadioDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="RadioDelete_Click"/>
+                                                    <Button x:Name="RadioDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" IsEnabled="False" Click="RadioDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -5153,7 +5153,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="AchievementsCheckButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Check for updates" Click="AchievementsCheck_Click"/>
                                                     <Button x:Name="AchievementsGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="AchievementsGitHub_Click"/>
-                                                    <Button x:Name="AchievementsDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="AchievementsDelete_Click"/>
+                                                    <Button x:Name="AchievementsDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" IsEnabled="False" Click="AchievementsDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
@@ -5238,7 +5238,7 @@
                                                 <WrapPanel Margin="-6,10,0,0">
                                                     <Button x:Name="KeroseneUpdateButton" Style="{StaticResource CompactDockButton}" Tag="&#xE895;" Content="Update" Click="KeroseneUpdate_Click"/>
                                                     <Button x:Name="KeroseneGitHubButton" Style="{StaticResource CompactDockButton}" Tag="&#xE8A7;" Content="GitHub" Click="KeroseneGitHub_Click"/>
-                                                    <Button x:Name="KeroseneDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" Click="KeroseneDelete_Click"/>
+                                                    <Button x:Name="KeroseneDeleteButton" Style="{StaticResource FolderRowDangerButton}" Tag="&#xE74D;" ToolTip="Delete" Margin="2,0,0,0" IsEnabled="False" Click="KeroseneDelete_Click"/>
                                                 </WrapPanel>
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
