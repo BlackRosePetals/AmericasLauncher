@@ -269,6 +269,7 @@ public partial class MainWindow
             // Counts a start for the first-launch notices (hidden after three starts, MainWindow.FirstLaunchNotice.cs).
             _config.GameStarts[runnerId] = _config.GameStarts.GetValueOrDefault(runnerId) + 1;
             _configService.Save(_config);
+            DisplayRefreshService.ApplyForSession(_config);
             return true;
         }
         catch (Exception ex)
@@ -288,6 +289,7 @@ public partial class MainWindow
     private void EndSharedPlay(string key)
     {
         if (!_sharedGames.Remove(key, out var session)) return;
+        if (_sharedGames.Count == 0) DisplayRefreshService.Restore();
         try { session.Dispose(); }
         catch (Exception ex) { _runnerLogs.Get(key).Write("Could not record the shared save's runner. " + ex.Message); }
         // A slot can change without changing the folder's aggregate size or newest timestamp.

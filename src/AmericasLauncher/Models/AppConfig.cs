@@ -254,6 +254,11 @@ public Dictionary<string, string> RunnerInstallFolders { get; set; } = new();
 
     /// <summary>Play time: runner ID -> the time it has run (MainWindow.PlayTime.cs).</summary>
     public Dictionary<string, PlayTimeEntry> PlayTime { get; set; } = new();
+
+    /// <summary>Opt-in temporary per-monitor refresh rate while a game session runs (#1331).</summary>
+    public bool TempRefreshRateEnabled { get; set; }
+    public string TempRefreshRateMonitor { get; set; } = "";
+    public int TempRefreshRateHz { get; set; }
 }
 
 public sealed class PlayTimeEntry

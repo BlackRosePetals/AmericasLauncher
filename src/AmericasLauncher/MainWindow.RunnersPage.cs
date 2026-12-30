@@ -52,18 +52,21 @@ public partial class MainWindow
         string Name,
         string Folder,
         List<string> CacheDirs,
-        Action? MoveAction);
+        Action? MoveAction,
+        List<string>? DeleteFiles = null,
+        List<string>? DeleteDirs = null);
 
     private List<RunnerPageItem> CollectInstalledRunnersForPage()
     {
         var list = new List<RunnerPageItem>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        void Add(string id, string name, string? folder, List<string>? extraCaches = null, Action? moveAction = null)
+        void Add(string id, string name, string? folder, List<string>? extraCaches = null, Action? moveAction = null,
+            List<string>? deleteFiles = null, List<string>? deleteDirs = null)
         {
             if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder)) return;
             var full = Path.GetFullPath(folder);
-            if (!seen.Add(full)) return;
+            if (!seen.Add(id + "|" + full)) return;
 
             var caches = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var sub in CacheFolderNames)
@@ -76,7 +79,7 @@ public partial class MainWindow
                     if (!string.IsNullOrWhiteSpace(c) && Directory.Exists(c))
                         caches.Add(Path.GetFullPath(c));
 
-            list.Add(new RunnerPageItem(id, name, full, caches.ToList(), moveAction));
+            list.Add(new RunnerPageItem(id, name, full, caches.ToList(), moveAction, deleteFiles, deleteDirs));
         }
 
         foreach (var t in ViseTargets())
@@ -110,7 +113,21 @@ public partial class MainWindow
                 RunnerIds.Bogdy when BogdyPackage.IsDeluxeInstalled() => [BogdyPackage.DeluxeCacheRoot],
                 _ => null,
             };
-            Add(id, t.Runner.Title, folder, extraCaches, move);
+            if (id == RunnerIds.Darner)
+            {
+                var darnerLocal = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "darner");
+                var darnerExe = !string.IsNullOrWhiteSpace(DarnerExe) && File.Exists(DarnerExe)
+                    ? DarnerExe
+                    : Path.Combine(folder, "darner.exe");
+                var darnerCaches = new List<string> { Path.Combine(darnerLocal, "cache") };
+                Add(id, t.Runner.Title, folder, darnerCaches, move,
+                    deleteFiles: [darnerExe],
+                    deleteDirs: [darnerLocal]);
+            }
+            else
+            {
+                Add(id, t.Runner.Title, folder, extraCaches, move);
+            }
         }
 
         var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -281,6 +298,55 @@ public partial class MainWindow
         uninstallBtn.Click += async (_, _) =>
         {
             if (BlockedByRunningGame()) return;
+            bool selective = item.DeleteFiles != null || item.DeleteDirs != null;
+            if (selective)
+            {
+                var targets = (item.DeleteFiles ?? []).Where(File.Exists)
+                    .Concat((item.DeleteDirs ?? []).Where(Directory.Exists))
+                    .ToList();
+                if (targets.Count == 0)
+                {
+                    RefreshRunnersPage();
+                    return;
+                }
+                if (LocBox.Show($"Uninstall {item.Name}?\n\nThis will delete only:\n" + string.Join("\n", targets),
+                        "Uninstall Runner", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                    return;
+                uninstallBtn.IsEnabled = clearCacheBtn.IsEnabled = false;
+                try
+                {
+                    await Task.Run(() =>
+                    {
+                        foreach (var file in item.DeleteFiles ?? [])
+                            if (File.Exists(file)) File.Delete(file);
+                        foreach (var dir in item.DeleteDirs ?? [])
+                            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+                    });
+                    if (item.Id == RunnerIds.Darner) UpdateDarnerState();
+                    SyncPageRunnerStates();
+                    RefreshLocationBars();
+                    RefreshRunnerCards();
+                    RefreshRunnersPage();
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    LocBox.Show($"Could not uninstall {item.Name}: {ex.Message}",
+                        "Uninstall Runner", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    uninstallBtn.IsEnabled = true;
+                }
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(_config.GameFolder)
+                && string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(item.Folder)),
+                    Path.TrimEndingDirectorySeparator(Path.GetFullPath(_config.GameFolder)),
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                LocBox.Show($"Refusing to delete {item.Folder} because it is your Game Folder.",
+                    "Uninstall Runner", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
             if (LocBox.Show($"Uninstall {item.Name}?\n\nThis will delete the entire folder:\n{item.Folder}",
                     "Uninstall Runner", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 return;
@@ -312,7 +378,19 @@ public partial class MainWindow
 
         _ = Task.Run(() =>
         {
-            var totalBytes = ComputeDirectoryBytes(item.Folder);
+            long totalBytes = 0;
+            if (item.DeleteFiles != null || item.DeleteDirs != null)
+            {
+                foreach (var file in item.DeleteFiles ?? [])
+                    if (File.Exists(file))
+                        try { totalBytes += new FileInfo(file).Length; } catch { }
+                foreach (var dir in item.DeleteDirs ?? [])
+                    totalBytes += ComputeDirectoryBytes(dir);
+            }
+            else
+            {
+                totalBytes = ComputeDirectoryBytes(item.Folder);
+            }
             long cacheBytes = 0;
             foreach (var c in item.CacheDirs) cacheBytes += ComputeDirectoryBytes(c);
             Dispatcher.BeginInvoke(() =>

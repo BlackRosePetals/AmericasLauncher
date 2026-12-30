@@ -6302,6 +6302,37 @@
                                                       ToolTip="Show the runner's name on Discord while a game is running. Turn this off to only show Game Name." IsEnabled="{Binding IsChecked, ElementName=DiscordRpcToggle}"
                                                       Checked="DiscordRpcShowBuild_Changed"
                                                       Unchecked="DiscordRpcShowBuild_Changed" Padding="44,12,20,14"/>
+                                        <ToggleButton x:Name="TempRefreshRateToggle"
+                                                      Style="{StaticResource SettingsSwitchRow}" Tag="&#xE7F4;"
+                                                      Content="Temporary display refresh rate: OFF"
+                                                      IsChecked="False"
+                                                      ToolTip="Temporarily change one monitor's refresh rate while a game session runs, keeping resolution and other displays unchanged. Automatically restored on exit or next launch after a crash."
+                                                      Checked="TempRefreshRate_Changed"
+                                                      Unchecked="TempRefreshRate_Changed"/>
+                                        <Border Padding="44,10,20,14" IsEnabled="{Binding IsChecked, ElementName=TempRefreshRateToggle}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="10"/>
+                                                    <ColumnDefinition Width="120"/>
+                                                    <ColumnDefinition Width="10"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <ComboBox x:Name="TempRefreshRateMonitorBox" Grid.Column="0"
+                                                          Style="{StaticResource ModernComboBox}"
+                                                          AutomationProperties.Name="Monitor"
+                                                          SelectionChanged="TempRefreshRateMonitor_Changed"/>
+                                                <ComboBox x:Name="TempRefreshRateHzBox" Grid.Column="2"
+                                                          Style="{StaticResource ModernComboBox}"
+                                                          AutomationProperties.Name="Refresh rate"
+                                                          SelectionChanged="TempRefreshRateHz_Changed"/>
+                                                <Button x:Name="TempRefreshRateRestoreButton" Grid.Column="4"
+                                                        Style="{StaticResource CompactSecondaryButton}"
+                                                        Content="Restore"
+                                                        Padding="14,6"
+                                                        Click="TempRefreshRateRestore_Click"/>
+                                            </Grid>
+                                        </Border>
                                     </StackPanel>
                                 </Border>
                                                                 <Border Style="{StaticResource FolderListCard}" Margin="0,12,0,0" Padding="20,14">
