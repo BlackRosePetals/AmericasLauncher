@@ -36,6 +36,7 @@ public partial class MainWindow
         ("Auto Indicators", ModPickAutoIndicators, AutoIndicatorsStatusText),
         ("Tennis, Anyone?", ModPickTennisAnyone, TennisAnyoneStatusText),
         ("Leonida Patrol", ModPickLeonidaPatrol, LeonidaPatrolStatusText),
+        ("Leonida Outfitters", ModPickLeonidaOutfitters, LeonidaOutfittersStatusText),
         ("Immersive Lights", ModPickImmersiveLights, ImmersiveLightsStatusText),
         ("Radio Volume", ModPickRadioVolume, RadioVolumeStatusText),
         ("Realistic Damage", ModPickRealisticDamage, RealisticDamageStatusText),

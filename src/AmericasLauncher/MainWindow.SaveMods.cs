@@ -145,6 +145,7 @@ public partial class MainWindow
         RefreshCarswapPanels();
         RefreshTennisAnyone();
         RefreshLeonidaPatrol();
+        RefreshLeonidaOutfitters();
         RefreshDiscordPhone();
         RefreshAutoIndicators();
         RefreshImmersiveLights();
