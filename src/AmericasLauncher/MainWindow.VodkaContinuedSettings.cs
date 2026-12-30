@@ -46,6 +46,7 @@ public partial class MainWindow
 
         // Graphics — Input delay
         ["reflex"] = new("graphics", "Input delay"),
+        ["anti_lag"] = new("graphics", "Input delay"),
         ["frame_warp"] = new("graphics", "Input delay"),
 
         // Graphics — Detail
@@ -243,6 +244,7 @@ public partial class MainWindow
 
         // Graphics — Input delay
         new("picture", "reflex", "NVIDIA Reflex", "Low latency mode.", ["default", "off", "on", "boost"], "default", true),
+        new("picture", "anti_lag", "AMD Anti-Lag 2", "Low latency mode for AMD Radeon GPUs.", VcSwitchChoices, "default", true),
         new("picture", "frame_warp", "Reflex Frame Warp", "Warps the 3D view to latest mouse aim.", VcSwitchChoices, "default", true),
 
         // Graphics — Detail
@@ -546,6 +548,8 @@ public partial class MainWindow
         var rainFixBox = BuildSettingsCombo(["default", "0", "1"], Env("LARP_RAIN_FIX"), "LARP_RAIN_FIX");
 
         var asyncComputeBox = BuildSettingsCombo(["default", "0", "1"], Env("LARP_ASYNC_COMPUTE"), "LARP_ASYNC_COMPUTE (takes effect with 5 rendering threads)");
+        var resizableBarBox = BuildSettingsCombo(["default", "0", "1"], Env("LARP_RESIZABLE_BAR"), "LARP_RESIZABLE_BAR — lets CPU write straight into GPU memory. Turn off (0) if the game crashes or stutters.");
+        var pathTracingBox = new CheckBox { Content = "Enabled", IsChecked = Env("VODKA_PT_FULL", "") == "1", FontSize = 12.5, Foreground = ThemeBrushes.Get("Text.Body") };
         var subrenderBox = BuildSettingsCombo(["default", "5", "6", "7", "8"], Env("LARP_SUBRENDER_WORKERS"), "LARP_SUBRENDER_WORKERS");
         var lazyPipelinesBox = BuildSettingsCombo(["default", "0", "1"], Env("LARP_LAZY_PIPELINES"), "LARP_LAZY_PIPELINES");
         var dredBox = BuildSettingsCombo(["default", "1"], Env("LARP_D3D12_DRED"), "LARP_D3D12_DRED (GPU crash diagnostics)");
@@ -561,6 +565,11 @@ public partial class MainWindow
         // Low-level GPU/memory engine overrides from crates/larp-gpu
         var aliasShareBox = BuildSettingsCombo(["default", "0", "1"], Env("LARP_ALIAS_SHARE"), "LARP_ALIAS_SHARE");
         var fedDirectBox = BuildSettingsCombo(["default", "0", "1"], Env("LARP_FED_DIRECT"), "LARP_FED_DIRECT");
+        var pcIdleTargetsBox = BuildSettingsCombo(["default", "0", "1"], Env("LARP_PC_IDLE_TARGETS"), "LARP_PC_IDLE_TARGETS (Native: move idle targets to RAM when VRAM is full)");
+        var coresBox = BuildSettingsCombo(["default", "fast"], Env("LARP_CORES"), "LARP_CORES=fast (Native: keep game on fastest / largest-cache cores)");
+        var fgCarFixBox = BuildSettingsCombo(["default", "0", "1"], Env("LARP_FG_CAR_FIX"), "LARP_FG_CAR_FIX");
+        var killsGoOnBox = BuildSettingsCombo(["default", "all"], Env("LARP_KILLS_GO_ON"), "LARP_KILLS_GO_ON");
+        var nativeRadeonBox = BuildSettingsCombo(["default", "1"], Env("LARP_NATIVE_RADEON"), "LARP_NATIVE_RADEON=1 (allows Native renderer on RX 6000/7000)");
         var copyAdmitBox = BuildSettingsTextBox(Env("LARP_COPY_ADMIT_RESERVE_MB", ""), "Default (MB)", "LARP_COPY_ADMIT_RESERVE_MB");
         var wcHeapCheckBox = BuildSettingsCombo(["default", "1"], Env("LARP_WCHEAP_FINAL_CHECK"), "LARP_WCHEAP_FINAL_CHECK");
         var memLogBox = BuildSettingsCombo(["default", "1"], Env("LARP_MEM_LOG"), "LARP_MEM_LOG");
@@ -569,6 +578,7 @@ public partial class MainWindow
         {
             ("Image quality", BuildIniSettingRow("DLSS SR preset", "LARP_DLSS_PRESET — M/L Transformer Gen 2, K/J Gen 1.", dlssPresetBox, "dlss preset env", "Image quality")),
             ("Image quality", BuildIniSettingRow("DLSS RR preset", "LARP_RR_PRESET — Ray Reconstruction model preset.", rrPresetBox, "rr preset ray reconstruction env", "Image quality")),
+            ("Experimental", BuildIniSettingRow("Path tracing", "VODKA_PT_FULL=1 — full path tracing (NVIDIA RTX + Legacy renderer; pauses Neural Rendering).", pathTracingBox, "path tracing pt vodka_pt_full env", "Experimental")),
         };
         var displayItems = new List<(string Group, SettingsControlRow Row)>
         {
@@ -600,6 +610,7 @@ public partial class MainWindow
         var advancedItems = new List<(string Group, SettingsControlRow Row)>
         {
             ("Rendering", BuildIniSettingRow("DLSS INT8 Acceleration (RTX 20/30)", "LARP_DLSS_INT8 — faster DLSS & native FG on RTX 20/30.", dlssInt8Box, "dlss int8 env", "Rendering")),
+            ("Performance", BuildIniSettingRow("Resizable BAR", "LARP_RESIZABLE_BAR — lets the CPU write straight into GPU memory. Turn off (0) if the game crashes or stutters.", resizableBarBox, "resizable bar rebar sam cvv vram env", "Performance")),
             ("Performance", BuildIniSettingRow("Async compute queue", "LARP_ASYNC_COMPUTE — runs GPU work in parallel (5 workers).", asyncComputeBox, "async compute env", "Performance")),
             ("Performance", BuildIniSettingRow("Rendering threads", "LARP_SUBRENDER_WORKERS (default = Auto).", subrenderBox, "subrender workers threads env", "Performance")),
             ("Performance", BuildIniSettingRow("Lazy pipeline compilation", "LARP_LAZY_PIPELINES — faster start, stutter in new areas.", lazyPipelinesBox, "lazy pipelines shaders env", "Performance")),
@@ -610,6 +621,11 @@ public partial class MainWindow
             ("Memory", BuildIniSettingRow("Texture LOD bias", "LARP_MIP_BIAS — negative values (-0.5) sharpen textures.", mipBiasBox, "mip bias lod env", "Memory")),
             ("Memory", BuildIniSettingRow("DirectStorage cache size (GB)", "LARP_DSTORAGE_CACHE_GB — disk cache for faster loading.", dstorageBox, "directstorage dstorage cache gb env", "Memory")),
             ("Presentation", BuildIniSettingRow("Disable tearing", "LARP_NO_TEARING=1 disables tearing when VSync is off.", allowTearingBox, "tearing vsync gsync freesync env", "Presentation")),
+            ("Overrides", BuildIniSettingRow("Idle targets to RAM (Native)", "LARP_PC_IDLE_TARGETS=1 — moves unused render targets to system RAM when VRAM is full.", pcIdleTargetsBox, "idle targets ram vram native env", "Overrides")),
+            ("Overrides", BuildIniSettingRow("Fast / X3D CPU cores (Native)", "LARP_CORES=fast — pins game to P-cores or largest L3-cache cores.", coresBox, "cores fast x3d cpu native env", "Overrides")),
+            ("Overrides", BuildIniSettingRow("FG car fix", "LARP_FG_CAR_FIX — frame generation vehicle fix override.", fgCarFixBox, "fg car fix env", "Overrides")),
+            ("Overrides", BuildIniSettingRow("Kills go on", "LARP_KILLS_GO_ON — keep-going override.", killsGoOnBox, "kills go on env", "Overrides")),
+            ("Overrides", BuildIniSettingRow("Allow Native on RX 6000/7000", "LARP_NATIVE_RADEON=1 — lets RDNA 2/3 GPUs try Native renderer.", nativeRadeonBox, "native radeon amd rdna env", "Overrides")),
             ("Overrides", BuildIniSettingRow("Alias heap sharing", "LARP_ALIAS_SHARE — low-level GPU heap aliasing override.", aliasShareBox, "alias share vram heap env", "Overrides")),
             ("Overrides", BuildIniSettingRow("Direct slab feeding", "LARP_FED_DIRECT — low-level direct slab memory path.", fedDirectBox, "fed direct slab env", "Overrides")),
             ("Overrides", BuildIniSettingRow("Copy admit reserve (MB)", "LARP_COPY_ADMIT_RESERVE_MB — placement cap reserve (0 = stock).", copyAdmitBox, "copy admit reserve mb env", "Overrides")),
@@ -687,7 +703,7 @@ public partial class MainWindow
             new("advanced", "Advanced", "Rendering, performance, memory budgets, presentation, low-level overrides, and all 81 [untested] engine overrides.", "\uE90F", SortByGroupOrder(advancedItems, VcAdvancedGroupOrder)),
         };
 
-        var totalCount = controls.Count + 28;
+        var totalCount = controls.Count + 35;
         var note = $"Showing {totalCount} settings ({parsed.Count} from settings.ini + all 81 engine overrides + LARP_* / CLI launch options). You can change other settings in-game by pressing F10.";
 
         var win = ShowSidebarSettingsDialog(
@@ -743,6 +759,20 @@ public partial class MainWindow
                     if (weatherFixBox.IsChecked == true) env["LARP_WEATHER_FIX"] = "1"; else env.Remove("LARP_WEATHER_FIX");
                     SetEnvOrRemove(env, "LARP_RAIN_FIX", SelectedComboTag(rainFixBox));
 
+                    if (pathTracingBox.IsChecked == true)
+                    {
+                        env["VODKA_PT_FULL"] = "1";
+                        env["LARP_UPSCALER"] = "dlss";
+                        env["LARP_FRAME_GENERATION"] = "off";
+                    }
+                    else
+                    {
+                        env.Remove("VODKA_PT_FULL");
+                        env.Remove("LARP_UPSCALER");
+                        env.Remove("LARP_FRAME_GENERATION");
+                    }
+
+                    SetEnvOrRemove(env, "LARP_RESIZABLE_BAR", SelectedComboTag(resizableBarBox));
                     SetEnvOrRemove(env, "LARP_ASYNC_COMPUTE", SelectedComboTag(asyncComputeBox));
                     SetEnvOrRemove(env, "LARP_SUBRENDER_WORKERS", SelectedComboTag(subrenderBox));
                     SetEnvOrRemove(env, "LARP_LAZY_PIPELINES", SelectedComboTag(lazyPipelinesBox));
@@ -753,6 +783,11 @@ public partial class MainWindow
                     SetEnvOrRemove(env, "LARP_DSTORAGE_CACHE_GB", dstorageBox.Text);
                     SetEnvOrRemove(env, "LARP_NO_TEARING", SelectedComboTag(allowTearingBox));
 
+                    SetEnvOrRemove(env, "LARP_PC_IDLE_TARGETS", SelectedComboTag(pcIdleTargetsBox));
+                    SetEnvOrRemove(env, "LARP_CORES", SelectedComboTag(coresBox));
+                    SetEnvOrRemove(env, "LARP_FG_CAR_FIX", SelectedComboTag(fgCarFixBox));
+                    SetEnvOrRemove(env, "LARP_KILLS_GO_ON", SelectedComboTag(killsGoOnBox));
+                    SetEnvOrRemove(env, "LARP_NATIVE_RADEON", SelectedComboTag(nativeRadeonBox));
                     SetEnvOrRemove(env, "LARP_ALIAS_SHARE", SelectedComboTag(aliasShareBox));
                     SetEnvOrRemove(env, "LARP_FED_DIRECT", SelectedComboTag(fedDirectBox));
                     SetEnvOrRemove(env, "LARP_COPY_ADMIT_RESERVE_MB", copyAdmitBox.Text);
