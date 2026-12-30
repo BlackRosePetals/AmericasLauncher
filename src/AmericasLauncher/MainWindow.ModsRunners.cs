@@ -35,6 +35,7 @@ public partial class MainWindow
         ("Sawgrass", ModPickSawgrass, SawgrassRunnersText),
         ("Auto Indicators", ModPickAutoIndicators, AutoIndicatorsStatusText),
         ("Tennis, Anyone?", ModPickTennisAnyone, TennisAnyoneStatusText),
+        ("Leonida Patrol", ModPickLeonidaPatrol, LeonidaPatrolStatusText),
         ("Immersive Lights", ModPickImmersiveLights, ImmersiveLightsStatusText),
         ("Radio Volume", ModPickRadioVolume, RadioVolumeStatusText),
         ("Realistic Damage", ModPickRealisticDamage, RealisticDamageStatusText),
