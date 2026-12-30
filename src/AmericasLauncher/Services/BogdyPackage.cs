@@ -235,7 +235,10 @@ internal static class BogdyPackage
             File.WriteAllText(Path.Combine(root, GameFolderFile), gameFolder);
             File.WriteAllText(Path.Combine(root, VersionFile), release.Tag);
             log($"{copied} file(s) copied; the player's data and mods are kept.");
-            if (!nvidia && !File.Exists(Path.Combine(root, Play))) log($"[!!] {Play} is not in this package.");
+            if (!nvidia
+                && !File.Exists(Path.Combine(root, Play))
+                && !File.Exists(Path.Combine(root, "scripts", "PLAY_AMD.ps1")))
+                log($"[!!] {Play} is not in this package.");
         }
         finally
         {

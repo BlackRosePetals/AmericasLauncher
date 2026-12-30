@@ -230,7 +230,8 @@ public partial class MainWindow
             return;
         }
         var play = Path.Combine(BogdyPackage.Root, BogdyPackage.Play);
-        if (!File.Exists(play))
+        var playPs1 = Path.Combine(BogdyPackage.Root, "scripts", "PLAY_AMD.ps1");
+        if (!File.Exists(play) && !File.Exists(playPs1))
         {
             BogdyLog($"[!!] {BogdyPackage.Play} is not in {BogdyPackage.Root}. Click Install / Update again.");
             return;
@@ -246,10 +247,19 @@ public partial class MainWindow
         }
         var mode = BogdyPackage.PictureMode(ConsoleModeFor(profile) != "x");
         BogdyPackage.SaveConsole(mode);
-        BogdyLog($"=== Running {BogdyPackage.Play} ({mode}) ===");
         var environment = new Dictionary<string, string?> { ["VICTORY_PICTURE_MODE"] = mode };
-        var code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{play}\"\"", BogdyPackage.Root, BogdyLog, ct, environment);
-        BogdyLog($"{BogdyPackage.Play} exited with code {code}.");
+        if (File.Exists(play))
+        {
+            BogdyLog($"=== Running {BogdyPackage.Play} ({mode}) ===");
+            var code = await ProcessRunner.RunAsync("cmd.exe", $"/d /c \"\"{play}\"\"", BogdyPackage.Root, BogdyLog, ct, environment);
+            BogdyLog($"{BogdyPackage.Play} exited with code {code}.");
+        }
+        else
+        {
+            BogdyLog($"=== Running scripts\\PLAY_AMD.ps1 ({mode}) ===");
+            var code = await ProcessRunner.RunAsync("powershell.exe", $"-NoProfile -ExecutionPolicy Bypass -File \"{playPs1}\"", BogdyPackage.Root, BogdyLog, ct, environment);
+            BogdyLog($"PLAY_AMD.ps1 exited with code {code}.");
+        }
     }
 
     private void BogdyAddMod_Click(object sender, RoutedEventArgs e)
