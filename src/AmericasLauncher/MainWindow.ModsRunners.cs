@@ -36,6 +36,7 @@ public partial class MainWindow
         ("Auto Indicators", ModPickAutoIndicators, AutoIndicatorsStatusText),
         ("Tennis, Anyone?", ModPickTennisAnyone, TennisAnyoneStatusText),
         ("Leonida Patrol", ModPickLeonidaPatrol, LeonidaPatrolStatusText),
+        ("GTO - Zombie Mod", ModPickGtoZombie, GtoZombieStatusText),
         ("Leonida Outfitters", ModPickLeonidaOutfitters, LeonidaOutfittersStatusText),
         ("Local-Interactive", ModPickLocalInteractive, LocalInteractiveStatusText),
         ("Immersive Lights", ModPickImmersiveLights, ImmersiveLightsStatusText),
