@@ -99,6 +99,7 @@ public partial class MainWindow
             {
                 RunnerIds.VodkaContinued => MoveVodkaContinuedFolder,
                 RunnerIds.Lmb => MoveLmbFolder,
+                RunnerIds.Tequila => MoveTequilaFolder,
                 RunnerIds.CnfCommunity => () =>
                 {
                     if (TryOpenCnfCard(CnfRunner.Community))
