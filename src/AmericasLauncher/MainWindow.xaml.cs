@@ -2690,10 +2690,39 @@ public partial class MainWindow : Window
     {
         var dlg = new OpenFolderDialog { Title = Localizer.T("Select the game folder") };
         if (dlg.ShowDialog(dialogOwner) != true) return;
+        var folder = dlg.FolderName;
+
+        const string gameConfigFile = "microsoft_gameconfig.bin";
+        if (!File.Exists(Path.Combine(folder, gameConfigFile)))
+        {
+            var gameSub = Path.Combine(folder, "game");
+            if (Directory.Exists(gameSub) && File.Exists(Path.Combine(gameSub, gameConfigFile)))
+            {
+                folder = gameSub;
+                LocBox.Show(dialogOwner,
+                    $"Found {gameConfigFile} inside the \"game\" subfolder. Automatically selected:\n\n{folder}",
+                    "Game Folder", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            else
+            {
+                LocBox.Show(dialogOwner,
+                    "Wrong folder selected.\n\nPlease select the folder that contains microsoft_gameconfig.bin, anim.rpf, audio.rpf, and the \"data\" and \"pack\" folders.",
+                    "Game Folder", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+        }
+
+        if (!File.Exists(Path.Combine(folder, "game_scarlett_master.exe")))
+        {
+            LocBox.Show(dialogOwner,
+                "game_scarlett_master.exe was not found in the selected folder.\n\ngame_scarlett_master.exe must be inside this folder. On the page where you downloaded the game, scroll to the bottom and download \"Early_xmas\".",
+                "Game Folder", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+
         // The folder has the game in it: its exe is selected too, unless one inside this folder already is.
-        var exe = GamePaths.Problem(dlg.FolderName, _config.GameExe) == null ? _config.GameExe
-            : GameFinder.ExeIn(dlg.FolderName) ?? _config.GameExe;
-        SaveGamePaths(dlg.FolderName, exe);
+        var exe = GamePaths.Problem(folder, _config.GameExe) == null ? _config.GameExe
+            : GameFinder.ExeIn(folder) ?? _config.GameExe;
+        SaveGamePaths(folder, exe);
     }
 
     private void BrowseExe_Click(object sender, RoutedEventArgs e) => ChooseGameExe(this);
