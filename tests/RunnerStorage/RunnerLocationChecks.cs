@@ -10,6 +10,15 @@ internal static class RunnerLocationChecks
 {
     internal static void Run()
     {
+        var searching = RunnerLocationSearchText.For("Suspect", 0, searching: true);
+        var empty = RunnerLocationSearchText.For("Suspect", 0, searching: false);
+        var matched = RunnerLocationSearchText.For("Suspect", 2, searching: false);
+        Check(searching.Heading == null && searching.Status == "Searching for Suspect folders on this PC…",
+            "searching does not claim folders were found");
+        Check(empty.Heading == null && empty.Status == "No Suspect folders were found. Enter a path above or select Browse.",
+            "empty search shows only the selected runner's empty state");
+        Check(matched.Heading == "Folders found for Suspect" && matched.Status == "Select a folder for Suspect, or enter a path above.",
+            "matching folders show a heading and selection guidance");
         using var f = new StorageFixture();
         var root = f.Config.CustomRunnersDir;
         Check(BogdyPackage.Root == Path.Combine(root, "VIctoryBogdy") &&

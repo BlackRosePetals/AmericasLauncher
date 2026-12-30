@@ -5,6 +5,11 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string RoData = """
+No install folder is available for this selection. ||| Nu există un folder de instalare disponibil pentru această selecție.
+Folders found for {0} ||| Foldere găsite pentru {0}
+Searching for {0} folders on this PC… ||| Se caută foldere pentru {0} pe acest PC…
+No {0} folders were found. Enter a path above or select Browse. ||| Nu s-au găsit foldere pentru {0}. Introdu o cale mai sus sau selectează Răsfoire.
+Select a folder for {0}, or enter a path above. ||| Selectează un folder pentru {0} sau introdu o cale mai sus.
 Actions ||| Acțiuni
 Updates ||| Actualizări
 Check for all updates ||| Caută toate actualizările

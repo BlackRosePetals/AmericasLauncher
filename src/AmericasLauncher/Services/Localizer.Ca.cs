@@ -5,6 +5,11 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string CaData = """
+No install folder is available for this selection. ||| No hi ha cap carpeta d'instal·lació disponible per a aquesta selecció.
+Folders found for {0} ||| Carpetes trobades per a {0}
+Searching for {0} folders on this PC… ||| S'estan cercant carpetes de {0} en aquest ordinador…
+No {0} folders were found. Enter a path above or select Browse. ||| No s'ha trobat cap carpeta de {0}. Introdueix un camí a sobre o selecciona Navega.
+Select a folder for {0}, or enter a path above. ||| Selecciona una carpeta de {0} o introdueix un camí a sobre.
 Actions ||| Accions
 Updates ||| Actualitzacions
 Check for all updates ||| Cerca totes les actualitzacions

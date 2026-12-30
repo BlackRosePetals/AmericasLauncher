@@ -5,6 +5,11 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string UkData = """
+No install folder is available for this selection. ||| Для цього вибору немає доступної папки встановлення.
+Folders found for {0} ||| Знайдені папки для {0}
+Searching for {0} folders on this PC… ||| Пошук папок для {0} на цьому ПК…
+No {0} folders were found. Enter a path above or select Browse. ||| Папок для {0} не знайдено. Введіть шлях вище або виберіть «Огляд».
+Select a folder for {0}, or enter a path above. ||| Виберіть папку для {0} або введіть шлях вище.
 Actions ||| Дії
 Updates ||| Оновлення
 Check for all updates ||| Перевірити всі збірки

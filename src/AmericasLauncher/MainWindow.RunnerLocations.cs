@@ -91,7 +91,8 @@ public partial class MainWindow
         var path = new TextBox { Margin = new Thickness(0, 4, 8, 10), MinWidth = 100 };
         var browse = new Button { Content = "Browse…", Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(0, 4, 0, 10) };
         var paths = new ListBox { MinHeight = 95, Margin = new Thickness(0, 4, 0, 6) };
-        var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) };
+        var resultsHeading = new TextBlock { FontWeight = FontWeights.SemiBold, Visibility = Visibility.Collapsed };
+        var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 8) };
         var save = new Button { Content = "Save location", Padding = new Thickness(12, 5, 12, 5), Margin = new Thickness(0, 0, 8, 0) };
         var reset = new Button { Content = "Remove override", Padding = new Thickness(12, 5, 12, 5), Margin = new Thickness(0, 0, 8, 0) };
         var move = new Button { Content = "Move existing…", IsEnabled = false, Padding = new Thickness(12, 5, 12, 5), Margin = new Thickness(0, 0, 8, 0) };
@@ -113,10 +114,11 @@ public partial class MainWindow
         pathRow.Children.Add(path);
         pathRow.Children.Add(browse);
         fields.Children.Add(pathRow);
-        fields.Children.Add(new TextBlock { Text = "Existing installations found on this PC" });
         layout.Children.Add(fields);
         var results = new DockPanel();
-        DockPanel.SetDock(status, Dock.Bottom);
+        DockPanel.SetDock(resultsHeading, Dock.Top);
+        DockPanel.SetDock(status, Dock.Top);
+        results.Children.Add(resultsHeading);
         results.Children.Add(status);
         results.Children.Add(paths);
         Grid.SetRow(results, 1);
@@ -134,11 +136,26 @@ public partial class MainWindow
         RunnerLocationTarget? Current() => variant.SelectedItem as RunnerLocationTarget;
         void Search()
         {
-            search?.Cancel();
             paths.Items.Clear();
-            if (Current() is not { } target) return;
+            resultsHeading.Visibility = Visibility.Collapsed;
+            paths.Visibility = Visibility.Collapsed;
+            if (Current() is not { } target)
+            {
+                path.Text = "";
+                status.Text = Localizer.T("No install folder is available for this selection.");
+                return;
+            }
             path.Text = target.Folder;
-            status.Text = "Searching available drives. Inaccessible and system folders are skipped.";
+            var title = (runner.SelectedItem as RunnerCard)?.Title ?? target.Label;
+            void ShowSearchState(bool searching)
+            {
+                var presentation = RunnerLocationSearchText.For(title, paths.Items.Count, searching);
+                resultsHeading.Text = presentation.Heading ?? "";
+                resultsHeading.Visibility = presentation.Heading == null ? Visibility.Collapsed : Visibility.Visible;
+                paths.Visibility = presentation.Heading == null ? Visibility.Collapsed : Visibility.Visible;
+                status.Text = presentation.Status;
+            }
+            ShowSearchState(searching: true);
             var cancellation = new CancellationTokenSource();
             search = cancellation;
             var token = cancellation.Token;
@@ -150,13 +167,16 @@ public partial class MainWindow
                     RunnerDirectoryDiscovery.Search(target, RunnerDirectoryDiscovery.Roots(target), folder =>
                     {
                         if (!found.Add(folder)) return;
-                        win.Dispatcher.BeginInvoke(() => { if (!token.IsCancellationRequested) paths.Items.Add(folder); });
+                        win.Dispatcher.BeginInvoke(() =>
+                        {
+                            if (token.IsCancellationRequested) return;
+                            paths.Items.Add(folder);
+                            ShowSearchState(searching: true);
+                        });
                     }, token);
                     win.Dispatcher.BeginInvoke(() =>
                     {
-                        if (!token.IsCancellationRequested) status.Text = paths.Items.Count == 0
-                            ? "No matching installations found. You can still enter a folder manually."
-                            : "Select a result to use it, or enter another folder.";
+                        if (!token.IsCancellationRequested) ShowSearchState(searching: false);
                     });
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)

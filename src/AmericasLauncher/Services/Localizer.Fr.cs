@@ -5,6 +5,11 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string FrData = """
+No install folder is available for this selection. ||| Aucun dossier d’installation n’est disponible pour cette sélection.
+Folders found for {0} ||| Dossiers trouvés pour {0}
+Searching for {0} folders on this PC… ||| Recherche de dossiers pour {0} sur ce PC…
+No {0} folders were found. Enter a path above or select Browse. ||| Aucun dossier trouvé pour {0}. Saisissez un chemin ci-dessus ou sélectionnez Parcourir.
+Select a folder for {0}, or enter a path above. ||| Sélectionnez un dossier pour {0} ou saisissez un chemin ci-dessus.
 Actions ||| Actions
 Updates ||| Mises à jour
 Check for all updates ||| Rechercher les mises à jour
