@@ -68,7 +68,9 @@ public partial class MainWindow
             RunnerSource(runner, FindSavesFolderIn(data), data);
 
         var victory = Path.Combine(VictoryBasedHome(), "data");
-        var bogdyData = RuntimeBogdyProfile() is { } bogdy ? VodkaDataHome(bogdy) : null;
+        var bogdyData = BogdyPackage.IsDeluxeInstalled()
+            ? BogdyPackage.DeluxeDataRoot
+            : (RuntimeBogdyProfile() is { } bogdy ? VodkaDataHome(bogdy) : null) ?? Path.Combine(BogdyPackage.Root, "data");
         var redirectedVodka = RedirectedVodkaRoot(RuntimeVodkaProfile());
         var vodka = redirectedVodka ?? VodkaDataHome();
         return
@@ -78,8 +80,8 @@ public partial class MainWindow
             RunnerSource(BuiltInRunners.Vodka, VodkaSavesFolder(), vodka ?? "Vodka's data folder (not set)", redirectedVodka != null),
             DataFolderSource(BuiltInRunners.VodkaRdna, FamilyDataFolder(RunnerIds.VodkaRdna)),
             DataFolderSource(BuiltInRunners.VodkaContinued, Path.Combine(RunnerService.VodkaContinuedRoot, "data")),
-            // Bogdy is started with its own profile, so its data folder is the one that profile passes to the game.
-            DataFolderSource(BuiltInRunners.Bogdy, bogdyData ?? Path.Combine(BogdyPackage.Root, "data")),
+            // Bogdy V3.2 DELUXE and newer use VIctoryBogdy\deluxe\data; older builds use the profile's data folder.
+            DataFolderSource(BuiltInRunners.Bogdy, bogdyData),
             DataFolderSource(BuiltInRunners.Lmb, Path.Combine(LmbService.Root, "data")),
             DataFolderSource(BuiltInRunners.ReVictory, Path.Combine(ReVIctoryLocalFolder, "data")),
             DataFolderSource(BuiltInRunners.CnfOriginal, Path.Combine(CnfOriginalFolder, "data")),

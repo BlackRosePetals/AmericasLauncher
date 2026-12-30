@@ -104,7 +104,12 @@ public partial class MainWindow
                 _ => null,
             };
 
-            List<string>? extraCaches = id == RunnerIds.Tequila ? [TequilaService.CacheDir] : null;
+            List<string>? extraCaches = id switch
+            {
+                RunnerIds.Tequila => [TequilaService.CacheDir],
+                RunnerIds.Bogdy when BogdyPackage.IsDeluxeInstalled() => [BogdyPackage.DeluxeCacheRoot],
+                _ => null,
+            };
             Add(id, t.Runner.Title, folder, extraCaches, move);
         }
 

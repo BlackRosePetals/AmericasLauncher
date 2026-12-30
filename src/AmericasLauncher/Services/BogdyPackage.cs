@@ -50,8 +50,43 @@ internal static class BogdyPackage
     /// </summary>
     public static string NativeFolderFor(bool nvidia) => Path.Combine(RootFor(nvidia), "native");
 
+    /// <summary>The DELUXE (V3.2 DELUXE, V3.3+) folder holding its own data, cache and logs.</summary>
+    public static string DeluxeRoot => Path.Combine(Root, "deluxe");
+    public static string DeluxeDataRoot => Path.Combine(DeluxeRoot, "data");
+    public static string DeluxeCacheRoot => Path.Combine(DeluxeRoot, "cache");
+
+    /// <summary>Matches Bogdy launcher's deluxe::tag_says: v3.2.x-deluxe or any AMD version >= 3.3.</summary>
+    public static bool IsDeluxeTag(string? tag)
+    {
+        if (string.IsNullOrWhiteSpace(tag)) return false;
+        var trimmed = tag.Trim();
+        var dash = trimmed.IndexOf('-');
+        var core = dash >= 0 ? trimmed[..dash] : trimmed;
+        var pre = dash >= 0 ? trimmed[(dash + 1)..] : "";
+        bool HasPre(string word) => pre.Equals(word, StringComparison.OrdinalIgnoreCase)
+            || pre.StartsWith(word + ".", StringComparison.OrdinalIgnoreCase);
+        if (HasPre("nvidia")) return false;
+        if (HasPre("deluxe")) return true;
+        var parts = core.TrimStart('v', 'V').Split('.');
+        return parts.Length >= 2
+            && int.TryParse(parts[0], out var major)
+            && int.TryParse(parts[1], out var minor)
+            && (major > 3 || (major == 3 && minor >= 3));
+    }
+
+    public static bool IsDeluxeInstalled(string? root = null)
+    {
+        var dir = root ?? Root;
+        return Directory.Exists(Path.Combine(dir, "deluxe", "data"))
+            || File.Exists(Path.Combine(dir, "deluxe.json"))
+            || IsDeluxeTag(InstalledTagFor(nvidia: false));
+    }
+
+    /// <summary>Active AMD data folder (deluxe\data for V3.2 DELUXE / V3.3+, otherwise data).</summary>
+    public static string DataRoot => IsDeluxeInstalled() ? DeluxeDataRoot : Path.Combine(Root, "data");
+
     /// <summary>The F10 menu's settings file (the Game Settings window reads and writes it).</summary>
-    public static string SettingsIni => Path.Combine(Root, "data", "7952987A", "settings.ini");
+    public static string SettingsIni => Path.Combine(DataRoot, "7952987A", "settings.ini");
 
     /// <summary>The tag of the installed package, or null when none is installed.</summary>
     public static string? InstalledTag => InstalledTagFor(nvidia: false);
@@ -243,7 +278,9 @@ internal static class BogdyPackage
             var rel = Path.GetRelativePath(source, file);
             if (rel.Equals(GameFolderFile, StringComparison.OrdinalIgnoreCase) || rel.Equals(VersionFile, StringComparison.OrdinalIgnoreCase)) continue;
             var top = rel.Split(Path.DirectorySeparatorChar)[0];
-            var keepExisting = top.Equals("data", StringComparison.OrdinalIgnoreCase) || top.Equals("mods", StringComparison.OrdinalIgnoreCase);
+            var keepExisting = top.Equals("data", StringComparison.OrdinalIgnoreCase)
+                || top.Equals("mods", StringComparison.OrdinalIgnoreCase)
+                || top.Equals("deluxe", StringComparison.OrdinalIgnoreCase);
             var dest = Path.Combine(target, rel);
             RunnerPackage.RequireRealFolder(Path.GetDirectoryName(dest)!);
             if (new FileInfo(dest).LinkTarget != null) throw new IOException("Cannot replace a linked file: " + dest);

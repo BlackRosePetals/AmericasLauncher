@@ -89,7 +89,12 @@ public partial class MainWindow
             UpdateBogdyCard(RunnerService.BogdyUpdate.Read(latestTag ?? release.Tag, nvidia));
             BogdyLog($"[ok] Installed release {release.Tag} in {BogdyPackage.RootFor(nvidia)}.");
             if (!wasInstalled)
-                Dispatcher.BeginInvoke(() => OfferSaveCopyOnFirstInstall(BuiltInRunners.Bogdy.Title, Path.Combine(BogdyPackage.RootFor(nvidia), "data"), BogdyLog));
+            {
+                var dataDir = !nvidia && BogdyPackage.IsDeluxeInstalled()
+                    ? BogdyPackage.DeluxeDataRoot
+                    : Path.Combine(BogdyPackage.RootFor(nvidia), "data");
+                Dispatcher.BeginInvoke(() => OfferSaveCopyOnFirstInstall(BuiltInRunners.Bogdy.Title, dataDir, BogdyLog));
+            }
             return true;
         }
         catch (Exception ex)
