@@ -22,8 +22,7 @@ public partial class MainWindow
         int OriginalIndex,
         FrameworkElement Detail,
         TextBlock BadgeText,
-        Button LikeButton,
-        TextBlock LikeLabel);
+        Button LikeButton);
 
     private readonly List<ModLikeEntry> _modLikeEntries = [];
     private WrapPanel? _allModsSortedPanel;
@@ -66,9 +65,9 @@ public partial class MainWindow
             groupIndex[originalWrap] = idx + 1;
 
             var badgeText = InjectMiniCardLikeBadge(pick, modId);
-            var (likeBtn, likeLabel) = InjectDetailLikeButton(detail, modId);
+            var likeBtn = InjectDetailLikeButton(detail, modId);
 
-            var entry = new ModLikeEntry(modId, pick, originalWrap, idx, detail, badgeText, likeBtn, likeLabel);
+            var entry = new ModLikeEntry(modId, pick, originalWrap, idx, detail, badgeText, likeBtn);
             _modLikeEntries.Add(entry);
             UpdateModLikeVisual(entry);
         }
@@ -117,31 +116,15 @@ public partial class MainWindow
         return text;
     }
 
-    private (Button Button, TextBlock Label) InjectDetailLikeButton(FrameworkElement detail, string modId)
+    private Button InjectDetailLikeButton(FrameworkElement detail, string modId)
     {
-        var label = new TextBlock
-        {
-            Text = Localizer.T("Like"),
-            VerticalAlignment = VerticalAlignment.Center,
-            FontWeight = FontWeights.SemiBold,
-        };
-        var icon = new TextBlock
-        {
-            Text = "👍",
-            Margin = new Thickness(0, 0, 5, 0),
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-        var content = new StackPanel { Orientation = Orientation.Horizontal };
-        content.Children.Add(icon);
-        content.Children.Add(label);
-
         var btn = new Button
         {
-            Content = content,
+            Content = Localizer.T("Like"),
+            Tag = "\uE8E1", // Segoe MDL2/Fluent Icons ThumbsUp glyph
             Style = (Style)FindResource("CompactDockButton"),
             Margin = new Thickness(12, 2, 0, 2),
-            Padding = new Thickness(12, 5, 12, 5),
-            Tag = modId,
+            Padding = new Thickness(12, 0, 12, 0),
             ToolTip = Localizer.T("Like"),
             VerticalAlignment = VerticalAlignment.Center,
         };
@@ -169,7 +152,7 @@ public partial class MainWindow
                 actionBar.Children.Add(btn);
             }
         }
-        return (btn, label);
+        return btn;
     }
 
     private static WrapPanel? FindActionWrapPanel(DependencyObject root)
@@ -190,8 +173,9 @@ public partial class MainWindow
         var count = GetModLikeCount(entry.ModId);
         entry.BadgeText.Text = $"👍 {count}";
         entry.BadgeText.Foreground = liked ? ThemeBrushes.Get("Accent.Gold") : ThemeBrushes.Get("Text.Muted");
-        entry.LikeLabel.Text = Localizer.T("Like");
+        entry.LikeButton.Content = Localizer.T("Like");
         entry.LikeButton.ToolTip = Localizer.T("Like");
+        entry.LikeButton.Tag = "\uE8E1";
         entry.LikeButton.BorderBrush = liked ? ThemeBrushes.Get("Accent.Gold") : ThemeBrushes.Get("Border.Input");
         entry.LikeButton.Background = liked ? ThemeBrushes.Get("Badge.InfoSurface") : Brushes.Transparent;
         entry.LikeButton.Foreground = liked ? ThemeBrushes.Get("Accent.Gold") : ThemeBrushes.Get("Text.Heading");
