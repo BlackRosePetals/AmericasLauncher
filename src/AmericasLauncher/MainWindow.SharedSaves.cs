@@ -32,7 +32,7 @@ public partial class MainWindow
     }
 
     internal Task SetSharedSavesEnabledAsync(bool enabled, IEnumerable<SharedSaves.Runner>? runners = null,
-        SharedSaves.Runner? startFrom = null)
+        SharedSaves.Runner? startFrom = null, bool replaceShared = false)
     {
         Dispatcher.VerifyAccess();
         var selected = runners?.ToList() ?? (enabled ? _sharedSaves.Read()?.Previous : null) ?? [];
@@ -46,7 +46,7 @@ public partial class MainWindow
         if (enabled) ConfirmSelection();
         return ChangeSharedSavesAsync(() =>
         {
-            if (enabled) _sharedSaves.Enable(selected, startFrom, () => Dispatcher.Invoke(ConfirmSelection));
+            if (enabled) _sharedSaves.Enable(selected, startFrom, () => Dispatcher.Invoke(ConfirmSelection), replaceShared);
             else _sharedSaves.Disable();
         });
     }
