@@ -16,7 +16,7 @@ public static partial class ModLikesService
     /// Set this to your deployed Cloudflare Worker URL, e.g.
     /// "https://americas-launcher-mod-likes.your-subdomain.workers.dev"
     /// </summary>
-    public const string Endpoint = "";
+    public const string Endpoint = "https://americas-launcher-mod-likes.djleavle.workers.dev";
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(5) };
 
