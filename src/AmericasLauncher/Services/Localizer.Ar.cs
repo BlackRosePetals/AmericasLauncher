@@ -5,6 +5,11 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ArData = """
+No install folder is available for this selection. ||| لا يوجد مجلد تثبيت لهذا الاختيار.
+Folders found for {0} ||| المجلدات التي تم العثور عليها لـ {0}
+Searching for {0} folders on this PC… ||| جارٍ البحث عن مجلدات {0} على هذا الكمبيوتر…
+No {0} folders were found. Enter a path above or select Browse. ||| لم يتم العثور على مجلدات لـ {0}. أدخل مسارًا أعلاه أو اختر استعراض.
+Select a folder for {0}, or enter a path above. ||| اختر مجلدًا لـ {0} أو أدخل مسارًا أعلاه.
 Actions ||| الإجراءات
 Updates ||| التحديثات
 Check for all updates ||| التحقق من كل التحديثات

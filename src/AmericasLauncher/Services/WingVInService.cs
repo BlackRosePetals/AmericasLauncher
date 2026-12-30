@@ -5,6 +5,7 @@ using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using AmericasLauncher.Models;
 
 namespace AmericasLauncher.Services;
 
@@ -29,8 +30,8 @@ public static class WingVInService
         return client;
     }
 
-    public static string Dir =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "wingvin");
+    public static string Dir => RunnerInstallPaths.ResolveDedicated(RunnerIds.WingVIn,
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "wingvin"));
 
     public static string ExePath => Path.Combine(Dir, "WingVIn.exe");
 

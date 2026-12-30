@@ -30,6 +30,7 @@ public partial class LmbPanel : UserControl
     public event Action? StateChanged;
 
     public bool IsBusy => _busy;
+    internal Func<bool>? ConfirmInstallLocation { get; set; }
 
     internal LmbPanel(ImageSource? cover, Func<string> gameFolder, Func<string> gameExe, HttpClient http,
         Func<List<LmbService.Release>, LmbService.Package?> pickVersion, RunnerLog log,
@@ -274,6 +275,7 @@ public partial class LmbPanel : UserControl
 
     private void Install_Click(object sender, RoutedEventArgs e)
     {
+        if (!LmbService.IsInstalled && ConfirmInstallLocation?.Invoke() == false) return;
         InstallMenu.PlacementTarget = InstallButton;
         InstallMenu.IsOpen = true;
     }

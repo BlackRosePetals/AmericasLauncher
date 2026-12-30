@@ -5,6 +5,11 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string FaData = """
+No install folder is available for this selection. ||| برای این انتخاب پوشهٔ نصبی در دسترس نیست.
+Folders found for {0} ||| پوشه‌های یافت‌شده برای {0}
+Searching for {0} folders on this PC… ||| در حال جستجوی پوشه‌های {0} در این رایانه…
+No {0} folders were found. Enter a path above or select Browse. ||| هیچ پوشه‌ای برای {0} پیدا نشد. مسیری را در بالا وارد کنید یا مرور را انتخاب کنید.
+Select a folder for {0}, or enter a path above. ||| پوشه‌ای برای {0} انتخاب کنید یا مسیری را در بالا وارد کنید.
 Actions ||| عملیات
 Updates ||| به‌روزرسانی‌ها
 Check for all updates ||| بررسی همهٔ به‌روزرسانی‌ها

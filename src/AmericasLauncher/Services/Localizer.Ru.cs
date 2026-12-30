@@ -5,6 +5,11 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string RuData = """
+No install folder is available for this selection. ||| Для этого выбора нет доступной папки установки.
+Folders found for {0} ||| Найденные папки для {0}
+Searching for {0} folders on this PC… ||| Поиск папок для {0} на этом компьютере…
+No {0} folders were found. Enter a path above or select Browse. ||| Папки для {0} не найдены. Введите путь выше или выберите «Обзор».
+Select a folder for {0}, or enter a path above. ||| Выберите папку для {0} или введите путь выше.
 Actions ||| Действия
 Updates ||| Обновления
 Check for all updates ||| Проверить все сборки

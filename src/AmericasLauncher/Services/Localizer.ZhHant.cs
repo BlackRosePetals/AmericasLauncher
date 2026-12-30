@@ -5,6 +5,11 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ZhHantData = """
+No install folder is available for this selection. ||| 此選項沒有可用的安裝資料夾。
+Folders found for {0} ||| 找到的 {0} 資料夾
+Searching for {0} folders on this PC… ||| 正在此電腦上搜尋 {0} 資料夾…
+No {0} folders were found. Enter a path above or select Browse. ||| 找不到 {0} 資料夾。請在上方輸入路徑或選擇「瀏覽」。
+Select a folder for {0}, or enter a path above. ||| 選取一個 {0} 資料夾，或在上方輸入路徑。
 Actions ||| 操作
 Updates ||| 更新
 Check for all updates ||| 檢查所有更新

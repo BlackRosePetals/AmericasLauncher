@@ -5,6 +5,11 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string NlData = """
+No install folder is available for this selection. ||| Voor deze selectie is geen installatiemap beschikbaar.
+Folders found for {0} ||| Gevonden mappen voor {0}
+Searching for {0} folders on this PC… ||| Mappen voor {0} zoeken op deze pc…
+No {0} folders were found. Enter a path above or select Browse. ||| Geen mappen voor {0} gevonden. Voer hierboven een pad in of kies Bladeren.
+Select a folder for {0}, or enter a path above. ||| Kies een map voor {0} of voer hierboven een pad in.
 Actions ||| Acties
 Updates ||| Updates
 Check for all updates ||| Alles op updates controleren

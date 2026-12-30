@@ -5,6 +5,11 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string GlData = """
+No install folder is available for this selection. ||| Non hai ningún cartafol de instalación dispoñible para esta selección.
+Folders found for {0} ||| Cartafoles atopados para {0}
+Searching for {0} folders on this PC… ||| Buscando cartafoles de {0} neste equipo…
+No {0} folders were found. Enter a path above or select Browse. ||| Non se atoparon cartafoles de {0}. Introduce unha ruta arriba ou selecciona Explorar.
+Select a folder for {0}, or enter a path above. ||| Selecciona un cartafol de {0} ou introduce unha ruta arriba.
 Actions ||| Accións
 Updates ||| Actualizacións
 Check for all updates ||| Buscar todas as actualizacións

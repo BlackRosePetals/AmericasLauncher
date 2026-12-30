@@ -5,6 +5,11 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string DeData = """
+No install folder is available for this selection. ||| Für diese Auswahl ist kein Installationsordner verfügbar.
+Folders found for {0} ||| Gefundene Ordner für {0}
+Searching for {0} folders on this PC… ||| Ordner für {0} werden auf diesem PC gesucht…
+No {0} folders were found. Enter a path above or select Browse. ||| Keine Ordner für {0} gefunden. Gib oben einen Pfad ein oder wähle Durchsuchen.
+Select a folder for {0}, or enter a path above. ||| Wähle einen Ordner für {0} oder gib oben einen Pfad ein.
 Actions ||| Aktionen
 Updates ||| Updates
 Check for all updates ||| Alle auf Updates prüfen

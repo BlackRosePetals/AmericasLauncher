@@ -134,6 +134,7 @@ public partial class MainWindow
 
     private async Task TequilaInstallAsync(bool stable, string? pickedTag)
     {
+        if (!TequilaService.IsInstalled && !ConfirmFirstInstallLocation(RunnerIds.Tequila)) return;
         bool first = TequilaService.LoadState().Tag == null;
         bool installed = false;
         _tqBusy = true;
@@ -400,6 +401,12 @@ public partial class MainWindow
     /// <summary>Deletes everything in the Tequila folder except the data folder, after a confirmation.</summary>
     private void TequilaUninstall_Click(object sender, RoutedEventArgs e)
     {
+        if (_storage.Protects(TequilaService.Dir))
+        {
+            LocBox.Show("This is a protected existing installation. Change its location to stop using it; its files will remain.",
+                "Uninstall Tequila", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
         if (LocBox.Show("Uninstall Tequila? Every file in the Tequila folder is deleted except the data folder.",
                 "Uninstall Tequila", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;

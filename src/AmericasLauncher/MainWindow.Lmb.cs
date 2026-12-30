@@ -99,6 +99,7 @@ public partial class MainWindow
         var log = _runnerLogs.Get(RunnerIds.Lmb);
         var panel = new LmbPanel(_keyArtCover, () => _config.GameFolder, () => _config.GameExe, ApiHttp, LmbPickVersion, log,
             () => _launchStore.Get(RunnerIds.Lmb));
+        panel.ConfirmInstallLocation = () => ConfirmFirstInstallLocation(RunnerIds.Lmb);
         panel.MoveFolderRequested = MoveLmbFolder;
         panel.StateChanged += RefreshLmbCard;
         panel.RuntimeRequested += ShowLmbRuntimeDialog;

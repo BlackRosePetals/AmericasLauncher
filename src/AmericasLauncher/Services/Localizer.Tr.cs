@@ -5,6 +5,11 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string TrData = """
+No install folder is available for this selection. ||| Bu seçim için kullanılabilir bir kurulum klasörü yok.
+Folders found for {0} ||| {0} için bulunan klasörler
+Searching for {0} folders on this PC… ||| Bu bilgisayarda {0} klasörleri aranıyor…
+No {0} folders were found. Enter a path above or select Browse. ||| {0} için klasör bulunamadı. Yukarıya bir yol girin veya Gözat'ı seçin.
+Select a folder for {0}, or enter a path above. ||| {0} için bir klasör seçin veya yukarıya bir yol girin.
 Actions ||| İşlemler
 Updates ||| Güncellemeler
 Check for all updates ||| Tüm güncellemeleri denetle

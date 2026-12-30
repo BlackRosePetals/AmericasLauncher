@@ -5,6 +5,11 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string PtData = """
+No install folder is available for this selection. ||| Nenhuma pasta de instalação está disponível para esta seleção.
+Folders found for {0} ||| Pastas encontradas para {0}
+Searching for {0} folders on this PC… ||| Procurando pastas de {0} neste computador…
+No {0} folders were found. Enter a path above or select Browse. ||| Nenhuma pasta de {0} foi encontrada. Insira um caminho acima ou selecione Procurar.
+Select a folder for {0}, or enter a path above. ||| Selecione uma pasta de {0} ou insira um caminho acima.
 Actions ||| Ações
 Updates ||| Atualizações
 Check for all updates ||| Buscar todas as atualizações

@@ -5,6 +5,11 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string EsData = """
+No install folder is available for this selection. ||| No hay ninguna carpeta de instalación disponible para esta selección.
+Folders found for {0} ||| Carpetas encontradas para {0}
+Searching for {0} folders on this PC… ||| Buscando carpetas de {0} en este equipo…
+No {0} folders were found. Enter a path above or select Browse. ||| No se encontraron carpetas de {0}. Introduce una ruta arriba o selecciona Examinar.
+Select a folder for {0}, or enter a path above. ||| Selecciona una carpeta de {0} o introduce una ruta arriba.
 Actions ||| Acciones
 Updates ||| Actualizaciones
 Check for all updates ||| Buscar todas las actualizaciones

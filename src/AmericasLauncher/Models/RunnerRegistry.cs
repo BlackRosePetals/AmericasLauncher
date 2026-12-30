@@ -314,13 +314,22 @@ internal sealed class RunnerRegistry
     // Source profiles come first in file order. A built-in profile can also
     // appear in the catalog, so keep its first occurrence. Custom slots follow
     // in the order the player added them.
-    public IEnumerable<RunnerCard> OtherRunnerCards(IEnumerable<string> addedCustomIds)
+    public IEnumerable<RunnerCard> OtherRunnerCards(IEnumerable<string> addedCustomIds, bool showRetired = false)
     {
         var profiles = ExecutableProfiles.Where(profile => !profile.IsCustom && !IsHidden(profile.Definition.Id))
             .Select(profile => _cardsById[profile.Id])
             .Where(card => card.Page == RunnerPage.OtherRunners);
         foreach (var card in profiles.Union(ListedCards(RunnerPage.OtherRunners)))
             yield return card;
+        if (showRetired)
+        {
+            // Retired dedicated downloads are still supported by their installers.
+            // Include them here only when the player explicitly opts in.
+            foreach (var profile in ConfiguredProfiles.Concat(DedicatedProfiles)
+                         .Where(p => !p.IsCustom && IsHidden(p.Definition.Id) && p.Definition.Page == RunnerPage.OtherRunners)
+                         .DistinctBy(p => p.Id, StringComparer.OrdinalIgnoreCase))
+                yield return _cardsById[profile.Id];
+        }
         foreach (var id in addedCustomIds.Distinct(StringComparer.OrdinalIgnoreCase))
             if (FindCard(id) is { IsCustom: true } card)
                 yield return card;

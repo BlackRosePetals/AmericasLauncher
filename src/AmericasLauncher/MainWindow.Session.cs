@@ -101,7 +101,7 @@ public partial class MainWindow
     private string SessionRunnerFolder(string key)
     {
         if (key == RunnerIds.Darner) return Path.GetDirectoryName(DarnerExe) ?? "";
-        if (key == RunnerIds.ReVictory) return _config.ReVIctoryFolder;
+        if (key == RunnerIds.ReVictory) return ReVictoryInstallFolder;
         if (key == RunnerIds.Lmb) return LmbService.Root;
         if (key == RunnerIds.Tequila) return TequilaService.Dir;
         if (key == RunnerIds.Coroq) return CoroqService.Dir;

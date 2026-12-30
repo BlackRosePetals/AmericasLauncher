@@ -146,6 +146,7 @@ public partial class MainWindow
 
     private async void Install_Click(object sender, RoutedEventArgs e)
     {
+        if (SelectedProfile is { } selected && !_runners.IsInstalled(selected) && !ConfirmFirstInstallLocation(selected.Id)) return;
         if (SelectedProfile?.Definition.Id == RunnerIds.Tequila) { ShowTequilaInstallMenu(); return; }
         if (SelectedProfile is { } profile && RunnerService.LinkedExe(profile) == null)
             await InstallerFor(profile).InstallFromCard();

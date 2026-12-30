@@ -5,6 +5,11 @@ namespace AmericasLauncher.Services;
 public static partial class Localizer
 {
     private const string ThData = """
+No install folder is available for this selection. ||| ไม่มีโฟลเดอร์การติดตั้งสำหรับตัวเลือกนี้
+Folders found for {0} ||| โฟลเดอร์ที่พบสำหรับ {0}
+Searching for {0} folders on this PC… ||| กำลังค้นหาโฟลเดอร์ของ {0} บนพีซีเครื่องนี้…
+No {0} folders were found. Enter a path above or select Browse. ||| ไม่พบโฟลเดอร์ของ {0} ป้อนพาธด้านบนหรือเลือกเรียกดู
+Select a folder for {0}, or enter a path above. ||| เลือกโฟลเดอร์สำหรับ {0} หรือป้อนพาธด้านบน
 Actions ||| การดำเนินการ
 Updates ||| การอัปเดต
 Check for all updates ||| ตรวจสอบการอัปเดตทั้งหมด

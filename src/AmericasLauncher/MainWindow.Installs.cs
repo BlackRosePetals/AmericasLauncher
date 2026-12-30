@@ -25,7 +25,7 @@ public partial class MainWindow
 
     private bool InstallsBusy =>
         _switchingSaves || RunnerOperationInProgress || _cnfRunning || _darnerRunning || _darnerBusy
-        || _reviRunning || _reviBusy || _mxRunning || _foxBusy || _vodkaMoving;
+        || _reviRunning || _reviBusy || _mxRunning || _foxBusy || _vodkaMoving || _runnerLocationMoving;
 
     private bool CanChangeInstall()
     {
@@ -122,8 +122,7 @@ public partial class MainWindow
 
     private void FillLocationBar(Border host, Spot? spot)
     {
-        // Gimzzy with nothing installed has neither a folder to show nor one to choose.
-        if (spot == null || spot is { Use: null, State: SpotState.NotInstalled })
+        if (spot == null)
         {
             host.Visibility = Visibility.Collapsed;
             return;
@@ -178,6 +177,7 @@ public partial class MainWindow
         else if (Directory.Exists(spot.Folder))
             Action("Open", "", () => Reveal(spot.Folder));
 
+        Action("Install location…", "\uE8B7", () => ShowRunnerLocations(spot.RunnerId));
         var menu = new List<(string Text, Action Run)>();
         if (!missing && spot.Use != null)
         {
