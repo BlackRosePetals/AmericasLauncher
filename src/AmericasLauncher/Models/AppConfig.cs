@@ -229,6 +229,9 @@ public Dictionary<string, string> RunnerInstallFolders { get; set; } = new();
     /// <summary>CarSutra: Mod Shop: runner ID -> installed release tag.</summary>
     public Dictionary<string, string> CarSutraInstalled { get; set; } = new();
 
+    /// <summary>Local-Interactive: runner ID -> installed release tag.</summary>
+    public Dictionary<string, string> LocalInteractiveInstalled { get; set; } = new();
+
     /// <summary>MK Trainer VI: runner ID -> installed release tag.</summary>
     public Dictionary<string, string> MkTrainerInstalled { get; set; } = new();
     public Dictionary<string, string> SnowInstalled { get; set; } = new();
