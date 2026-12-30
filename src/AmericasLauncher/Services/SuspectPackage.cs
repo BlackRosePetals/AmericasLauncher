@@ -64,6 +64,30 @@ public static class SuspectPackage
 
     public static string DirFor(bool native) => native ? NativeDir : ClassicDir;
 
+    /// <summary>
+    /// The folder Suspect Classic keeps its saves and settings.ini in, looked up in the engine's own order (config.rs of
+    /// suspect-core): SUSPECT_DATA_DIR, a data folder that exists beside the exe, then data in Suspect's home. The home is
+    /// not <see cref="Root"/>: an engine installed in another place still writes to %LOCALAPPDATA%\Suspect.
+    /// </summary>
+    internal static string ClassicDataDir(Func<string, string?> variable, string exeDir, string localAppData)
+    {
+        string? Folder(string name) => variable(name) is { Length: > 0 } value ? Path.GetFullPath(value, exeDir) : null;
+        static bool HasData(string home) =>
+            new[] { "versions", "data", "native" }.Any(part => Directory.Exists(Path.Combine(home, part)));
+
+        if (Folder("SUSPECT_DATA_DIR") is { } data) return data;
+        var beside = Path.Combine(exeDir, "data");
+        if (Directory.Exists(beside)) return beside;
+        if ((Folder("SUSPECT_HOME") ?? Folder("VICTORY_SUSPECT_HOME")) is { } home) return Path.Combine(home, "data");
+
+        // Up to 2.4.0 the home was called VIctorySuspect. The engine stays there until Suspect's own launcher renames it.
+        var current = Path.Combine(localAppData, "Suspect");
+        var earlier = Path.Combine(localAppData, "VIctorySuspect");
+        var taken = File.Exists(Path.Combine(current, "launcher", "home.lock")) && HasData(current);
+        var useEarlier = Directory.Exists(earlier) && !taken && (!Directory.Exists(current) || HasData(earlier));
+        return Path.Combine(useEarlier ? earlier : current, "data");
+    }
+
     public static string? ExePathFor(bool native)
     {
         var dir = DirFor(native);

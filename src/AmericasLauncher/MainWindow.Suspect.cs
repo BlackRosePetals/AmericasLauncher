@@ -288,7 +288,7 @@ public partial class MainWindow
                     ShowVodkaRuntimeDialog(suspectProfile);
                     ShowSuspectGameSettings();
                     var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                    var dataDir = Path.Combine(local, native ? "suspect-native" : "suspect-classic", "data");
+                    var dataDir = native ? Path.Combine(local, "suspect-native", "data") : SuspectClassicDataDir();
                     OfferSaveCopyOnFirstInstall($"Suspect {label}", dataDir, SuspectLog);
                 });
             }
