@@ -2182,7 +2182,6 @@ Install Release ▾ ||| Sürümü Kur ▾
 Choose a release ||| Bir sürüm seçin
 Vodka - Nvidia Only ||| Vodka - Yalnızca Nvidia
 Only for Nvidia ||| Yalnızca Nvidia
-Under review ||| İncelemeye alındı
 Experimental: Native PC renderer ||| Deneysel: Yerel PC oluşturucu
 Needs Vodka Continued 1.1.2 or newer. HDR, Ray Reconstruction, FSR, XeSS and mods do not work with it yet, and it crashes on some cards. Your saves are backed up before it starts. ||| Vodka Continued 1.1.2 veya daha yenisi gerekir. HDR, Ray Reconstruction, FSR, XeSS ve modlar henüz bununla çalışmaz; bazı ekran kartlarında çöker. Başlamadan önce kayıtların yedeklenir.
 Trainer and Online Co-Op menu for DirectX 12 runners. Install asks which runner it is for. ||| DirectX 12 runner'ları için Trainer ve Online Co-Op menüsü. Kur, hangi runner için olduğunu sorar.

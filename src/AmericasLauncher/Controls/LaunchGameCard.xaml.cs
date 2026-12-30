@@ -2,7 +2,6 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Media;
 using AmericasLauncher.Models;
 
@@ -18,13 +17,13 @@ public partial class LaunchGameCard : Button
     // A card can abbreviate a title or reuse another runner's portrait. Neither
     // changes the name announced by screen readers or the ID used for selection.
     private sealed record CardAppearance(string Description, string? PortraitKey = null,
-        string? ShortTitle = null, bool Disabled = false);
+        string? ShortTitle = null);
 
     private static readonly Dictionary<string, CardAppearance> Appearances = new(StringComparer.OrdinalIgnoreCase)
     {
         [RunnerIds.Vodka] = new("Vodka - Nvidia Only"),
         [RunnerIds.VodkaRdna] = new("Vodka - AMD Radeon"),
-        [RunnerIds.Tequila] = new("Under review", Disabled: true),
+        [RunnerIds.Tequila] = new("Only for Nvidia"),
         [RunnerIds.VodkaContinued] = new("Vodka Continued - Nvidia and AMD"),
         [RunnerIds.Bogdy] = new("AMD | NVIDIA", PortraitKey: RunnerIds.FoxHound),
         [RunnerIds.Coroq] = new("Direct launch (InternalEXE)", PortraitKey: RunnerIds.ReVictory),
@@ -41,21 +40,11 @@ public partial class LaunchGameCard : Button
         TitleText.Text = appearance.ShortTitle ?? runner.Title;
         DescriptionText.Text = appearance.Description;
         AutomationProperties.SetName(this, runner.Title);
-        if (appearance.Disabled)
+        NewBadge.SetBinding(VisibilityProperty, new System.Windows.Data.Binding(nameof(RunnerCard.IsNew))
         {
-            IsEnabled = false;
-            Cursor = Cursors.Arrow;
-            Star.Visibility = Visibility.Collapsed;
-            NewBadge.Visibility = Visibility.Collapsed;
-        }
-        else
-        {
-            NewBadge.SetBinding(VisibilityProperty, new System.Windows.Data.Binding(nameof(RunnerCard.IsNew))
-            {
-                Source = runner,
-                Converter = new BooleanToVisibilityConverter()
-            });
-        }
+            Source = runner,
+            Converter = new BooleanToVisibilityConverter()
+        });
         _portraitKey = appearance.PortraitKey ?? runner.Definition.Id;
         runner.PropertyChanged += (_, change) =>
         {

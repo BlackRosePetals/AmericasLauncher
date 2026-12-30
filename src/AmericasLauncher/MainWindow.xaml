@@ -2013,6 +2013,8 @@
                                             <WrapPanel Grid.Column="1">
                                                 <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.VodkaContinued}"
                                                         Tag="{Binding Id}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" Click="HomeRunnerChip_Click"/>
+                                                <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.Tequila}"
+                                                        Tag="{Binding Id}" Content="{Binding Title}" AutomationProperties.Name="{Binding Title}" Click="HomeRunnerChip_Click"/>
                                                 <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.Suspect}"
                                                         Tag="{Binding Id}" Content="Suspect Native" AutomationProperties.Name="Suspect Native" Click="HomeRunnerChip_Click"/>
                                                 <Button Style="{StaticResource HomeRunnerChipLink}" DataContext="{x:Static models:BuiltInRunners.Darner}"

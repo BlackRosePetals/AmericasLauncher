@@ -64,7 +64,6 @@ public partial class MainWindow
     // The caller can start an operation only if its exact card became current.
     private bool TryShowCard(RunnerCard card)
     {
-        if (card.RunnerId.Equals(RunnerIds.Tequila, StringComparison.OrdinalIgnoreCase)) return false;
         if (card.Page == RunnerPage.OtherRunners && !_otherRunners.Contains(card)) return false;
         if (card.Cnf is { } variant && CnfHoldsPage && variant != CnfActive) return false;
         if (!card.IsLmb && !HideLmbPanel()) return false;
@@ -93,7 +92,6 @@ public partial class MainWindow
 
     private void OpenRunnerCard(RunnerCard card)
     {
-        if (card.RunnerId.Equals(RunnerIds.Tequila, StringComparison.OrdinalIgnoreCase)) return;
         if (card.IsLmb) { SelectLmbRunner(); return; }
         if (CnfHoldsPage && card.Cnf != CnfActive)
         {
