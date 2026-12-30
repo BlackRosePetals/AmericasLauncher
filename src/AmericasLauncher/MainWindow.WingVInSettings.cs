@@ -40,6 +40,7 @@ public partial class MainWindow
                 : fallback;
 
         var pending = new List<Func<(string Section, string Key, string RawTomlValue)>>();
+        var setters = new Dictionary<(string Section, string Key), Action<string>>();
 
         UIElement SettingsRow(string label, FrameworkElement control, string? tip)
         {
@@ -96,6 +97,11 @@ public partial class MainWindow
         {
             var box = BuildCombo(items, GetStr(sec, key, fallback), fallback, tip);
             pending.Add(() => (sec, key, $"\"{SelectedTag(box, fallback)}\""));
+            setters[(sec, key)] = v =>
+            {
+                var hit = box.Items.OfType<ComboBoxItem>().FirstOrDefault(i => string.Equals(i.Tag as string, v, StringComparison.OrdinalIgnoreCase));
+                if (hit != null) box.SelectedItem = hit;
+            };
             return SettingsRow(label, box, tip);
         }
 
@@ -103,6 +109,11 @@ public partial class MainWindow
         {
             var box = BuildCombo(items, GetStr(sec, key, fallback), fallback, tip);
             pending.Add(() => (sec, key, SelectedTag(box, fallback)));
+            setters[(sec, key)] = v =>
+            {
+                var hit = box.Items.OfType<ComboBoxItem>().FirstOrDefault(i => string.Equals(i.Tag as string, v, StringComparison.OrdinalIgnoreCase));
+                if (hit != null) box.SelectedItem = hit;
+            };
             return SettingsRow(label, box, tip);
         }
 
@@ -114,6 +125,11 @@ public partial class MainWindow
                 var v = SelectedTag(box, fallback);
                 return (sec, key, v is "true" or "false" ? v : $"\"{v}\"");
             });
+            setters[(sec, key)] = v =>
+            {
+                var hit = box.Items.OfType<ComboBoxItem>().FirstOrDefault(i => string.Equals(i.Tag as string, v, StringComparison.OrdinalIgnoreCase));
+                if (hit != null) box.SelectedItem = hit;
+            };
             return SettingsRow(label, box, tip);
         }
 
@@ -129,6 +145,7 @@ public partial class MainWindow
                 ToolTip = tip
             };
             pending.Add(() => (sec, key, cb.IsChecked == true ? "true" : "false"));
+            setters[(sec, key)] = v => cb.IsChecked = string.Equals(v, "true", StringComparison.OrdinalIgnoreCase) || v == "1";
             return cb;
         }
 
@@ -599,6 +616,115 @@ public partial class MainWindow
         var pathText = Txt(WingVInService.ConfigPath, 11.5, "Text.Muted");
         pathText.Margin = new Thickness(0, 2, 0, 0);
         header.Children.Add(pathText);
+
+        void ApplyPreset(string name, (string Sec, string Key, string Value)[] entries, string? note = null)
+        {
+            foreach (var (sec, key, val) in entries)
+                if (setters.TryGetValue((sec, key), out var set)) set(val);
+            statusText.Text = note ?? $"Applied {name} preset (experimental). Click Save to write to config.toml.";
+            statusText.Foreground = ThemeBrushes.Get("Accent.Gold");
+        }
+
+        (string Sec, string Key, string Value)[] PresetQuality() =>
+        [
+            ("title", "console", "series-x"),
+            ("display", "upscaler", "fsr4"),
+            ("display", "upscaler_quality", "quality"),
+            ("display", "texture_detail", "full"),
+            ("display", "ray_tracing", "on"),
+            ("display", "ray_tracing_quality", "ultra"),
+            ("display", "ray_traced_reflections", "true"),
+            ("display", "ray_traced_lighting", "true"),
+            ("display", "ray_traced_shadows", "true"),
+            ("display", "small_objects", "default"),
+            ("display", "fog_smoothing", "full"),
+            ("display", "frame_start", "anti_lag"),
+            ("display", "depth_of_field", "true"),
+        ];
+
+        (string Sec, string Key, string Value)[] PresetBalanced() =>
+        [
+            ("title", "console", "series-x"),
+            ("display", "upscaler", "fsr4"),
+            ("display", "upscaler_quality", "balanced"),
+            ("display", "texture_detail", "full"),
+            ("display", "ray_tracing", "on"),
+            ("display", "ray_tracing_quality", "console"),
+            ("display", "ray_traced_reflections", "true"),
+            ("display", "ray_traced_lighting", "true"),
+            ("display", "ray_traced_shadows", "true"),
+            ("display", "small_objects", "default"),
+            ("display", "fog_smoothing", "filter"),
+            ("display", "frame_start", "anti_lag"),
+            ("display", "depth_of_field", "true"),
+        ];
+
+        (string Sec, string Key, string Value)[] PresetPerformance() =>
+        [
+            ("title", "console", "series-x"),
+            ("display", "upscaler", "fsr4"),
+            ("display", "upscaler_quality", "performance"),
+            ("display", "texture_detail", "full"),
+            ("display", "ray_tracing", "off"),
+            ("display", "ray_traced_reflections", "false"),
+            ("display", "ray_traced_lighting", "false"),
+            ("display", "ray_traced_shadows", "false"),
+            ("display", "small_objects", "fewer"),
+            ("display", "fog_smoothing", "filter"),
+            ("display", "frame_start", "anti_lag"),
+            ("display", "depth_of_field", "false"),
+        ];
+
+        (string Sec, string Key, string Value)[] PresetLowVram() =>
+        [
+            ("title", "console", "series-s"),
+            ("display", "upscaler", "fsr4"),
+            ("display", "upscaler_quality", "performance"),
+            ("display", "texture_detail", "half"),
+            ("display", "ray_tracing", "off"),
+            ("display", "ray_traced_reflections", "false"),
+            ("display", "ray_traced_lighting", "false"),
+            ("display", "ray_traced_shadows", "false"),
+            ("display", "small_objects", "fewest"),
+            ("display", "fog_smoothing", "off"),
+            ("display", "frame_start", "anti_lag"),
+            ("display", "depth_of_field", "false"),
+        ];
+
+        Button MakePresetBtn(string label, Action onClick, bool accent = false)
+        {
+            var b = new Button
+            {
+                Content = label,
+                Style = (Style)FindResource(accent ? "PatriotBlueButton" : "SecondaryButton"),
+                Padding = new Thickness(12, 5, 12, 5),
+                Margin = new Thickness(0, 0, 8, 4),
+                FontSize = 12
+            };
+            b.Click += (_, _) => onClick();
+            return b;
+        }
+
+        var presetRow = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
+        var presetLabel = Txt("Find optimized settings (experimental):", 12.5, "Text.Secondary");
+        presetLabel.VerticalAlignment = VerticalAlignment.Center;
+        presetLabel.Margin = new Thickness(0, 0, 10, 4);
+        presetRow.Children.Add(presetLabel);
+        presetRow.Children.Add(MakePresetBtn("Auto (experimental)", () =>
+        {
+            var gpu = HardwareDetect.Current.Gpu;
+            var vram = gpu.DedicatedMb;
+            var (name, data) = vram >= 19000 ? ("Quality", PresetQuality())
+                : vram >= 13500 ? ("Balanced", PresetBalanced())
+                : vram >= 9500 ? ("Performance", PresetPerformance())
+                : ("Low VRAM", PresetLowVram());
+            ApplyPreset(name, data, $"Detected {gpu.Name} ({vram / 1024.0:0.0} GB VRAM) → applied {name} preset (experimental). Click Save to write to config.toml.");
+        }, accent: true));
+        presetRow.Children.Add(MakePresetBtn("Quality", () => ApplyPreset("Quality", PresetQuality())));
+        presetRow.Children.Add(MakePresetBtn("Balanced", () => ApplyPreset("Balanced", PresetBalanced())));
+        presetRow.Children.Add(MakePresetBtn("Performance", () => ApplyPreset("Performance", PresetPerformance())));
+        presetRow.Children.Add(MakePresetBtn("Low VRAM", () => ApplyPreset("Low VRAM", PresetLowVram())));
+        header.Children.Add(presetRow);
 
         var layout = new Grid { Margin = new Thickness(22, 18, 22, 18) };
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
