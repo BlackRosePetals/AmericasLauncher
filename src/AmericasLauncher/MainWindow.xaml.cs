@@ -323,9 +323,9 @@ public partial class MainWindow : Window
     private bool SaveCustomUrl(string id)
     {
         var (box, status) = CustomUi(id);
-        var url = (box?.Text ?? "").Trim().TrimEnd('/');
-        if (url.EndsWith(".git", StringComparison.OrdinalIgnoreCase))
-            url = url[..^4];
+        var url = CustomGitUrl.Normalize(box?.Text);
+        if (box != null && box.Text != url && url.Length > 0)
+            box.Text = url;
 
         if (url != CustomUrl(id))
         {
@@ -347,7 +347,7 @@ public partial class MainWindow : Window
         if (status != null)
         {
             status.Text = string.IsNullOrWhiteSpace(url)
-                ? "Cleared. This Custom Runner's buttons are disabled until a GitHub URL is set."
+                ? "Cleared. This Custom Runner's buttons are disabled until a Git URL (GitHub, git.gtahub.st, or Radicle) is set."
                 : $"Saved: {url}";
             status.SetResourceReference(TextBlock.ForegroundProperty, string.IsNullOrWhiteSpace(url) ? "Status.WarningVivid" : "Status.SuccessVivid");
         }

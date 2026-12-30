@@ -5699,7 +5699,7 @@
                                                 <Border DockPanel.Dock="Left" Style="{StaticResource SettingsIconTile}"><TextBlock Text="&#xE710;" Style="{StaticResource SettingsIconGlyph}"/></Border>
                                                 <StackPanel VerticalAlignment="Center">
                                                     <TextBlock Text="Custom Runners" Style="{StaticResource SettingsRowTitle}"/>
-                                                    <TextBlock Text="Runners you added from the Launch list. Enter the GitHub repository URL without .git at the end. Example: https://github.com/Marvisak/VIctory" Style="{StaticResource SettingsRowNote}"/>
+                                                    <TextBlock Text="Runners you added from the Launch list. Enter a GitHub, git.gtahub.st, or Radicle URL (app.radicle.at, radicle.network, or rad:...). Examples: https://github.com/Marvisak/VIctory · https://git.gtahub.st/lixonik/vodka-continued · https://app.radicle.at/nodes/seed.radicle.at/rad:z2K8fticzSEZb5PF9YDFk2GHY3V3b" Style="{StaticResource SettingsRowNote}" TextWrapping="Wrap"/>
                                                 </StackPanel>
                                             </DockPanel>
                                         </Expander.Header>

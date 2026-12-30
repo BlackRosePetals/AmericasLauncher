@@ -959,7 +959,7 @@ public sealed class RunnerService
     {
         if (!p.IsCustom || LinkedExe(p) != null) return null;
         var url = p.GitUrl;
-        if (string.IsNullOrWhiteSpace(url)) return "Set this Custom Runner's GitHub URL in Settings first.";
+        if (string.IsNullOrWhiteSpace(url)) return "Set this Custom Runner's Git URL (GitHub, git.gtahub.st, or Radicle) in Settings first.";
         var dir = SourceDir(p);
         if (!HasSource(p))
         {
