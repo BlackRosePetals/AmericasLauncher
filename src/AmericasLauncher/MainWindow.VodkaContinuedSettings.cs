@@ -9,13 +9,21 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// Modern, compact, single-screen Game Settings dialog for Vodka Continued (styled like Suspect Game Settings).
-/// Shows only the important settings.ini options plus Resolution, Native PC renderer, Skip intro, and DLC toggles.
+/// Modern WingVIn-style left-sidebar Game Settings dialog for Vodka Continued.
+/// Parses every documented setting directly from data\7952987A\settings.ini (picture, controller, untested)
+/// and falls back to the built-in core list if settings.ini does not exist yet.
 /// </summary>
 public partial class MainWindow
 {
     private const string VcUltimateId = "9PN4LLBR8RCH";
     private const string VcViceCityId = "9PLVSSH8849X";
+
+    private static readonly HashSet<string> VcDisplayUpscalingKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "display_mode", "hdr", "hdr_peak_brightness", "hdr_black_level", "hdr_brightness", "hdr_paper_white",
+        "frame_rate", "frame_pacing", "upscaler", "upscaler_mode", "upscaler_sharpening", "upscaler_sharpener",
+        "frame_generation", "frame_generator", "reflex", "frame_warp", "frame_warp_reach",
+    };
 
     private (bool Ultimate, bool ViceCity) ReadVodkaContinuedDlc(RunnerProfile profile)
     {
@@ -39,272 +47,170 @@ public partial class MainWindow
 
     private void ShowVodkaContinuedGameSettings(RunnerProfile profile, string path, Action<string> log)
     {
-        var text = File.Exists(path) ? File.ReadAllText(path) : "";
+        var parsed = IniSettingsSchema.ParseFile(path);
         var (hasUltimate, hasViceCity) = ReadVodkaContinuedDlc(profile);
         var hasSkipIntro = VodkaArgs(_launchStore.Get(profile.Id)?.ExtraArgs ?? "").Contains(VodkaSkipIntroArg);
 
-        static string Nice(string v) => v switch
+        // If settings.ini does not exist yet, provide core defaults so the dialog is still useful.
+        if (parsed.Count == 0)
         {
-            "default" => "Default",
-            "ultrawide" => "Ultrawide (native)",
-            "dlss" => "DLSS", "fsr" => "FSR", "xess" => "XeSS",
-            "rcas" => "RCAS", "cas" => "CAS",
-            "on" => "On", "off" => "Off",
-            "boost" => "Boost",
-            _ => v.Length > 0 && char.IsLetter(v[0]) ? char.ToUpperInvariant(v[0]) + v[1..] : v,
-        };
-
-        ComboBox Combo(string[] choices, string current)
-        {
-            var box = new ComboBox
-            {
-                Style = (Style)FindResource("ModernComboBox"),
-                MinWidth = 195,
-                Padding = new Thickness(10, 4, 10, 4),
-                HorizontalAlignment = HorizontalAlignment.Right,
-            };
-            foreach (var c in choices) box.Items.Add(new ComboBoxItem { Content = Nice(c), Tag = c });
-            var idx = Array.FindIndex(choices, c => string.Equals(c, current, StringComparison.OrdinalIgnoreCase));
-            box.SelectedIndex = Math.Max(0, idx);
-            return box;
-        }
-        static string Chosen(ComboBox box) => (string)((ComboBoxItem)box.SelectedItem).Tag;
-
-        UIElement Row(string label, FrameworkElement control)
-        {
-            var row = new Grid { Margin = new Thickness(0, 2, 0, 2) };
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            row.Children.Add(new TextBlock
-            {
-                Text = label,
-                FontSize = 12.5,
-                VerticalAlignment = VerticalAlignment.Center,
-                Foreground = ThemeBrushes.Get("Text.Body"),
-                Margin = new Thickness(0, 0, 10, 0),
-            });
-            Grid.SetColumn(control, 1);
-            row.Children.Add(control);
-            return row;
+            parsed =
+            [
+                new("picture", "display_mode", "Window mode", "Borderless fills the monitor; Windowed uses a movable frame.", ["default", "borderless", "windowed"], "default", false),
+                new("picture", "frame_rate", "Frame-rate cap", "Target frame-rate limit.", ["default", "20", "25", "30", "40", "60", "120"], "default", false),
+                new("picture", "frame_pacing", "Smooth frame pacing", "Keeps frames evenly spaced below the cap.", ["default", "off", "on"], "default", false),
+                new("picture", "upscaler", "Upscaler", "Select DLSS, FSR, XeSS, or game default.", ["default", "off", "dlss", "fsr", "xess"], "default", false),
+                new("picture", "upscaler_mode", "Upscaler mode", "Render resolution preset.", ["default", "native", "ultra quality", "quality", "balanced", "performance", "ultra performance"], "default", false),
+                new("picture", "upscaler_sharpening", "Upscaler sharpening", "Sharpening strength (off to 1.0).", ["default", "off", "0.1", "0.2", "0.3", "0.4", "0.5", "0.6", "0.7", "0.8", "0.9", "1"], "default", false),
+                new("picture", "upscaler_sharpener", "Sharpening filter", "RCAS, CAS (DLSS only), or NIS.", ["default", "rcas", "cas", "nis"], "default", false),
+                new("picture", "frame_generation", "Frame generation", "Generated frames multiplier.", ["default", "off", "2x", "3x", "4x"], "default", false),
+                new("picture", "frame_generator", "Frame generator", "DLSS, FSR, or XeSS frame generation.", ["default", "dlss", "fsr", "xess"], "default", false),
+                new("picture", "reflex", "NVIDIA Reflex", "Low latency mode.", ["default", "off", "on", "boost"], "default", false),
+                new("picture", "ray_reconstruction", "Ray Reconstruction", "DLSS denoiser for ray-traced effects.", ["default", "off", "on"], "default", false),
+                new("picture", "neural_rendering", "Neural Rendering (DLSS 5)", "DLSS 5 neural rendering pass.", ["default", "off", "on"], "default", false),
+                new("picture", "frame_warp", "Reflex 2 Frame Warp", "Warps the 3D view to aim.", ["default", "off", "on"], "default", false),
+                new("picture", "hdr", "HDR10", "BT.2020 PQ output (requires Windows HDR).", ["default", "off", "on"], "default", false),
+                new("picture", "texture_detail", "Texture detail", "Streamed texture resolution.", ["default", "full", "1 level down", "2 levels down"], "default", false),
+                new("picture", "draw_scale", "Draw distance scale", "Scales object and grass detail distance.", ["default", "20%", "30%", "40%", "50%", "60%", "70%", "80%", "90%", "100%", "125%", "150%"], "default", false),
+                new("picture", "crowd_density", "Crowd density", "Ambient pedestrian spawn density.", ["default", "0%", "10%", "25%", "40%", "50%", "65%", "75%", "85%", "100%", "125%", "150%"], "default", false),
+                new("picture", "traffic_density", "Traffic density", "Ambient vehicle spawn density.", ["default", "0%", "10%", "25%", "40%", "50%", "65%", "75%", "85%", "100%", "125%", "150%"], "default", false),
+                new("picture", "first_person", "First-person view", "Character's view on foot and while driving.", ["default", "off", "on"], "default", false),
+                new("picture", "motion_blur", "Motion blur", "Camera motion blur.", ["default", "off", "on"], "default", false),
+                new("picture", "depth_of_field", "Depth of field", "Depth-of-field blur.", ["default", "off", "on"], "default", false),
+                new("picture", "vignette", "Vignette", "Darkened screen corners.", ["default", "off", "on"], "default", false),
+                new("picture", "aim_vignette", "Aim vignette", "Dark vignette when aiming or speeding.", ["default", "off", "on"], "default", false),
+                new("picture", "dark_edges", "Dark screen edges", "Top, bottom, and side darkening.", ["default", "off", "on"], "default", false),
+                new("picture", "heat_haze", "Heat haze", "Heat shimmer distortion.", ["default", "off", "on"], "default", false),
+            ];
         }
 
-        Border Section(string title, string subtitle, UIElement content)
-        {
-            var stack = new StackPanel();
-            stack.Children.Add(new TextBlock
-            {
-                Text = title,
-                FontSize = 13.5,
-                FontWeight = FontWeights.SemiBold,
-                Foreground = ThemeBrushes.Get("Text.Heading"),
-            });
-            stack.Children.Add(new TextBlock
-            {
-                Text = subtitle,
-                FontSize = 11,
-                Foreground = ThemeBrushes.Get("Text.Muted"),
-                Margin = new Thickness(0, 1, 0, 6),
-            });
-            stack.Children.Add(content);
-            return new Border
-            {
-                Background = ThemeBrushes.Get("Surface.Field"),
-                BorderBrush = ThemeBrushes.Get("Border.Card"),
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(10),
-                Padding = new Thickness(14, 10, 14, 10),
-                Margin = new Thickness(0, 0, 0, 10),
-                Child = stack,
-            };
-        }
-
-        CheckBox Toggle(string key, string label, bool? forceChecked = null)
-        {
-            var isChecked = forceChecked ?? (ReadGameValue(text, key)?.Equals("on", StringComparison.OrdinalIgnoreCase) == true);
-            return new CheckBox
-            {
-                Content = label,
-                IsChecked = isChecked,
-                Tag = key,
-                FontSize = 12.5,
-                Foreground = ThemeBrushes.Get("Text.Body"),
-                Margin = new Thickness(0, 3, 18, 3),
-            };
-        }
-
-        // Left card: Display & Upscaling
+        // Start & DLC tab
         var resChoices = VodkaResolutions.Select(r => r.Tag).ToArray();
         var currentRes = _config.Resolution.GetValueOrDefault(profile.Id, "default");
-        var resBox = Combo(resChoices, currentRes);
+        var resBox = BuildSettingsCombo(resChoices, currentRes, "LARP_RESOLUTION passed on launch.");
 
-        var leftSpecs = new (string Key, string Label, string[] Choices)[]
+        var nativeBox = VodkaContinuedNativeBox(profile);
+        var skipIntroBox = new CheckBox { Content = "Enabled", IsChecked = hasSkipIntro, FontSize = 12.5, Foreground = ThemeBrushes.Get("Text.Body") };
+        var dlcUltimateBox = new CheckBox { Content = "Enabled", IsChecked = hasUltimate, FontSize = 12.5, Foreground = ThemeBrushes.Get("Text.Body") };
+        var dlcViceCityBox = new CheckBox { Content = "Enabled", IsChecked = hasViceCity, FontSize = 12.5, Foreground = ThemeBrushes.Get("Text.Body") };
+
+        var startRows = new List<SettingsControlRow>
         {
-            ("display_mode", "Window mode", ["default", "borderless", "windowed"]),
-            ("frame_rate", "Frame-rate cap", ["default", "20", "30", "40", "60"]),
-            ("upscaler", "Upscaler", ["default", "off", "dlss", "fsr", "xess"]),
-            ("upscaler_mode", "Upscaler mode", ["default", "native", "ultra quality", "quality", "balanced", "performance", "ultra performance"]),
-            ("upscaler_sharpening", "Sharpening", ["default", "off", "0.1", "0.2", "0.3", "0.4", "0.5", "0.6", "0.7", "0.8", "0.9", "1"]),
-            ("frame_generation", "Frame generation", ["default", "off", "2x", "3x", "4x"]),
-            ("frame_generator", "Frame generator", ["default", "dlss", "fsr", "xess"]),
+            BuildIniSettingRow("Resolution", "Output resolution passed when starting Vodka Continued (LARP_RESOLUTION).", resBox, "resolution"),
+            BuildIniSettingRow("Native PC renderer", "Experimental Windows executable generated from your copy.", nativeBox, "native pc renderer"),
+            BuildIniSettingRow("Skip intro", "Skips startup intro videos when launching.", skipIntroBox, "skip intro"),
+            BuildIniSettingRow("DLC: Ultimate Edition", "Adds Ultimate Edition entitlement to LARP_OWNED.", dlcUltimateBox, "dlc ultimate edition"),
+            BuildIniSettingRow("DLC: Vice City Pack", "Adds Vice City Pack entitlement to LARP_OWNED.", dlcViceCityBox, "dlc vice city pack"),
         };
 
-        var rightSpecs = new (string Key, string Label, string[] Choices)[]
+        var controls = new List<(IniSettingsSchema.SettingEntry Entry, ComboBox Box)>();
+        var displayRows = new List<SettingsControlRow>();
+        var pictureRows = new List<SettingsControlRow>();
+        var controllerRows = new List<SettingsControlRow>();
+        var untestedRows = new List<SettingsControlRow>();
+        var extraSections = new Dictionary<string, List<SettingsControlRow>>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var entry in parsed)
         {
-            ("reflex", "NVIDIA Reflex", ["default", "off", "on", "boost"]),
-            ("ray_reconstruction", "Ray Reconstruction", ["default", "off", "on"]),
-            ("neural_rendering", "Neural Rendering (DLSS 5)", ["default", "off", "on"]),
-            ("frame_warp", "Reflex 2 Frame Warp", ["default", "off", "on"]),
-            ("texture_detail", "Texture detail", ["default", "full", "1 level down", "2 levels down"]),
-            ("draw_scale", "Draw distance", ["default", "20%", "30%", "40%", "50%", "60%", "70%", "80%", "90%", "100%", "125%", "150%"]),
-            ("crowd_density", "Crowd density", ["default", "0%", "10%", "25%", "40%", "50%", "65%", "75%", "85%", "100%", "125%", "150%"]),
-            ("traffic_density", "Traffic density", ["default", "0%", "10%", "25%", "40%", "50%", "65%", "75%", "85%", "100%", "125%", "150%"]),
-        };
+            var current = entry.IsCommented ? "default" : entry.CurrentValue;
+            var box = BuildSettingsCombo(entry.Choices, current, entry.Description);
+            controls.Add((entry, box));
+            var row = BuildIniSettingRow(entry.Label, entry.Description, box, $"{entry.Key} {entry.Section}");
 
-        var combos = new Dictionary<string, ComboBox>();
-        var displayStack = new StackPanel();
-        displayStack.Children.Add(Row("Resolution", resBox));
-        foreach (var (key, label, choices) in leftSpecs)
-        {
-            var box = Combo(choices, ReadGameValue(text, key) ?? "default");
-            combos[key] = box;
-            displayStack.Children.Add(Row(label, box));
-        }
-
-        var perfStack = new StackPanel();
-        foreach (var (key, label, choices) in rightSpecs)
-        {
-            var box = Combo(choices, ReadGameValue(text, key) ?? "default");
-            combos[key] = box;
-            perfStack.Children.Add(Row(label, box));
-        }
-
-        var skipIntroBox = Toggle("_skip_intro", "Skip intro", hasSkipIntro);
-        var dlcUltimate = Toggle("_dlc_ultimate", "DLC: Ultimate Edition", hasUltimate);
-        var dlcViceCity = Toggle("_dlc_vicecity", "DLC: Vice City Pack", hasViceCity);
-
-        var iniToggles = new[]
-        {
-            Toggle("hdr", "HDR10"),
-            Toggle("first_person", "First-person view"),
-            Toggle("motion_blur", "Motion blur"),
-            Toggle("depth_of_field", "Depth of field"),
-            Toggle("vignette", "Vignette"),
-            Toggle("aim_vignette", "Aim vignette"),
-            Toggle("dark_edges", "Dark screen edges"),
-            Toggle("heat_haze", "Heat haze"),
-        };
-
-        var toggleWrap = new WrapPanel { Margin = new Thickness(0, 2, 0, 0) };
-        toggleWrap.Children.Add(VodkaContinuedNativeBox(profile));
-        toggleWrap.Children.Add(skipIntroBox);
-        foreach (var t in iniToggles) toggleWrap.Children.Add(t);
-        toggleWrap.Children.Add(dlcUltimate);
-        toggleWrap.Children.Add(dlcViceCity);
-
-        var cols = new Grid();
-        cols.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        cols.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(12) });
-        cols.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-
-        var leftCard = Section("Display & Upscaling", "Resolution, window mode, frame pacing, upscaler and frame generation.", displayStack);
-        var rightCard = Section("Latency, Ray Tracing & World", "Reflex, Ray Reconstruction, DLSS 5, textures and draw distances.", perfStack);
-        Grid.SetColumn(rightCard, 2);
-        cols.Children.Add(leftCard);
-        cols.Children.Add(rightCard);
-
-        var effectsCard = Section("Features, Post-Processing & DLC", "Native PC renderer, effects, Skip intro, and DLC toggles (LARP_OWNED).", toggleWrap);
-
-        var header = new StackPanel { Margin = new Thickness(0, 0, 0, 10) };
-        header.Children.Add(new TextBlock
-        {
-            Text = "Vodka Continued — Game Settings",
-            FontSize = 17,
-            FontWeight = FontWeights.SemiBold,
-            Foreground = ThemeBrushes.Get("Text.Heading"),
-        });
-        header.Children.Add(new TextBlock
-        {
-            Text = path,
-            FontSize = 11,
-            Foreground = ThemeBrushes.Get("Text.Muted"),
-            Margin = new Thickness(0, 2, 0, 0),
-            TextTrimming = TextTrimming.CharacterEllipsis,
-        });
-
-        var status = new TextBlock
-        {
-            TextWrapping = TextWrapping.Wrap,
-            FontSize = 11.5,
-            Foreground = ThemeBrushes.Get("Text.Muted"),
-            Text = "Changes apply to settings.ini. Resolution, Native PC renderer, Skip intro and DLC apply on next start. You can change other settings in-game by pressing F10.",
-        };
-
-        var root = new StackPanel { Margin = new Thickness(18, 12, 18, 6) };
-        root.Children.Add(header);
-        root.Children.Add(cols);
-        root.Children.Add(effectsCard);
-        root.Children.Add(status);
-
-        var openBtn = new Button { Content = "Open settings.ini", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(14, 7, 14, 7), Margin = new Thickness(0, 0, 8, 0) };
-        var saveBtn = new Button { Content = "Save", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(20, 7, 20, 7), Margin = new Thickness(0, 0, 8, 0), IsDefault = true };
-        var closeBtn = new Button { Content = "Close", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(16, 7, 16, 7), IsCancel = true };
-
-        var footer = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 6, 0, 0) };
-        DockPanel.SetDock(openBtn, Dock.Left);
-        footer.Children.Add(openBtn);
-        DockPanel.SetDock(closeBtn, Dock.Right);
-        DockPanel.SetDock(saveBtn, Dock.Right);
-        footer.Children.Add(closeBtn);
-        footer.Children.Add(saveBtn);
-
-        var window = NewDialog("Vodka Continued — Game Settings", 960, 640);
-        window.SizeToContent = SizeToContent.Height;
-        var outer = new DockPanel { Margin = new Thickness(18, 0, 18, 14) };
-        DockPanel.SetDock(footer, Dock.Bottom);
-        outer.Children.Add(footer);
-        outer.Children.Add(root);
-        window.Content = outer;
-
-        openBtn.Click += (_, _) =>
-        {
-            try
+            if (entry.Section.Equals("controller", StringComparison.OrdinalIgnoreCase))
+                controllerRows.Add(row);
+            else if (entry.Section.Equals("untested", StringComparison.OrdinalIgnoreCase))
+                untestedRows.Add(row);
+            else if (entry.Section.Equals("picture", StringComparison.OrdinalIgnoreCase) || entry.Section.Length == 0)
             {
-                if (!File.Exists(path))
+                if (VcDisplayUpscalingKeys.Contains(entry.Key))
+                    displayRows.Add(row);
+                else
+                    pictureRows.Add(row);
+            }
+            else
+            {
+                if (!extraSections.TryGetValue(entry.Section, out var list))
                 {
-                    status.Text = "settings.ini does not exist yet. Start Vodka Continued once first.";
-                    return;
+                    list = [];
+                    extraSections[entry.Section] = list;
                 }
-                Process.Start(new ProcessStartInfo("notepad.exe", $"\"{path}\"") { UseShellExecute = true });
+                list.Add(row);
             }
-            catch (Exception ex) { status.Text = "Could not open file: " + ex.Message; }
-        };
+        }
 
-        saveBtn.Click += (_, _) =>
+        var sections = new List<SettingsSectionTab>
         {
-            try
-            {
-                _config.Resolution[profile.Id] = Chosen(resBox);
-                _configService.Save(_config);
-                SetVodkaSkipIntro(profile, skipIntroBox.IsChecked == true);
-                var dlcErr = SaveVodkaContinuedDlc(profile, dlcUltimate.IsChecked == true, dlcViceCity.IsChecked == true);
-
-                foreach (var (key, box) in combos)
-                    WriteGameValue(path, key, Chosen(box));
-                foreach (var t in iniToggles)
-                    WriteGameValue(path, (string)t.Tag, t.IsChecked == true ? "on" : "off");
-
-                log("Saved Vodka Continued game settings.");
-                status.Text = dlcErr == null
-                    ? $"Saved settings and DLC options to {path}."
-                    : $"Saved settings.ini, but DLC options could not be saved: {dlcErr}";
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                status.Text = "Could not save: " + ex.Message;
-            }
+            new("start", "Start & DLC", "Resolution, Native PC renderer, Skip intro, and DLC options (LARP_OWNED).", "\uE7FC", startRows),
         };
+        if (displayRows.Count > 0)
+            sections.Add(new("display", "Display & Upscaling", "Window mode, HDR10, frame-rate cap, upscaler, frame generation, and Reflex.", "\uE7F4", displayRows));
+        if (pictureRows.Count > 0)
+            sections.Add(new("picture", "Picture & Effects", "All remaining [picture] options from Vodka Continued's settings.ini.", "\uE706", pictureRows));
+        if (controllerRows.Count > 0)
+            sections.Add(new("controller", "Controller", "All [controller] bindings and sensitivity options from settings.ini.", "\uE7FC", controllerRows));
+        if (untestedRows.Count > 0)
+            sections.Add(new("untested", "Advanced / Untested", "All [untested] graphics, shadow, water, and rendering options from settings.ini.", "\uE90F", untestedRows));
+        foreach (var (secName, rows) in extraSections)
+            sections.Add(new(secName, IniSettingsSchema.PrettifyKey(secName), $"Options from [{secName}] in settings.ini.", "\uE713", rows));
 
-        closeBtn.Click += (_, _) => window.Close();
-        window.ShowDialog();
+        var note = $"Showing {parsed.Count} settings.ini option(s) + launch & DLC options. You can change other settings in-game by pressing F10.";
+
+        var win = ShowSidebarSettingsDialog(
+            "Vodka Continued — Game Settings",
+            path,
+            note,
+            sections,
+            onSave: status =>
+            {
+                try
+                {
+                    _config.Resolution[profile.Id] = SelectedComboTag(resBox);
+                    _configService.Save(_config);
+                    SetVodkaSkipIntro(profile, skipIntroBox.IsChecked == true);
+                    var dlcErr = SaveVodkaContinuedDlc(profile, dlcUltimateBox.IsChecked == true, dlcViceCityBox.IsChecked == true);
+
+                    var updates = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    var keySections = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    foreach (var (entry, box) in controls)
+                    {
+                        var chosen = SelectedComboTag(box);
+                        var initial = entry.IsCommented ? "default" : entry.CurrentValue;
+                        if (!string.Equals(chosen, initial, StringComparison.OrdinalIgnoreCase))
+                        {
+                            updates[entry.Key] = chosen;
+                            keySections[entry.Key] = string.IsNullOrWhiteSpace(entry.Section) ? "picture" : entry.Section;
+                        }
+                    }
+                    if (updates.Count > 0)
+                        IniSettingsSchema.WriteUpdates(path, updates, keySections);
+
+                    log($"Saved Vodka Continued game settings ({updates.Count} INI change(s)).");
+                    status.Text = dlcErr == null
+                        ? $"Saved {updates.Count} setting(s) and DLC options to {path}."
+                        : $"Saved settings.ini, but DLC options could not be saved: {dlcErr}";
+                    status.Foreground = ThemeBrushes.Get(dlcErr == null ? "Status.Success" : "Status.Attention");
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    status.Text = "Could not save: " + ex.Message;
+                    status.Foreground = ThemeBrushes.Get("Status.DangerMuted");
+                }
+            },
+            onOpenFile: status =>
+            {
+                try
+                {
+                    if (!File.Exists(path))
+                    {
+                        status.Text = "settings.ini does not exist yet. Start Vodka Continued once first.";
+                        return;
+                    }
+                    Process.Start(new ProcessStartInfo("notepad.exe", $"\"{path}\"") { UseShellExecute = true });
+                }
+                catch (Exception ex) { status.Text = "Could not open file: " + ex.Message; }
+            });
+
+        win.ShowDialog();
     }
 }
