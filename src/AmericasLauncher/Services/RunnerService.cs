@@ -435,6 +435,8 @@ public sealed class RunnerService
         catch (Exception ex)
         {
             log("[!!] Release install failed: " + ex.Message);
+            if (ex is UnauthorizedAccessException)
+                log("     Another program (often Windows Defender / antivirus, Explorer, or a running process) may be holding or blocking the folder, or the parent folder lacks write permissions. Close anything using it, wait a moment, and try again — or run the launcher as Administrator if that folder requires elevated access.");
             LastInstallSslFailed = IsSslFailure(ex);
             return false;
         }
