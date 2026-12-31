@@ -75,6 +75,8 @@ public partial class MainWindow
             GtoZombieDeleteButton.IsEnabled = rows.Count > 0 && !_gtoZombieBusy;
         if (GtoZombieInstallButton != null)
             GtoZombieInstallButton.IsEnabled = !_gtoZombieBusy;
+        if (GtoZombieFullInstallButton != null)
+            GtoZombieFullInstallButton.IsEnabled = !_gtoZombieBusy;
         if (GtoZombieCheckButton != null)
             GtoZombieCheckButton.IsEnabled = !_gtoZombieBusy;
     }
@@ -126,7 +128,23 @@ public partial class MainWindow
         finally { _gtoZombieBusy = false; RefreshGtoZombie(); }
     }
 
-    private async void GtoZombieInstall_Click(object sender, RoutedEventArgs e)
+    private async void GtoZombieInstall_Click(object sender, RoutedEventArgs e) =>
+        await InstallGtoZombieAsync(includeCharacters: false);
+
+    private async void GtoZombieFullInstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (_gtoZombieBusy) return;
+        if (!RequireGamePaths()) return;
+        if (LocBox.Show(
+                "Install Full builds custom 3D characters, skins, and open wounds directly from your game files.\n\n" +
+                "This takes about 10 minutes per runner and requires extra disk space. " +
+                "It will NOT install or overwrite VISE.\n\nContinue?",
+                "GTO - Zombie Mod (Full Install)", MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes)
+            return;
+        await InstallGtoZombieAsync(includeCharacters: true);
+    }
+
+    private async Task InstallGtoZombieAsync(bool includeCharacters)
     {
         if (_gtoZombieBusy) return;
         var installed = ViseTargets()
@@ -186,26 +204,46 @@ public partial class MainWindow
             GtoZombieLogText.Text = $"Downloading {_gtoZombieLatestTag} (~390 MB)...";
             await ReleaseDownload.DownloadAsync(VodkaSource.Http, _gtoZombieLatestUrl!, zipPath, null, CancellationToken.None);
 
-            // Extract ONLY the grand_theft_oxygen/ mod package (skips install.cmd, bundled VISE, and setup/).
-            GtoZombieLogText.Text = "Extracting mod scripts, plugins, and assets...";
+            // Extract grand_theft_oxygen/ (and for Full Install, setup/characters/ and setup/wounds/ ONLY — never setup/vise/ or install.cmd).
+            GtoZombieLogText.Text = includeCharacters
+                ? "Extracting mod package and character/wound builders..."
+                : "Extracting mod scripts, plugins, and assets...";
             var gtoDir = Path.Combine(tmp, "grand_theft_oxygen");
+            var setupCharsDir = Path.Combine(tmp, "setup", "characters");
+            var setupWoundsDir = Path.Combine(tmp, "setup", "wounds");
             Directory.CreateDirectory(gtoDir);
-            var fullOut = Path.GetFullPath(gtoDir) + Path.DirectorySeparatorChar;
             using (var archive = ZipFile.OpenRead(zipPath))
             {
                 foreach (var entry in archive.Entries)
                 {
                     if (string.IsNullOrEmpty(entry.Name)) continue;
                     var normalized = entry.FullName.Replace('\\', '/');
-                    var marker = "/grand_theft_oxygen/";
-                    var idx = normalized.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
-                    string? rel = null;
-                    if (idx >= 0) rel = normalized[(idx + marker.Length)..];
-                    else if (normalized.StartsWith("grand_theft_oxygen/", StringComparison.OrdinalIgnoreCase))
-                        rel = normalized["grand_theft_oxygen/".Length..];
-                    if (string.IsNullOrEmpty(rel)) continue;
 
-                    var dest = Path.GetFullPath(Path.Combine(gtoDir, rel.Replace('/', Path.DirectorySeparatorChar)));
+                    string? destRoot = null;
+                    string? rel = null;
+                    foreach (var (marker, root) in includeCharacters
+                        ? new[]
+                        {
+                            ("grand_theft_oxygen/", gtoDir),
+                            ("setup/characters/", setupCharsDir),
+                            ("setup/wounds/", setupWoundsDir),
+                        }
+                        : new[]
+                        {
+                            ("grand_theft_oxygen/", gtoDir),
+                        })
+                    {
+                        var slashMarker = "/" + marker;
+                        var idx = normalized.IndexOf(slashMarker, StringComparison.OrdinalIgnoreCase);
+                        if (idx >= 0) { destRoot = root; rel = normalized[(idx + slashMarker.Length)..]; break; }
+                        if (normalized.StartsWith(marker, StringComparison.OrdinalIgnoreCase))
+                        { destRoot = root; rel = normalized[marker.Length..]; break; }
+                    }
+                    if (destRoot == null || string.IsNullOrEmpty(rel)) continue;
+
+                    Directory.CreateDirectory(destRoot);
+                    var fullOut = Path.GetFullPath(destRoot) + Path.DirectorySeparatorChar;
+                    var dest = Path.GetFullPath(Path.Combine(destRoot, rel.Replace('/', Path.DirectorySeparatorChar)));
                     if (!dest.StartsWith(fullOut, StringComparison.OrdinalIgnoreCase)) continue;
                     Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
                     entry.ExtractToFile(dest, overwrite: true);
@@ -271,7 +309,59 @@ public partial class MainWindow
                     }
                 }
             }
-            GtoZombieLogText.Text = $"Installed {_gtoZombieLatestTag} into {picked.Count} runner(s). Press HOME to start/stop, END for settings.";
+            var charNotes = new List<string>();
+            if (includeCharacters)
+            {
+                var pythonExe = Path.Combine(setupCharsDir, "python", "python.exe");
+                var addCharsPy = Path.Combine(setupCharsDir, "add_characters.py");
+                var buildGutsPy = Path.Combine(setupWoundsDir, "build_guts.py");
+                var gtoNotes = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GrandTheftOxygen");
+                var woundsWork = Path.Combine(gtoNotes, "wounds");
+                Directory.CreateDirectory(gtoNotes);
+
+                foreach (var (target, dir) in picked)
+                {
+                    var log = _runnerLogs.Get(target.Runner.Id).Write;
+                    if (!File.Exists(pythonExe) || !File.Exists(addCharsPy))
+                    {
+                        charNotes.Add($"{target.DisplayName}: custom character builder was missing from the archive.");
+                        continue;
+                    }
+                    GtoZombieLogText.Text = $"Building custom characters & skins for {target.DisplayName} (this can take ~10 min)...";
+                    log($"[GTO] Running add_characters.py for {dir} (without touching VISE)...");
+                    var charExit = await ProcessRunner.RunAsync(
+                        pythonExe,
+                        $"-X utf8 \"{addCharsPy}\" add --no-test --runner \"{dir}\"",
+                        setupCharsDir,
+                        line => log("[GTO] " + line));
+                    if (charExit != 0)
+                    {
+                        charNotes.Add($"{target.DisplayName}: characters builder exited with code {charExit} (check runner log).");
+                        continue;
+                    }
+
+                    if (File.Exists(buildGutsPy) && !string.IsNullOrWhiteSpace(_config.GameFolder) && Directory.Exists(_config.GameFolder))
+                    {
+                        GtoZombieLogText.Text = $"Building open wounds for {target.DisplayName}...";
+                        Directory.CreateDirectory(woundsWork);
+                        log("[GTO] Running build_guts.py...");
+                        var woundExit = await ProcessRunner.RunAsync(
+                            pythonExe,
+                            $"-X utf8 \"{buildGutsPy}\" update \"{_config.GameFolder}\" \"{setupCharsDir}\" \"{dir}\" \"{woundsWork}\"",
+                            setupWoundsDir,
+                            line => log("[GTO] " + line));
+                        try { if (Directory.Exists(woundsWork)) Directory.Delete(woundsWork, recursive: true); } catch { }
+                        if (woundExit != 0)
+                            charNotes.Add($"{target.DisplayName}: wounds builder exited with code {woundExit} (characters were still installed).");
+                    }
+                }
+            }
+
+            GtoZombieLogText.Text = includeCharacters
+                ? (charNotes.Count == 0
+                    ? $"Installed full {_gtoZombieLatestTag} (with custom characters) into {picked.Count} runner(s). Press HOME to start/stop, END for settings."
+                    : $"Installed {_gtoZombieLatestTag} into {picked.Count} runner(s) with notes: {string.Join(" | ", charNotes)}")
+                : $"Installed {_gtoZombieLatestTag} into {picked.Count} runner(s). Press HOME to start/stop, END for settings.";
         }
         catch (Exception ex) { GtoZombieLogText.Text = "Install failed: " + ex.Message; }
         finally
