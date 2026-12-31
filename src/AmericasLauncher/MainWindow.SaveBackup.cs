@@ -586,7 +586,12 @@ public partial class MainWindow
         head.Children.Add(CardTitle("Saves found"));
         stack.Children.Add(head);
 
-        var found = _saveBackupScanned.Where(s => s.Source.Saves != null || s.Source.Custom).ToList();
+        var found = _saveBackupScanned
+            .Where(s => s.Source.Saves != null || s.Source.Custom)
+            .OrderByDescending(s => s.HasSaves)
+            .ThenByDescending(s => s.HasSaves ? s.Summary!.Progress : -1.0)
+            .ThenByDescending(s => s.HasSaves ? s.Summary!.SavedAtUtc ?? DateTime.MinValue : DateTime.MinValue)
+            .ToList();
         foreach (var s in found)
         {
             stack.Children.Add(Divider());
