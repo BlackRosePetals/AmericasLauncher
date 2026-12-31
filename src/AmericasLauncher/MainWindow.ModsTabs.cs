@@ -35,7 +35,6 @@ public partial class MainWindow
         else
             ApplyModGroupLayout(all: false);
         ModsListScroll.ScrollToTop();
-        ApplyModSearchFilter();
         foreach (var (tab, group) in groups)
         {
             if (!ReferenceEquals(sender, tab)) continue;
@@ -73,6 +72,12 @@ public partial class MainWindow
     private void ApplyModSearchFilter()
     {
         if (ModGroupMultiplayer == null) return;
+        if (_modLikesInitialized && _allModsSortedPanel != null)
+        {
+            ApplyModGroupLayout(all: ModGroupAllTab?.IsChecked == true);
+            ModsListScroll?.ScrollToTop();
+            return;
+        }
         var query = (ModSearchBox?.Text ?? "").Trim();
         foreach (var (modName, pick, _) in AllModStatusEntries())
         {
