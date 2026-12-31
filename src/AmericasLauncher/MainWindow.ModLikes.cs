@@ -242,7 +242,7 @@ public partial class MainWindow
     private async Task RefreshModLikesFromServerAsync(bool force = false)
     {
         if (_modLikesFetching || !ModLikesService.IsConfigured) return;
-        if (!force && (DateTime.UtcNow - _modLikesLastFetchUtc).TotalSeconds < 20) return;
+        if (!force && (DateTime.UtcNow - _modLikesLastFetchUtc).TotalMinutes < 10) return;
         _modLikesFetching = true;
         try
         {
