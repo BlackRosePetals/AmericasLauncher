@@ -26,7 +26,7 @@ public static class ExitGameService
 
     private static HttpClient CreateClient()
     {
-        var client = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
+        var client = new HttpClient(new GitHubRateLimitHandler()) { Timeout = TimeSpan.FromMinutes(10) };
         client.DefaultRequestHeaders.UserAgent.ParseAdd("AmericasLauncher");
         client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
         return client;

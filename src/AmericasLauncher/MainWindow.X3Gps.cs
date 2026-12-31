@@ -13,25 +13,61 @@ public partial class MainWindow
     private readonly X3GpsService _x3Gps = new(ModInstallRecords.Root);
     private bool _x3GpsBusy;
 
-    private sealed record X3GpsTarget(BuiltInRunner Runner, string ModsFolder);
+    private sealed record X3GpsTarget(BuiltInRunner Runner, string ModsFolder, bool Installed, string? Label = null)
+    {
+        public string DisplayName => Label ?? Runner.Title;
+    }
 
-    private static List<X3GpsTarget> X3GpsTargets() =>
-    [
-        new(BuiltInRunners.Vodka, RunnerService.VodkaModsDirectory),
-        new(BuiltInRunners.VodkaRdna, Path.Combine(RunnerService.VodkaRdnaRoot, "mods")),
-        new(BuiltInRunners.VodkaContinued, Path.Combine(RunnerService.VodkaContinuedRoot, "mods")),
-        new(BuiltInRunners.CnfCommunity, CnfCommunityModsPath),
-        new(BuiltInRunners.Lmb, LmbModsPath),
-        new(BuiltInRunners.Darner, Path.Combine(VictoryHome(), "mods")),
-    ];
+    private List<X3GpsTarget> X3GpsTargets()
+    {
+        var vodka = RuntimeVodkaProfile();
+        var vodkaRdna = RuntimeVodkaRdnaProfile();
+        var vodkaContinued = RuntimeVodkaContinuedProfile();
+        var darnerLocal = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "darner");
 
-    /// <summary>Asks which runner x3GPS is for. Null when cancelled.</summary>
+        return
+        [
+            new(BuiltInRunners.Vodka, RunnerService.VodkaModsDirectory,
+                vodka != null && VodkaOutputDir(vodka) is { } vd && File.Exists(Path.Combine(vd, "vodka.exe"))),
+            new(BuiltInRunners.VodkaRdna, Path.Combine(RunnerService.VodkaRdnaRoot, "mods"),
+                vodkaRdna != null && VodkaOutputDir(vodkaRdna) is { } vrd && File.Exists(Path.Combine(vrd, "vodka.exe"))),
+            new(BuiltInRunners.VodkaContinued, Path.Combine(RunnerService.VodkaContinuedRoot, "mods"),
+                vodkaContinued != null && VodkaOutputDir(vodkaContinued) is { } vcd && File.Exists(Path.Combine(vcd, "vodka-continued.exe"))),
+            new(BuiltInRunners.CnfCommunity, CnfCommunityModsPath,
+                File.Exists(Path.Combine(CnfCommunityFolder, "bin", "larp.exe"))),
+            new(BuiltInRunners.Lmb, LmbModsPath, LmbService.IsInstalled),
+            new(BuiltInRunners.CnfAmd, Path.Combine(CnfAmdFolder, "mods"),
+                File.Exists(Path.Combine(CnfAmdFolder, "bin", "larp.exe"))),
+            new(BuiltInRunners.CnfGimzzy, Path.Combine(CnfGimzzyFolder, "mods"),
+                File.Exists(Path.Combine(CnfGimzzyFolder, "bin", "larp.exe"))),
+            new(BuiltInRunners.Darner, Path.Combine(darnerLocal, "mods"), DarnerInstalled),
+            new(BuiltInRunners.ReVictory, Path.Combine(ReVictoryInstallFolder, "mods"),
+                !string.IsNullOrWhiteSpace(ReVictoryInstallFolder) && File.Exists(Path.Combine(ReVictoryInstallFolder, "victory.exe"))),
+            new(BuiltInRunners.Bogdy, Path.Combine(BogdyPackage.Root, "mods"),
+                File.Exists(BogdyPackage.ExePath), "VIctory - Bogdy (AMD)"),
+            new(BuiltInRunners.Bogdy, Path.Combine(BogdyPackage.NvidiaRoot, "mods"),
+                File.Exists(BogdyPackage.ExePathFor(nvidia: true)), "VIctory - Bogdy (NVIDIA)"),
+            new(BuiltInRunners.Tequila, TequilaService.ModsDir, TequilaService.IsInstalled),
+            new(BuiltInRunners.WingVIn, WingVInService.ModsDir, WingVInService.IsInstalled),
+            new(BuiltInRunners.Suspect, SuspectPackage.ModsDir,
+                SuspectPackage.IsInstalled(false) || SuspectPackage.IsInstalled(true)),
+            new(BuiltInRunners.Coroq, Path.Combine(CoroqService.Dir, "mods"), CoroqService.IsInstalled),
+        ];
+    }
+
+    /// <summary>Asks which installed runner x3GPS is for. Null when cancelled or none installed.</summary>
     private X3GpsTarget? AskX3GpsTarget()
     {
-        var targets = X3GpsTargets();
+        var targets = X3GpsTargets().Where(t => t.Installed).ToList();
+        if (targets.Count == 0)
+        {
+            LocBox.Show("No supported runner is installed yet. Install a runner first, then install x3GPS.",
+                "Install x3GPS", MessageBoxButton.OK, MessageBoxImage.Information);
+            return null;
+        }
         var radios = targets.Select((t, i) => new RadioButton
         {
-            Content = $"{t.Runner.Title}   ({t.ModsFolder})",
+            Content = $"{t.DisplayName}   ({t.ModsFolder})",
             GroupName = "X3GpsRunner",
             IsChecked = i == 0,
             Margin = new Thickness(0, 0, 0, 8),
@@ -45,14 +81,14 @@ public partial class MainWindow
         X3GpsTarget? chosen = null;
         var ok = new Button { Content = "Install", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        var win = NewDialog("Install x3GPS", 640, 300);
+        var win = NewDialog("Install x3GPS", 640, Math.Min(520, 200 + targets.Count * 34));
         ok.Click += (_, _) =>
         {
             var index = radios.FindIndex(r => r.IsChecked == true);
             if (index >= 0) chosen = targets[index];
             win.Close();
         };
-        win.Content = DialogLayout(stack, ok, cancel);
+        win.Content = DialogLayout(new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, ok, cancel);
         win.ShowDialog();
         return chosen;
     }
@@ -62,17 +98,18 @@ public partial class MainWindow
         if (_x3GpsBusy) return;
         var target = AskX3GpsTarget();
         if (target == null) return;
-        var gameFolder = Path.GetDirectoryName(target.ModsFolder);
-        if (string.IsNullOrEmpty(gameFolder) || !Directory.Exists(gameFolder))
+        var runnerFolder = Path.GetDirectoryName(target.ModsFolder);
+        if (string.IsNullOrEmpty(runnerFolder))
         {
-            LocBox.Show($"{target.Runner.Title} is not installed yet. Install it first, then install x3GPS.", "Install x3GPS",
+            LocBox.Show($"{target.DisplayName} is not installed yet. Install it first, then install x3GPS.", "Install x3GPS",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
+        Directory.CreateDirectory(target.ModsFolder);
 
         _x3GpsBusy = true;
         var log = _runnerLogs.WriterFor(target.Runner.Id);
-        X3GpsStatusText.Text = $"Installing for {target.Runner.Title}...";
+        X3GpsStatusText.Text = $"Installing for {target.DisplayName}...";
         try
         {
             var releases = await X3GpsService.ListAsync(ApiHttp);
@@ -80,7 +117,7 @@ public partial class MainWindow
             var release = releases[0];
             var dll = await X3GpsService.DownloadDllAsync(ApiHttp, release, log, CancellationToken.None);
             _x3Gps.InstallFor(target.Runner.Id, target.ModsFolder, dll, release.Tag);
-            X3GpsStatusText.Text = $"Installed for {target.Runner.Title}: {release.Tag}.";
+            X3GpsStatusText.Text = $"Installed for {target.DisplayName}: {release.Tag}.";
             log($"[ok] x3GPS {release.Tag} installed in {target.ModsFolder}.");
         }
         catch (Exception ex)
@@ -123,13 +160,15 @@ public partial class MainWindow
     {
         if (_x3GpsBusy) return;
         var installed = _x3Gps.Installed();
-        var targets = X3GpsTargets().Where(t => installed.ContainsKey(t.Runner.Id)).ToList();
+        var targets = X3GpsTargets().Where(t => installed.ContainsKey(t.Runner.Id) && t.Installed).ToList();
+        if (targets.Count == 0)
+            targets = X3GpsTargets().Where(t => installed.ContainsKey(t.Runner.Id)).DistinctBy(t => t.Runner.Id).ToList();
         if (targets.Count == 0)
         {
             LocBox.Show("x3GPS is not installed for any runner.", "Remove x3GPS", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        var names = string.Join(", ", targets.Select(t => t.Runner.Title));
+        var names = string.Join(", ", targets.Select(t => t.DisplayName));
         if (LocBox.Show($"Remove x3GPS from {names}?\n\nOnly x3GPS.dll is deleted. Your other mods stay.",
                 "Remove x3GPS", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
 
@@ -156,7 +195,11 @@ public partial class MainWindow
     {
         if (X3GpsRunnersText == null) return;
         var installed = _x3Gps.Installed();
-        var names = X3GpsTargets().Where(t => installed.ContainsKey(t.Runner.Id)).Select(t => $"{t.Runner.Title} ({installed[t.Runner.Id]})").ToList();
+        var names = X3GpsTargets()
+            .Where(t => installed.ContainsKey(t.Runner.Id))
+            .DistinctBy(t => t.Runner.Id)
+            .Select(t => $"{t.Runner.Title} ({installed[t.Runner.Id]})")
+            .ToList();
         X3GpsRunnersText.Text = names.Count == 0 ? "Not installed for any runner." : "Installed for " + string.Join(", ", names);
         if (X3GpsDeleteButton != null) X3GpsDeleteButton.IsEnabled = names.Count > 0;
     }
