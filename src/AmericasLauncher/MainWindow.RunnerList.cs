@@ -654,7 +654,7 @@ public partial class MainWindow
         }
 
         var subtitlePath = hasIni && hasF1 ? $"{iniPath}  •  {f1Path}" : (hasIni ? iniPath! : f1Path);
-        ShowSidebarSettingsDialog(
+        var win = ShowSidebarSettingsDialog(
             BuiltInRunners.Darner.Title + " - Game Settings",
             subtitlePath,
             "Changes are written only when you click Save. Applies on the next launch.",
@@ -705,6 +705,7 @@ public partial class MainWindow
                 }
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(target) { UseShellExecute = true });
             });
+        win.ShowDialog();
     }
 
     private void FoxHoundSettings_Click(object sender, RoutedEventArgs e)
