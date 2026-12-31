@@ -140,7 +140,7 @@ public partial class MainWindow
         RefreshLeonidaPanel();
         try
         {
-            using var http = new HttpClient();
+            using var http = new HttpClient(new GitHubRateLimitHandler());
             http.DefaultRequestHeaders.UserAgent.ParseAdd("AmericasLauncher");
             var release = await LeonidaService.LatestAsync(http);
             var work = Path.Combine(Path.GetTempPath(), "AmericasLauncher", "leonida");

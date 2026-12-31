@@ -101,7 +101,7 @@ public partial class MainWindow
         ModmeeStatusText.Text = "Checking for updates...";
         try
         {
-            using var client = new HttpClient();
+            using var client = new HttpClient(new GitHubRateLimitHandler());
             client.DefaultRequestHeaders.UserAgent.ParseAdd("AmericasLauncher");
             var json = await client.GetStringAsync(ModmeeLatestApi);
             using var doc = JsonDocument.Parse(json);
@@ -130,7 +130,7 @@ public partial class MainWindow
         ModmeeStatusText.Text = "Fetching latest release...";
         try
         {
-            using var client = new HttpClient();
+            using var client = new HttpClient(new GitHubRateLimitHandler());
             client.DefaultRequestHeaders.UserAgent.ParseAdd("AmericasLauncher");
             var json = await client.GetStringAsync(ModmeeLatestApi);
             using var doc = JsonDocument.Parse(json);
@@ -161,7 +161,7 @@ public partial class MainWindow
         ModmeeStatusText.Text = "Fetching releases...";
         try
         {
-            using var client = new HttpClient();
+            using var client = new HttpClient(new GitHubRateLimitHandler());
             client.DefaultRequestHeaders.UserAgent.ParseAdd("AmericasLauncher");
             var json = await client.GetStringAsync(ModmeeReleasesApi);
             using var doc = JsonDocument.Parse(json);

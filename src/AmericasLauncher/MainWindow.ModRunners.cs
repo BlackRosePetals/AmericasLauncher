@@ -44,7 +44,7 @@ public partial class MainWindow
     /// <summary>Downloaded files and release calls use one client that identifies the launcher, as GitHub requires.</summary>
     private static HttpClient ModHttpClient()
     {
-        var client = new HttpClient();
+        var client = new HttpClient(new GitHubRateLimitHandler());
         client.DefaultRequestHeaders.UserAgent.ParseAdd("AmericasLauncher");
         return client;
     }
