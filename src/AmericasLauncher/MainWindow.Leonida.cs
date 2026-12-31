@@ -40,6 +40,7 @@ public partial class MainWindow
         ViseTargets()
             .Select(target => _leonida.LoadManifest(target.Runner.Id))
             .OfType<LeonidaManifest>()
+            .DistinctBy(m => m.RunnerId)
             .ToList();
 
     private bool _lxBusy;
@@ -85,8 +86,8 @@ public partial class MainWindow
         var rows = installed.Select(r => (r.T, r.Dir, Box: new CheckBox
         {
             Content = r.Vise
-                ? (r.Existing ? $"{r.T.Runner.Title} (installed - update)" : r.T.Runner.Title)
-                : $"{r.T.Runner.Title} (VISE not installed)",
+                ? (r.Existing ? $"{r.T.DisplayName} (installed - update)" : r.T.DisplayName)
+                : $"{r.T.DisplayName} (VISE not installed)",
             IsEnabled = r.Vise,
             IsChecked = r.Vise && r.Existing,
             Margin = new Thickness(0, 4, 0, 0),

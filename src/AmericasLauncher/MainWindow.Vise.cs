@@ -22,7 +22,10 @@ public partial class MainWindow
     private string? _viseLatestTag;   // null until "Check for updates" (or Install) has read the newest release
 
     /// <summary>One runner VISE can be installed into: the full path of its game exe, and the name shown in the picker.</summary>
-    private sealed record ViseTarget(BuiltInRunner Runner, string? ExePath);
+    private sealed record ViseTarget(BuiltInRunner Runner, string? ExePath, string? Label = null)
+    {
+        public string DisplayName => Label ?? Runner.Title;
+    }
 
     private static string? ViseJoin(string? folder, params string[] parts) =>
         string.IsNullOrWhiteSpace(folder) ? null : Path.Combine(new[] { folder }.Concat(parts).ToArray());
@@ -43,10 +46,12 @@ public partial class MainWindow
             new(BuiltInRunners.CnfGimzzy, ViseJoin(CnfGimzzyFolder, "bin", "larp.exe")),
             new(BuiltInRunners.Darner, DarnerViseExePath()),
             new(BuiltInRunners.ReVictory, ViseJoin(ReVictoryInstallFolder, "victory.exe")),
-            new(BuiltInRunners.Bogdy, BogdyPackage.ExePath),
+            new(BuiltInRunners.Bogdy, BogdyPackage.ExePath, "VIctory - Bogdy (AMD)"),
+            new(BuiltInRunners.Bogdy, BogdyPackage.ExePathFor(nvidia: true), "VIctory - Bogdy (NVIDIA)"),
             new(BuiltInRunners.Tequila, TequilaService.EngineExe),
             new(BuiltInRunners.WingVIn, WingVInService.ExePath),
-            new(BuiltInRunners.Suspect, SuspectPackage.ExePathFor(SuspectIsNative)),
+            new(BuiltInRunners.Suspect, SuspectPackage.ExePathFor(false), "Suspect Classic"),
+            new(BuiltInRunners.Suspect, SuspectPackage.ExePathFor(true), "Suspect Native"),
         ];
     }
 
@@ -56,6 +61,12 @@ public partial class MainWindow
         var nativeExe = ViseJoin(DarnerInstallFolder, "native", "darner.exe");
         if (nativeExe != null && File.Exists(nativeExe)) return nativeExe;
         return ViseJoin(DarnerInstallFolder, "darner.exe");
+    }
+
+    private bool DarnerNativeExeExists()
+    {
+        var nativeExe = ViseJoin(DarnerInstallFolder, "native", "darner.exe");
+        return nativeExe != null && File.Exists(nativeExe);
     }
 
     /// <summary>A runner is installed when its game exe is there. The folder is the one that holds the exe.</summary>
@@ -94,10 +105,17 @@ public partial class MainWindow
     {
         if (ViseInstallButton == null) return;
         var rows = ViseInstalledRows();
-        var installed = rows.Select(r => r.T.Runner.Title).ToList();
-        var versions = rows.Select(r => ViseInstalledVersion(r.Dir)).Distinct().ToList();
-        var hasUpdate = _viseLatestTag != null && rows.Any(r =>
-            !string.Equals(ViseNorm(ViseInstalledVersion(r.Dir)), ViseNorm(_viseLatestTag), StringComparison.OrdinalIgnoreCase));
+        var coroqVer = CoroqViseInstalledVersion();
+        var installed = rows.Select(r => r.T.DisplayName).ToList();
+        var versions = rows.Select(r => ViseInstalledVersion(r.Dir)).ToList();
+        if (coroqVer != null)
+        {
+            installed.Add("Coroq (script hook)");
+            versions.Add(coroqVer);
+        }
+        var distinctVersions = versions.Distinct().ToList();
+        var hasUpdate = _viseLatestTag != null && distinctVersions.Any(v =>
+            !string.Equals(ViseNorm(v), ViseNorm(_viseLatestTag), StringComparison.OrdinalIgnoreCase));
 
         ViseRunnersText.Text = installed.Count == 0 ? "Not installed for any runner." : string.Join(", ", installed);
         ViseInstallButton.IsEnabled = !_viseBusy;
@@ -109,7 +127,7 @@ public partial class MainWindow
         else if (installed.Count == 0) status = _viseLatestTag == null ? "Not installed for any runner." : $"Not installed for any runner. Latest version: {_viseLatestTag}.";
         else
         {
-            var v = versions.Count == 1 ? versions[0] : "different versions";
+            var v = distinctVersions.Count == 1 ? distinctVersions[0] : "different versions";
             status = $"Installed in {string.Join(", ", installed)}: {v}.";
             if (_viseLatestTag != null)
                 status += hasUpdate ? $" Update available: {_viseLatestTag}." : " Up to date.";
@@ -144,24 +162,44 @@ public partial class MainWindow
         AmericasLauncher.Services.ExternalLink.Open("https://github.com/letilav0/VISE");
 
     /// <summary>Asks which runners to install VISE in. Runners that are not installed are shown but cannot be picked.</summary>
-    private List<ViseTarget>? ViseAskRunners()
+    private (List<ViseTarget> Targets, bool IncludeCoroq)? ViseAskRunners()
     {
         var rows = new List<(ViseTarget T, CheckBox Box)>();
         foreach (var t in ViseTargets())
         {
             var installed = ViseRunnerInstalled(t);
+            var isWingVin = t.Runner.Id == RunnerIds.WingVIn;
+            var label = !installed
+                ? $"{t.DisplayName}   (not installed)"
+                : isWingVin
+                    ? $"{t.DisplayName}   (built-in in 0.1.22+ — external optional)"
+                    : $"{t.DisplayName}   ({Path.GetDirectoryName(t.ExePath!)})";
             var box = new CheckBox
             {
-                Content = installed ? $"{t.Runner.Title}   ({Path.GetDirectoryName(t.ExePath!)})" : $"{t.Runner.Title}   (not installed)",
+                Content = label,
                 IsEnabled = installed,
-                IsChecked = installed,
+                IsChecked = installed && !isWingVin,
                 Margin = new Thickness(0, 0, 0, 8),
                 FontSize = 13,
                 Foreground = ThemeBrushes.Get("Text.Primary")
             };
             rows.Add((t, box));
         }
-        if (!rows.Any(r => r.T.ExePath != null && ViseRunnerInstalled(r.T)))
+
+        var coroqInstalled = CoroqService.IsInstalled;
+        var coroqBox = new CheckBox
+        {
+            Content = coroqInstalled
+                ? $"Coroq   (VISE-Kelvaroq script hook → {CoroqViseHookDir})"
+                : "Coroq   (not installed)",
+            IsEnabled = coroqInstalled,
+            IsChecked = coroqInstalled,
+            Margin = new Thickness(0, 0, 0, 8),
+            FontSize = 13,
+            Foreground = ThemeBrushes.Get("Text.Primary")
+        };
+
+        if (!rows.Any(r => r.Box.IsEnabled) && !coroqInstalled)
         {
             LocBox.Show("No runner with its game exe was found. Set the runner's folder first (under its Play button).",
                 "Vise Mod", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -170,11 +208,11 @@ public partial class MainWindow
 
         var ok = new Button { Content = "Install", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        var win = NewDialog("Vise Mod", 520, 240 + rows.Count * 36);
+        var win = NewDialog("Vise Mod", 560, Math.Min(640, 270 + (rows.Count + 1) * 32));
         var picked = false;
         ok.Click += (_, _) =>
         {
-            if (rows.All(r => r.Box.IsChecked != true))
+            if (rows.All(r => r.Box.IsChecked != true) && coroqBox.IsChecked != true)
             {
                 LocBox.Show(win, "Choose at least one installed runner.", "Vise Mod", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
@@ -182,15 +220,21 @@ public partial class MainWindow
             picked = true;
             win.Close();
         };
-        var body = new List<UIElement> { Txt("Install VISE into the runners you pick. Runners that are not installed cannot be picked.", 14, "Text.Heading") };
-        body.AddRange(rows.Select(r => (UIElement)r.Box));
-        win.Content = DialogLayout(body, ok, cancel);
+        var body = new StackPanel();
+        body.Children.Add(Txt("Install VISE into the runners you pick. Runners that are not installed cannot be picked.", 14, "Text.Heading"));
+        var note = Txt("Native runners (Darner, Tequila Native, Suspect Native) need VISE v1.2.2+. WingVIn 0.1.22+ includes built-in VISE support.", 11.5, "Text.Muted");
+        note.Margin = new Thickness(0, 4, 0, 10);
+        note.TextWrapping = TextWrapping.Wrap;
+        body.Children.Add(note);
+        foreach (var r in rows) body.Children.Add(r.Box);
+        body.Children.Add(coroqBox);
+        win.Content = DialogLayout(new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, ok, cancel);
         win.ShowDialog();
         if (!picked) return null;
         var chosen = rows.Where(r => r.Box.IsChecked == true).Select(r => r.T).ToList();
         if (chosen.Any(t => t.Runner.Id == RunnerIds.WingVIn))
             WarnWingVInModSupport(title: "Vise Mod");
-        return chosen;
+        return (chosen, coroqBox.IsChecked == true);
     }
 
     /// <summary>Runs Install-VISE.cmd with the given arguments, hidden, and writes its output to a log. Returns the exit code.</summary>
@@ -249,21 +293,59 @@ public partial class MainWindow
     private async void ViseInstall_Click(object sender, RoutedEventArgs e)
     {
         if (_viseBusy) return;
-        var chosen = ViseAskRunners();
-        if (chosen == null || chosen.Count == 0) return;
+        var selection = ViseAskRunners();
+        if (selection == null) return;
+        var (chosen, includeCoroq) = selection.Value;
+        if (chosen.Count == 0 && !includeCoroq) return;
+
+        // Darner v2026.12.26.01+ loads VISE strictly from native\. Warn if native\darner.exe hasn't been created yet.
+        var darnerTarget = chosen.FirstOrDefault(t => t.Runner.Id == RunnerIds.Darner);
+        if (darnerTarget != null && !DarnerNativeExeExists())
+        {
+            if (LocBox.Show(
+                    "Darner v2026.12.26.01+ loads VISE from its native\\ folder, which has not been created yet.\n\n" +
+                    "Start Darner once first so native\\darner.exe is created, then install VISE again.\n\n" +
+                    "Continue installing into the root Darner folder anyway (older builds only)?",
+                    "Vise Mod - Darner", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            {
+                chosen.Remove(darnerTarget);
+                if (chosen.Count == 0 && !includeCoroq) return;
+            }
+        }
 
         _viseBusy = true;
         RefreshVisePanel();
         var results = new List<string>();
+        var notes = new List<string>();
         try
         {
-            var script = await ViseUninstallerAsync();   // downloads the newest VISE Runner Bundle when needed
-            foreach (var t in chosen)
+            if (chosen.Count > 0)
             {
-                var dir = ViseRunnerDir(t)!;
-                var code = await ViseRunScriptAsync(script, new[] { "/install", dir }, "vise-install");
-                _runnerLogs.Get(t.Runner.Id).Write($"[VISE] install into {dir}: exit {code}");
-                results.Add($"{t.Runner.Title}: {ViseCodeText(code)}");
+                var script = await ViseUninstallerAsync();   // downloads the newest VISE Runner Bundle when needed
+                foreach (var t in chosen)
+                {
+                    var dir = ViseRunnerDir(t)!;
+                    var code = await ViseRunScriptAsync(script, new[] { "/install", dir }, "vise-install");
+                    _runnerLogs.Get(t.Runner.Id).Write($"[VISE] install into {dir}: exit {code}");
+                    results.Add($"{t.DisplayName}: {ViseCodeText(code)}");
+
+                    if (code == 0 && t.Runner.Id == RunnerIds.Lmb && LmbService.UsesNativeSetup
+                        && File.Exists(Path.Combine(LmbService.BinDir, "vise_core.dll")))
+                        notes.Add("LMB v0.9.0+ now loads VISE from the root folder. An older vise_core.dll was found in bin\\; remove or migrate old mods if needed.");
+
+                    if (code == 0 && t.Runner.Id == RunnerIds.VodkaContinued
+                        && _launchStore.Get(RunnerIds.VodkaContinued)?.Env.TryGetValue("LARP_NO_MODS", out var noMods) == true
+                        && noMods == "1")
+                        notes.Add("Vodka Continued has LARP_NO_MODS=1 set in Launch Options, which disables VISE in Native mode.");
+                }
+            }
+
+            if (includeCoroq)
+            {
+                var tag = await InstallCoroqViseAsync();
+                _runnerLogs.Get(RunnerIds.Coroq).Write($"[VISE] extracted VISE-Kelvaroq {tag} into {CoroqViseHookDir}");
+                results.Add($"Coroq (VISE-Kelvaroq {tag}): extracted");
+                notes.Add($"Coroq uses script-hook mode (it ignores xinput1_4.dll). Open Coroq → Mods → Add a mod... and select:\n{CoroqViseHookDll}");
             }
         }
         catch (Exception ex)
@@ -275,21 +357,26 @@ public partial class MainWindow
             _viseBusy = false;
             RefreshVisePanel();
         }
-        LocBox.Show(string.Join(Environment.NewLine, results), "Vise Mod", MessageBoxButton.OK, MessageBoxImage.Information);
+        var msg = string.Join(Environment.NewLine, results);
+        if (notes.Count > 0) msg += Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine + Environment.NewLine, notes);
+        LocBox.Show(msg, "Vise Mod", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private async void ViseDelete_Click(object sender, RoutedEventArgs e)
     {
         if (_viseBusy) return;
         var rows = ViseInstalledRows();
-        if (rows.Count == 0) return;
+        var hasCoroq = CoroqViseInstalledVersion() != null;
+        if (rows.Count == 0 && !hasCoroq) return;
 
-        var others = rows.Select(r => (r.T.Runner.Title, Others: ViseOtherMods(r.Dir))).Where(o => o.Others.Count > 0).ToList();
-        var text = "Remove VISE from: " + string.Join(", ", rows.Select(r => r.T.Runner.Title)) + "." + Environment.NewLine +
+        var names = rows.Select(r => r.T.DisplayName).ToList();
+        if (hasCoroq) names.Add("Coroq (script hook)");
+        var others = rows.Select(r => (r.T.DisplayName, Others: ViseOtherMods(r.Dir))).Where(o => o.Others.Count > 0).ToList();
+        var text = "Remove VISE from: " + string.Join(", ", names) + "." + Environment.NewLine +
                    "Settings you changed are kept.";
         if (others.Count > 0)
             text += Environment.NewLine + Environment.NewLine + "Other mods in these runners use VISE and may stop working:" +
-                    Environment.NewLine + string.Join(Environment.NewLine, others.Select(o => $"{o.Title}: " + string.Join(", ", o.Others)));
+                    Environment.NewLine + string.Join(Environment.NewLine, others.Select(o => $"{o.DisplayName}: " + string.Join(", ", o.Others)));
         if (LocBox.Show(text, "Vise Mod", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
 
         _viseBusy = true;
@@ -297,12 +384,21 @@ public partial class MainWindow
         var results = new List<string>();
         try
         {
-            var script = await ViseUninstallerAsync();
-            foreach (var r in rows)
+            if (rows.Count > 0)
             {
-                var code = await ViseRunScriptAsync(script, new[] { "/uninstall", r.Dir }, "vise-uninstall");
-                _runnerLogs.Get(r.T.Runner.Id).Write($"[VISE] uninstall from {r.Dir}: exit {code}");
-                results.Add($"{r.T.Runner.Title}: " + (code == 0 || code == 4 ? "removed" : ViseCodeText(code)));
+                var script = await ViseUninstallerAsync();
+                foreach (var r in rows)
+                {
+                    var code = await ViseRunScriptAsync(script, new[] { "/uninstall", r.Dir }, "vise-uninstall");
+                    _runnerLogs.Get(r.T.Runner.Id).Write($"[VISE] uninstall from {r.Dir}: exit {code}");
+                    results.Add($"{r.T.DisplayName}: " + (code == 0 || code == 4 ? "removed" : ViseCodeText(code)));
+                }
+            }
+            if (hasCoroq)
+            {
+                Directory.Delete(CoroqViseHookDir, recursive: true);
+                _runnerLogs.Get(RunnerIds.Coroq).Write($"[VISE] removed {CoroqViseHookDir}");
+                results.Add("Coroq (script hook): removed");
             }
         }
         catch (Exception ex)
