@@ -79,7 +79,16 @@ public static class VodkaContinuedNative
         if (!File.Exists(exe))
             throw new FileNotFoundException("The native renderer is missing. Install Vodka Continued 1.1.2 or newer.", exe);
 
-        if (consoleMode != "off") env.TryAdd("LARP_CONSOLE", consoleMode == "s" ? "series-s" : "series-x");
+        if (consoleMode != "off")
+        {
+            var larpConsole = consoleMode.Trim().ToLowerInvariant() switch
+            {
+                "s" or "series-s" => "series-s",
+                "ps5p" or "ps5-pro" => "ps5-pro",
+                _ => "series-x",
+            };
+            env.TryAdd("LARP_CONSOLE", larpConsole);
+        }
         var words = extraArgs.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var streamAt = Array.IndexOf(words, "--stream-budget");
         if (streamAt >= 0 && streamAt + 1 < words.Length && words[streamAt + 1].All(char.IsDigit))
@@ -92,6 +101,13 @@ public static class VodkaContinuedNative
             env.TryAdd("LARP_CARD_BUDGET_MB", words[cardAt + 1]);
             extraNativeArgs.Append(" --card-budget ").Append(words[cardAt + 1]);
         }
+        if (env.TryGetValue("LARP_D3D12_DRED", out var dred) && dred == "1"
+            && !words.Any(w => w.Equals("--dred", StringComparison.OrdinalIgnoreCase)))
+            extraNativeArgs.Append(" --dred full");
+        if (!(env.TryGetValue("LARP_LAZY_PIPELINES", out var lazy) && lazy == "1"))
+            extraNativeArgs.Append(" --warmup-learned");
+        if (!words.Any(w => w.Equals("-skipToIIS", StringComparison.OrdinalIgnoreCase)))
+            extraNativeArgs.Append(" --intro show");
 
         // Enable verified VISE proxy loading in native mode (fixes #1359).
         env.Remove("VODKA_NATIVE_VISE");
