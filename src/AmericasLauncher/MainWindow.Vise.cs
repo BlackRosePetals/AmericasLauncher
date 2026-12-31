@@ -145,12 +145,12 @@ public partial class MainWindow
         }
         var removableCount = installed.Count;
         if (hasWingVinBuiltIn)
-            installed.Add("WingVIn (built-in)");
+            installed.Add("WingVIn (Built-in)");
         var distinctVersions = externalVersions.Distinct().ToList();
         var hasUpdate = _viseLatestTag != null && distinctVersions.Any(v =>
             !string.Equals(ViseNorm(v), ViseNorm(_viseLatestTag), StringComparison.OrdinalIgnoreCase));
 
-        ViseRunnersText.Text = installed.Count == 0 ? "Not installed for any runner." : string.Join(", ", installed);
+        ViseRunnersText.Text = installed.Count == 0 ? "Not installed for any runner." : "Installed for: " + string.Join(", ", installed);
         ViseInstallButton.IsEnabled = !_viseBusy;
         ViseCheckButton.IsEnabled = !_viseBusy;
         ViseDeleteButton.IsEnabled = !_viseBusy && removableCount > 0;
@@ -160,7 +160,7 @@ public partial class MainWindow
         else if (installed.Count == 0) status = _viseLatestTag == null ? "Not installed for any runner." : $"Not installed for any runner. Latest version: {_viseLatestTag}.";
         else if (removableCount == 0 && hasWingVinBuiltIn)
         {
-            status = "WingVIn (built-in).";
+            status = "Installed for: WingVIn (Built-in).";
             if (_viseLatestTag != null) status += $" Latest external bundle: {_viseLatestTag}.";
         }
         else
