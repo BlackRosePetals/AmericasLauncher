@@ -33,9 +33,25 @@ public partial class MainWindow
     private bool _gtoZombieBusy;
 
     private static bool GtoZombieIn(string exeDir) =>
-        File.Exists(Path.Combine(exeDir, "scripts", "grand_theft_oxygen", "scripts", "main.luau"))
+        File.Exists(Path.Combine(exeDir, "packages", "grand_theft_oxygen", "scripts", "main.luau"))
+        || File.Exists(Path.Combine(exeDir, "packages", "grand_theft_oxygen", "vise.mod.json"))
+        || File.Exists(Path.Combine(exeDir, "scripts", "grand_theft_oxygen", "scripts", "main.luau"))
         || File.Exists(Path.Combine(exeDir, "scripts", "grand_theft_oxygen", "main.luau"))
         || File.Exists(Path.Combine(exeDir, "plugins", "gto-bodies.asi"));
+
+    private static bool ViseSupportsPackages(string runnerDir)
+    {
+        var manifest = Path.Combine(runnerDir, "vise-bundle.json");
+        if (!File.Exists(manifest)) return false;
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(manifest));
+            if (doc.RootElement.TryGetProperty("features", out var features) && features.ValueKind == JsonValueKind.Array)
+                return features.EnumerateArray().Any(e => string.Equals(e.GetString(), "packages", StringComparison.OrdinalIgnoreCase));
+        }
+        catch { }
+        return false;
+    }
 
     private List<(ViseTarget T, string Dir)> GtoZombieInstalledRows()
     {
@@ -54,7 +70,7 @@ public partial class MainWindow
         if (GtoZombieStatusText != null)
             GtoZombieStatusText.Text = rows.Count == 0
                 ? "Not installed for any runner."
-                : "Installed for: " + string.Join(", ", rows.Select(r => r.T.Runner.Title));
+                : "Installed for: " + string.Join(", ", rows.Select(r => r.T.DisplayName));
         if (GtoZombieDeleteButton != null)
             GtoZombieDeleteButton.IsEnabled = rows.Count > 0 && !_gtoZombieBusy;
         if (GtoZombieInstallButton != null)
@@ -127,7 +143,7 @@ public partial class MainWindow
 
         var rows = installed.Select(r => (r.T, r.Dir, Box: new CheckBox
         {
-            Content = r.Vise ? r.T.Runner.Title : $"{r.T.Runner.Title} (VISE not installed)",
+            Content = r.Vise ? r.T.DisplayName : $"{r.T.DisplayName} (VISE not installed)",
             IsEnabled = r.Vise,
             Margin = new Thickness(0, 4, 0, 0),
         })).ToList();
@@ -198,31 +214,60 @@ public partial class MainWindow
 
             foreach (var (_, dir) in picked)
             {
-                // Keep the mod self-contained under scripts\grand_theft_oxygen (preserving vise.mod.json, scripts/, assets/, licenses/).
-                var dstMod = Path.Combine(dir, "scripts", "grand_theft_oxygen");
-                if (Directory.Exists(dstMod))
-                    try { Directory.Delete(dstMod, recursive: true); } catch { }
-                Directory.CreateDirectory(dstMod);
-                foreach (var file in Directory.EnumerateFiles(gtoDir, "*", SearchOption.AllDirectories))
-                {
-                    var rel = Path.GetRelativePath(gtoDir, file);
-                    var dst = Path.Combine(dstMod, rel);
-                    Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
-                    File.Copy(file, dst, overwrite: true);
-                }
+                var usePackages = ViseSupportsPackages(dir);
+                var oldScriptsMod = Path.Combine(dir, "scripts", "grand_theft_oxygen");
+                var oldPackagesMod = Path.Combine(dir, "packages", "grand_theft_oxygen");
 
-                // Also place the 4 native .asi plugins directly in <runner>\plugins so VISE loads them reliably.
-                var srcPlugins = Path.Combine(gtoDir, "plugins");
-                if (Directory.Exists(srcPlugins))
+                if (usePackages)
                 {
-                    var dstPlugins = Path.Combine(dir, "plugins");
-                    Directory.CreateDirectory(dstPlugins);
-                    foreach (var file in Directory.EnumerateFiles(srcPlugins, "*", SearchOption.AllDirectories))
+                    // VISE v1.2+ package layout: self-contained under packages\grand_theft_oxygen (with vise.mod.json, scripts/, plugins/, assets/).
+                    if (Directory.Exists(oldScriptsMod))
+                        try { Directory.Delete(oldScriptsMod, recursive: true); } catch { }
+                    foreach (var asi in GtoZombiePlugins)
                     {
-                        var rel = Path.GetRelativePath(srcPlugins, file);
-                        var dst = Path.Combine(dstPlugins, rel);
+                        var stale = Path.Combine(dir, "plugins", asi);
+                        try { if (File.Exists(stale)) File.Delete(stale); } catch { }
+                    }
+                    if (Directory.Exists(oldPackagesMod))
+                        try { Directory.Delete(oldPackagesMod, recursive: true); } catch { }
+                    Directory.CreateDirectory(oldPackagesMod);
+                    foreach (var file in Directory.EnumerateFiles(gtoDir, "*", SearchOption.AllDirectories))
+                    {
+                        var rel = Path.GetRelativePath(gtoDir, file);
+                        var dst = Path.Combine(oldPackagesMod, rel);
                         Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
                         File.Copy(file, dst, overwrite: true);
+                    }
+                }
+                else
+                {
+                    // Legacy flat fallback for VISE bundles without "packages" feature.
+                    if (Directory.Exists(oldPackagesMod))
+                        try { Directory.Delete(oldPackagesMod, recursive: true); } catch { }
+                    if (Directory.Exists(oldScriptsMod))
+                        try { Directory.Delete(oldScriptsMod, recursive: true); } catch { }
+                    Directory.CreateDirectory(oldScriptsMod);
+                    foreach (var file in Directory.EnumerateFiles(gtoDir, "*", SearchOption.AllDirectories))
+                    {
+                        var rel = Path.GetRelativePath(gtoDir, file);
+                        var dst = Path.Combine(oldScriptsMod, rel);
+                        Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
+                        File.Copy(file, dst, overwrite: true);
+                    }
+
+                    // Also place the 4 native .asi plugins directly in <runner>\plugins so older VISE loads them reliably.
+                    var srcPlugins = Path.Combine(gtoDir, "plugins");
+                    if (Directory.Exists(srcPlugins))
+                    {
+                        var dstPlugins = Path.Combine(dir, "plugins");
+                        Directory.CreateDirectory(dstPlugins);
+                        foreach (var file in Directory.EnumerateFiles(srcPlugins, "*", SearchOption.AllDirectories))
+                        {
+                            var rel = Path.GetRelativePath(srcPlugins, file);
+                            var dst = Path.Combine(dstPlugins, rel);
+                            Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
+                            File.Copy(file, dst, overwrite: true);
+                        }
                     }
                 }
             }
@@ -241,10 +286,12 @@ public partial class MainWindow
     {
         var rows = GtoZombieInstalledRows();
         if (rows.Count == 0) return;
-        if (LocBox.Show($"Remove GTO - Zombie Mod from {string.Join(", ", rows.Select(r => r.T.Runner.Title))}?",
+        if (LocBox.Show($"Remove GTO - Zombie Mod from {string.Join(", ", rows.Select(r => r.T.DisplayName))}?",
                 "GTO - Zombie Mod", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         foreach (var (_, dir) in rows)
         {
+            var pkgDir = Path.Combine(dir, "packages", "grand_theft_oxygen");
+            try { if (Directory.Exists(pkgDir)) Directory.Delete(pkgDir, recursive: true); } catch { }
             var modDir = Path.Combine(dir, "scripts", "grand_theft_oxygen");
             try { if (Directory.Exists(modDir)) Directory.Delete(modDir, recursive: true); } catch { }
             foreach (var asi in GtoZombiePlugins)
