@@ -85,9 +85,25 @@ public partial class MainWindow
 
     private static string? ViseRunnerDir(ViseTarget t) => ViseRunnerInstalled(t) ? Path.GetDirectoryName(t.ExePath!) : null;
 
-    /// <summary>The VISE version in a runner folder, or "installed" when VISE's core is there without its version file.</summary>
+    private static bool IsWingVInDir(string dir)
+    {
+        if (string.IsNullOrWhiteSpace(dir)) return false;
+        var wingDir = WingVInService.Dir;
+        if (string.IsNullOrWhiteSpace(wingDir) || !WingVInService.IsInstalled) return false;
+        try
+        {
+            return string.Equals(
+                Path.TrimEndingDirectorySeparator(Path.GetFullPath(dir)),
+                Path.TrimEndingDirectorySeparator(Path.GetFullPath(wingDir)),
+                StringComparison.OrdinalIgnoreCase);
+        }
+        catch { return false; }
+    }
+
+    /// <summary>The VISE version in a runner folder, "built-in" for WingVIn, or "installed" when VISE's core is there without its version file.</summary>
     private static string? ViseInstalledVersion(string dir)
     {
+        if (IsWingVInDir(dir)) return "built-in";
         if (!File.Exists(Path.Combine(dir, "vise_core.dll"))) return null;
         try
         {
@@ -101,11 +117,13 @@ public partial class MainWindow
     /// <summary>Version text without a leading "v", so "v0.5.0" and "0.5.0" compare equal.</summary>
     private static string ViseNorm(string? v) => (v ?? "").TrimStart('v', 'V');
 
+    /// <summary>Runners with a launcher-managed (external, removable) VISE installation. Excludes WingVIn's built-in VISE.</summary>
     private List<(ViseTarget T, string Dir)> ViseInstalledRows()
     {
         var rows = new List<(ViseTarget T, string Dir)>();
         foreach (var t in ViseTargets())
         {
+            if (t.Runner.Id == RunnerIds.WingVIn) continue;
             var dir = ViseRunnerDir(t);
             if (dir != null && ViseInstalledVersion(dir) != null) rows.Add((t, dir));
         }
@@ -117,25 +135,34 @@ public partial class MainWindow
         if (ViseInstallButton == null) return;
         var rows = ViseInstalledRows();
         var coroqVer = CoroqViseInstalledVersion();
+        var hasWingVinBuiltIn = WingVInService.IsInstalled;
         var installed = rows.Select(r => r.T.DisplayName).ToList();
-        var versions = rows.Select(r => ViseInstalledVersion(r.Dir)).ToList();
+        var externalVersions = rows.Select(r => ViseInstalledVersion(r.Dir)).ToList();
         if (coroqVer != null)
         {
             installed.Add("Coroq (script hook)");
-            versions.Add(coroqVer);
+            externalVersions.Add(coroqVer);
         }
-        var distinctVersions = versions.Distinct().ToList();
+        var removableCount = installed.Count;
+        if (hasWingVinBuiltIn)
+            installed.Add("WingVIn (built-in)");
+        var distinctVersions = externalVersions.Distinct().ToList();
         var hasUpdate = _viseLatestTag != null && distinctVersions.Any(v =>
             !string.Equals(ViseNorm(v), ViseNorm(_viseLatestTag), StringComparison.OrdinalIgnoreCase));
 
         ViseRunnersText.Text = installed.Count == 0 ? "Not installed for any runner." : string.Join(", ", installed);
         ViseInstallButton.IsEnabled = !_viseBusy;
         ViseCheckButton.IsEnabled = !_viseBusy;
-        ViseDeleteButton.IsEnabled = !_viseBusy && installed.Count > 0;
+        ViseDeleteButton.IsEnabled = !_viseBusy && removableCount > 0;
 
         string status;
         if (_viseBusy) status = "Working...";
         else if (installed.Count == 0) status = _viseLatestTag == null ? "Not installed for any runner." : $"Not installed for any runner. Latest version: {_viseLatestTag}.";
+        else if (removableCount == 0 && hasWingVinBuiltIn)
+        {
+            status = "WingVIn (built-in).";
+            if (_viseLatestTag != null) status += $" Latest external bundle: {_viseLatestTag}.";
+        }
         else
         {
             var v = distinctVersions.Count == 1 ? distinctVersions[0] : "different versions";
@@ -183,12 +210,12 @@ public partial class MainWindow
             var label = !installed
                 ? $"{t.DisplayName}   (not installed)"
                 : isWingVin
-                    ? $"{t.DisplayName}   (built-in in 0.1.22+ — external optional)"
+                    ? $"{t.DisplayName}   (built-in — no download needed)"
                     : $"{t.DisplayName}   ({Path.GetDirectoryName(t.ExePath!)})";
             var box = new CheckBox
             {
                 Content = label,
-                IsEnabled = installed,
+                IsEnabled = installed && !isWingVin,
                 IsChecked = installed && !isWingVin,
                 Margin = new Thickness(0, 0, 0, 8),
                 FontSize = 13,

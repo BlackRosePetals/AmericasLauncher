@@ -126,7 +126,12 @@ public partial class MainWindow
                                 && !status.Contains("Suspect Classic", StringComparison.OrdinalIgnoreCase)
                                 && !status.Contains("Suspect Native", StringComparison.OrdinalIgnoreCase));
                 if (match && addedLabels.Add(modName))
-                    foundMods.Add((modName, pick, null));
+                {
+                    var label = runnerName == BuiltInRunners.WingVIn.Title && modName == "VISE"
+                        ? "VISE (built-in)"
+                        : modName;
+                    foundMods.Add((label, pick, null));
+                }
             }
 
             // 2. Also scan disk folders for loose .dll / .asi / .luau files not covered by text matching.
