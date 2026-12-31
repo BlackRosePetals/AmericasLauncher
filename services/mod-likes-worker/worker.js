@@ -26,7 +26,7 @@ function json(data, status = 200, extraHeaders = {}) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
@@ -34,6 +34,13 @@ export default {
     const url = new URL(request.url);
 
     if (request.method === "GET" && url.pathname === "/likes") {
+      const cache = caches.default;
+      const cacheKey = new Request(url.origin + "/likes", { method: "GET" });
+      const cached = await cache.match(cacheKey);
+      if (cached) {
+        return cached;
+      }
+
       const { results } = await env.DB.prepare(
         "SELECT mod_id, count FROM mod_likes"
       ).all();
@@ -41,7 +48,9 @@ export default {
       for (const row of results || []) {
         counts[row.mod_id] = Number(row.count) || 0;
       }
-      return json(counts, 200, { "Cache-Control": "public, max-age=15" });
+      const response = json(counts, 200, { "Cache-Control": "public, max-age=120" });
+      ctx.waitUntil(cache.put(cacheKey, response.clone()));
+      return response;
     }
 
     if (request.method === "POST" && url.pathname === "/like") {
