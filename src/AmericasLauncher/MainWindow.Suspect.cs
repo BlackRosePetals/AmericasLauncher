@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -359,10 +360,36 @@ public partial class MainWindow
                 environment: launchEnv,
                 partial: Partial);
             SuspectLog($"{Path.GetFileName(exe)} exited with code {code}.");
+
+            // Suspect Native spawns suspect-native.exe (a Darner Native fork) as the real game process.
+            // Track it so running state, Stop button, Discord RPC, and PlayTime cover the full game session.
+            if (native && !cts.IsCancellationRequested)
+            {
+                var baseDir = Path.GetDirectoryName(exe) ?? SuspectPackage.DirFor(true);
+                var foundChild = false;
+                for (var attempt = 0; attempt < 16 && !cts.IsCancellationRequested; attempt++)
+                {
+                    if (HasSuspectNativeProcess(baseDir))
+                    {
+                        foundChild = true;
+                        break;
+                    }
+                    await Task.Delay(250, cts.Token);
+                }
+                if (foundChild)
+                {
+                    SuspectLog("Tracking suspect-native.exe...");
+                    while (!cts.IsCancellationRequested && HasSuspectNativeProcess(baseDir))
+                        await Task.Delay(500, cts.Token);
+                    SuspectLog("suspect-native.exe exited.");
+                }
+            }
+
             ShowRunProblem(diagnosis.Finish(code), SuspectLog);
         }
         catch (OperationCanceledException)
         {
+            if (native) KillSuspectNativeProcesses(Path.GetDirectoryName(exe) ?? SuspectPackage.DirFor(true));
             SuspectLog("Stopped.");
         }
         catch (Exception ex)
@@ -385,7 +412,64 @@ public partial class MainWindow
 
     private void SuspectStop_Click(object sender, RoutedEventArgs e) => SuspectStop();
 
-    private void SuspectStop() => _suspectCts?.Cancel();
+    private void SuspectStop()
+    {
+        _suspectCts?.Cancel();
+        if (SuspectIsNative)
+            KillSuspectNativeProcesses(SuspectPackage.DirFor(true));
+    }
+
+    private static bool HasSuspectNativeProcess(string baseDir)
+    {
+        var procs = FindSuspectNativeProcesses(baseDir);
+        var any = procs.Count > 0;
+        foreach (var proc in procs) proc.Dispose();
+        return any;
+    }
+
+    private static List<Process> FindSuspectNativeProcesses(string baseDir)
+    {
+        var matches = new List<Process>();
+        if (string.IsNullOrWhiteSpace(baseDir)) return matches;
+        string fullBase;
+        try { fullBase = Path.TrimEndingDirectorySeparator(Path.GetFullPath(baseDir)); }
+        catch { return matches; }
+
+        Process[] procs;
+        try { procs = Process.GetProcessesByName("suspect-native"); }
+        catch { return matches; }
+
+        foreach (var proc in procs)
+        {
+            try
+            {
+                if (proc.HasExited) { proc.Dispose(); continue; }
+                var file = proc.MainModule?.FileName;
+                if (file != null && Path.GetFullPath(file).StartsWith(fullBase, StringComparison.OrdinalIgnoreCase))
+                    matches.Add(proc);
+                else
+                    proc.Dispose();
+            }
+            catch
+            {
+                proc.Dispose();
+            }
+        }
+        return matches;
+    }
+
+    private static void KillSuspectNativeProcesses(string baseDir)
+    {
+        foreach (var proc in FindSuspectNativeProcesses(baseDir))
+        {
+            try
+            {
+                if (!proc.HasExited) proc.Kill(entireProcessTree: true);
+            }
+            catch { }
+            finally { proc.Dispose(); }
+        }
+    }
 
     /// <summary>The "Installed in" bar: the active Suspect edition's folder, with Open only.</summary>
     private Spot SuspectSpot() => new(RunnerIds.Suspect, "Suspect",
