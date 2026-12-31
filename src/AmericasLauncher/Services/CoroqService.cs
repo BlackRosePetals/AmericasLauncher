@@ -22,7 +22,7 @@ public static class CoroqService
 
     private static HttpClient CreateHttpClient()
     {
-        var client = new HttpClient { Timeout = TimeSpan.FromMinutes(20) };
+        var client = new HttpClient(new GitHubRateLimitHandler()) { Timeout = TimeSpan.FromMinutes(20) };
         client.DefaultRequestHeaders.UserAgent.ParseAdd("AmericasLauncher");
         return client;
     }

@@ -18,6 +18,10 @@ public sealed class GitHubRateLimitException(string message) : HttpRequestExcept
 /// </summary>
 public sealed class GitHubRateLimitHandler : DelegatingHandler
 {
+    private const string GtahubPrimary = "git.gtahub.st";
+    private const string GtahubMirror = "git.gtahub.pk";
+    private static volatile bool _preferGtahubMirror;
+
     public GitHubRateLimitHandler() : base(new HttpClientHandler()) { }
 
     /// <summary>For a client that needs its own connection settings (no redirects, no cookies).</summary>
@@ -25,6 +29,26 @@ public sealed class GitHubRateLimitHandler : DelegatingHandler
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
     {
+        var originalUri = request.RequestUri;
+        if (originalUri != null && IsGtahubHost(originalUri.Host) && (request.Method == HttpMethod.Get || request.Method == HttpMethod.Head))
+        {
+            var firstHost = _preferGtahubMirror ? GtahubMirror : originalUri.Host;
+            var fallbackHost = string.Equals(firstHost, GtahubPrimary, StringComparison.OrdinalIgnoreCase) ? GtahubMirror : GtahubPrimary;
+
+            request.RequestUri = WithHost(originalUri, firstHost);
+            try
+            {
+                return await base.SendAsync(request, ct);
+            }
+            catch (HttpRequestException)
+            {
+                using var retry = CloneGetLikeRequest(request, WithHost(originalUri, fallbackHost));
+                var mirrorResp = await base.SendAsync(retry, ct);
+                _preferGtahubMirror = string.Equals(fallbackHost, GtahubMirror, StringComparison.OrdinalIgnoreCase);
+                return mirrorResp;
+            }
+        }
+
         var resp = await base.SendAsync(request, ct);
         if (!IsRateLimited(request, resp)) return resp;
         var message = $"GitHub's request limit for this network was reached{ResetNote(resp)}. Please try again later.";
@@ -66,5 +90,19 @@ public sealed class GitHubRateLimitHandler : DelegatingHandler
             long.TryParse(values.FirstOrDefault(), out var unix))
             return $" (resets at {DateTimeOffset.FromUnixTimeSeconds(unix).ToLocalTime():HH:mm})";
         return "";
+    }
+
+    private static bool IsGtahubHost(string host) =>
+        string.Equals(host, GtahubPrimary, StringComparison.OrdinalIgnoreCase)
+        || string.Equals(host, GtahubMirror, StringComparison.OrdinalIgnoreCase);
+
+    private static Uri WithHost(Uri uri, string host) => new UriBuilder(uri) { Host = host }.Uri;
+
+    private static HttpRequestMessage CloneGetLikeRequest(HttpRequestMessage source, Uri newUri)
+    {
+        var clone = new HttpRequestMessage(source.Method, newUri) { Version = source.Version };
+        foreach (var header in source.Headers)
+            clone.Headers.TryAddWithoutValidation(header.Key, header.Value);
+        return clone;
     }
 }
