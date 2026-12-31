@@ -39,20 +39,6 @@ public partial class MainWindow
         || File.Exists(Path.Combine(exeDir, "scripts", "grand_theft_oxygen", "main.luau"))
         || File.Exists(Path.Combine(exeDir, "plugins", "gto-bodies.asi"));
 
-    private static bool ViseSupportsPackages(string runnerDir)
-    {
-        var manifest = Path.Combine(runnerDir, "vise-bundle.json");
-        if (!File.Exists(manifest)) return false;
-        try
-        {
-            using var doc = JsonDocument.Parse(File.ReadAllText(manifest));
-            if (doc.RootElement.TryGetProperty("features", out var features) && features.ValueKind == JsonValueKind.Array)
-                return features.EnumerateArray().Any(e => string.Equals(e.GetString(), "packages", StringComparison.OrdinalIgnoreCase));
-        }
-        catch { }
-        return false;
-    }
-
     private List<(ViseTarget T, string Dir)> GtoZombieInstalledRows()
     {
         var rows = new List<(ViseTarget, string)>();
@@ -252,61 +238,25 @@ public partial class MainWindow
 
             foreach (var (_, dir) in picked)
             {
-                var usePackages = ViseSupportsPackages(dir);
+                // Always install into packages\grand_theft_oxygen (keeping plugins\gto-*.asi inside the package itself).
                 var oldScriptsMod = Path.Combine(dir, "scripts", "grand_theft_oxygen");
-                var oldPackagesMod = Path.Combine(dir, "packages", "grand_theft_oxygen");
-
-                if (usePackages)
+                var dstPackage = Path.Combine(dir, "packages", "grand_theft_oxygen");
+                if (Directory.Exists(oldScriptsMod))
+                    try { Directory.Delete(oldScriptsMod, recursive: true); } catch { }
+                foreach (var asi in GtoZombiePlugins)
                 {
-                    // VISE v1.2+ package layout: self-contained under packages\grand_theft_oxygen (with vise.mod.json, scripts/, plugins/, assets/).
-                    if (Directory.Exists(oldScriptsMod))
-                        try { Directory.Delete(oldScriptsMod, recursive: true); } catch { }
-                    foreach (var asi in GtoZombiePlugins)
-                    {
-                        var stale = Path.Combine(dir, "plugins", asi);
-                        try { if (File.Exists(stale)) File.Delete(stale); } catch { }
-                    }
-                    if (Directory.Exists(oldPackagesMod))
-                        try { Directory.Delete(oldPackagesMod, recursive: true); } catch { }
-                    Directory.CreateDirectory(oldPackagesMod);
-                    foreach (var file in Directory.EnumerateFiles(gtoDir, "*", SearchOption.AllDirectories))
-                    {
-                        var rel = Path.GetRelativePath(gtoDir, file);
-                        var dst = Path.Combine(oldPackagesMod, rel);
-                        Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
-                        File.Copy(file, dst, overwrite: true);
-                    }
+                    var stale = Path.Combine(dir, "plugins", asi);
+                    try { if (File.Exists(stale)) File.Delete(stale); } catch { }
                 }
-                else
+                if (Directory.Exists(dstPackage))
+                    try { Directory.Delete(dstPackage, recursive: true); } catch { }
+                Directory.CreateDirectory(dstPackage);
+                foreach (var file in Directory.EnumerateFiles(gtoDir, "*", SearchOption.AllDirectories))
                 {
-                    // Legacy flat fallback for VISE bundles without "packages" feature.
-                    if (Directory.Exists(oldPackagesMod))
-                        try { Directory.Delete(oldPackagesMod, recursive: true); } catch { }
-                    if (Directory.Exists(oldScriptsMod))
-                        try { Directory.Delete(oldScriptsMod, recursive: true); } catch { }
-                    Directory.CreateDirectory(oldScriptsMod);
-                    foreach (var file in Directory.EnumerateFiles(gtoDir, "*", SearchOption.AllDirectories))
-                    {
-                        var rel = Path.GetRelativePath(gtoDir, file);
-                        var dst = Path.Combine(oldScriptsMod, rel);
-                        Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
-                        File.Copy(file, dst, overwrite: true);
-                    }
-
-                    // Also place the 4 native .asi plugins directly in <runner>\plugins so older VISE loads them reliably.
-                    var srcPlugins = Path.Combine(gtoDir, "plugins");
-                    if (Directory.Exists(srcPlugins))
-                    {
-                        var dstPlugins = Path.Combine(dir, "plugins");
-                        Directory.CreateDirectory(dstPlugins);
-                        foreach (var file in Directory.EnumerateFiles(srcPlugins, "*", SearchOption.AllDirectories))
-                        {
-                            var rel = Path.GetRelativePath(srcPlugins, file);
-                            var dst = Path.Combine(dstPlugins, rel);
-                            Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
-                            File.Copy(file, dst, overwrite: true);
-                        }
-                    }
+                    var rel = Path.GetRelativePath(gtoDir, file);
+                    var dst = Path.Combine(dstPackage, rel);
+                    Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
+                    File.Copy(file, dst, overwrite: true);
                 }
             }
             var charNotes = new List<string>();
