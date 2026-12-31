@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 using System.Net;
 using System.Net.Http;
+using System.Security.Authentication;
 using System.Text;
 using System.Xml;
 
@@ -22,7 +23,10 @@ public sealed class GitHubRateLimitHandler : DelegatingHandler
     private const string GtahubMirror = "git.gtahub.pk";
     private static volatile bool _preferGtahubMirror;
 
-    public GitHubRateLimitHandler() : base(new HttpClientHandler()) { }
+    public GitHubRateLimitHandler() : base(new HttpClientHandler
+    {
+        SslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13,
+    }) { }
 
     /// <summary>For a client that needs its own connection settings (no redirects, no cookies).</summary>
     public GitHubRateLimitHandler(HttpMessageHandler inner) : base(inner) { }
@@ -42,10 +46,17 @@ public sealed class GitHubRateLimitHandler : DelegatingHandler
             }
             catch (HttpRequestException)
             {
-                using var retry = CloneGetLikeRequest(request, WithHost(originalUri, fallbackHost));
-                var mirrorResp = await base.SendAsync(retry, ct);
-                _preferGtahubMirror = string.Equals(fallbackHost, GtahubMirror, StringComparison.OrdinalIgnoreCase);
-                return mirrorResp;
+                try
+                {
+                    using var retry = CloneGetLikeRequest(request, WithHost(originalUri, fallbackHost));
+                    var mirrorResp = await base.SendAsync(retry, ct);
+                    _preferGtahubMirror = string.Equals(fallbackHost, GtahubMirror, StringComparison.OrdinalIgnoreCase);
+                    return mirrorResp;
+                }
+                catch (HttpRequestException mirrorEx)
+                {
+                    throw WrapGtahubNetworkError(mirrorEx);
+                }
             }
         }
 
@@ -90,6 +101,33 @@ public sealed class GitHubRateLimitHandler : DelegatingHandler
             long.TryParse(values.FirstOrDefault(), out var unix))
             return $" (resets at {DateTimeOffset.FromUnixTimeSeconds(unix).ToLocalTime():HH:mm})";
         return "";
+    }
+
+    private static HttpRequestException WrapGtahubNetworkError(HttpRequestException ex)
+    {
+        var inner = ex.InnerException?.Message;
+        var isSslOrBlock = ex.InnerException is AuthenticationException
+            || ex.Message.Contains("SSL connection", StringComparison.OrdinalIgnoreCase)
+            || ex.Message.Contains("actively refused", StringComparison.OrdinalIgnoreCase)
+            || ex.Message.Contains("connection reset", StringComparison.OrdinalIgnoreCase)
+            || (inner != null && (inner.Contains("reset", StringComparison.OrdinalIgnoreCase)
+                || inner.Contains("closed", StringComparison.OrdinalIgnoreCase)
+                || inner.Contains("SSL", StringComparison.OrdinalIgnoreCase)
+                || inner.Contains("TLS", StringComparison.OrdinalIgnoreCase)
+                || inner.Contains("refused", StringComparison.OrdinalIgnoreCase)));
+
+        if (!isSslOrBlock) return ex;
+
+        var details = string.IsNullOrWhiteSpace(inner) ? "" : $"\nDetails: {inner}";
+        var message =
+            $"{ex.Message}{details}\n\n" +
+            "Your ISP or network may be blocking or intercepting gtahub.st / gtahub.pk.\n\n" +
+            "How to fix:\n" +
+            "1. Use a VPN (most reliable fix).\n" +
+            "2. Change DNS to 1.1.1.1 (Cloudflare) or 8.8.8.8 (Google) and enable DNS over HTTPS (DoH) in Windows settings.\n" +
+            "3. Disable HTTPS/SSL scanning for AmericasLauncher.exe in your antivirus, or add an exception.\n" +
+            "4. Run Windows Update to keep root certificates up to date.";
+        return new HttpRequestException(message, ex, ex.StatusCode);
     }
 
     private static bool IsGtahubHost(string host) =>
