@@ -3048,14 +3048,24 @@
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
                                 <!-- One group at a time, or all of them (MainWindow.ModsTabs.cs) -->
-                                <WrapPanel Margin="0,0,0,10">
-                                    <RadioButton x:Name="ModGroupAllTab" GroupName="ModGroups" Style="{StaticResource PageTab}" Content="All" IsChecked="True" Checked="ModGroup_Checked"/>
-                                    <RadioButton x:Name="ModGroupTrainersTab" GroupName="ModGroups" Style="{StaticResource PageTab}" Content="Trainers" Checked="ModGroup_Checked"/>
-                                    <RadioButton x:Name="ModGroupPcFixesTab" GroupName="ModGroups" Style="{StaticResource PageTab}" Content="PC Specific and Fixes" Checked="ModGroup_Checked"/>
-                                    <RadioButton x:Name="ModGroupPhoneTab" GroupName="ModGroups" Style="{StaticResource PageTab}" Content="Phone Apps" Checked="ModGroup_Checked"/>
-                                    <RadioButton x:Name="ModGroupFunTab" GroupName="ModGroups" Style="{StaticResource PageTab}" Content="Fun" Checked="ModGroup_Checked"/>
-                                    <RadioButton x:Name="ModGroupMultiplayerTab" GroupName="ModGroups" Style="{StaticResource PageTab}" Content="Multiplayer" Checked="ModGroup_Checked"/>
-                                </WrapPanel>
+                                <DockPanel Margin="0,0,0,10" LastChildFill="True">
+                                    <Grid DockPanel.Dock="Right" Width="180" VerticalAlignment="Center" Margin="8,0,0,0">
+                                        <TextBox x:Name="ModSearchBox" Style="{StaticResource ModernTextBox}" Height="30" FontSize="12" Padding="10,3,26,3"
+                                                 VerticalContentAlignment="Center" TextChanged="ModSearchBox_TextChanged" ToolTip="Search mods by name"/>
+                                        <TextBlock x:Name="ModSearchHint" Text="Search mods..." FontSize="12" Foreground="{DynamicResource Text.Muted}"
+                                                   Margin="11,0,26,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                        <TextBlock Text="&#xE721;" FontFamily="{DynamicResource Font.Icon}" FontSize="11" Foreground="{DynamicResource Text.Muted}"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,9,0" IsHitTestVisible="False"/>
+                                    </Grid>
+                                    <WrapPanel VerticalAlignment="Center">
+                                        <RadioButton x:Name="ModGroupAllTab" GroupName="ModGroups" Style="{StaticResource PageTab}" Margin="0,0,10,0" Content="All" IsChecked="True" Checked="ModGroup_Checked"/>
+                                        <RadioButton x:Name="ModGroupTrainersTab" GroupName="ModGroups" Style="{StaticResource PageTab}" Margin="0,0,10,0" Content="Trainers" Checked="ModGroup_Checked"/>
+                                        <RadioButton x:Name="ModGroupPcFixesTab" GroupName="ModGroups" Style="{StaticResource PageTab}" Margin="0,0,10,0" Content="PC Specific and Fixes" Checked="ModGroup_Checked"/>
+                                        <RadioButton x:Name="ModGroupPhoneTab" GroupName="ModGroups" Style="{StaticResource PageTab}" Margin="0,0,10,0" Content="Phone Apps" Checked="ModGroup_Checked"/>
+                                        <RadioButton x:Name="ModGroupFunTab" GroupName="ModGroups" Style="{StaticResource PageTab}" Margin="0,0,10,0" Content="Fun" Checked="ModGroup_Checked"/>
+                                        <RadioButton x:Name="ModGroupMultiplayerTab" GroupName="ModGroups" Style="{StaticResource PageTab}" Margin="0,0,4,0" Content="Multiplayer" Checked="ModGroup_Checked"/>
+                                    </WrapPanel>
+                                </DockPanel>
                                 <ScrollViewer x:Name="ModsListScroll" Grid.Row="1" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto">
                                     <!-- Groups: Trainers, Phone Apps, Game Extension and Multiplayer. Two mods side by side in each group (280 each: 272 plus its 8 px gap) -->
                                     <StackPanel>

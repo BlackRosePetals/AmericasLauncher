@@ -35,6 +35,7 @@ public partial class MainWindow
         else
             ApplyModGroupLayout(all: false);
         ModsListScroll.ScrollToTop();
+        ApplyModSearchFilter();
         foreach (var (tab, group) in groups)
         {
             if (!ReferenceEquals(sender, tab)) continue;
@@ -60,5 +61,24 @@ public partial class MainWindow
         foreach (var (pick, detail) in ModPickDetailMap())
             detail.Visibility = ReferenceEquals(pick, sender) ? Visibility.Visible : Visibility.Collapsed;
         if (Services.Localizer.Translating) Services.Localizer.ApplyAll();
+    }
+
+    private void ModSearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (ModSearchHint != null)
+            ModSearchHint.Visibility = string.IsNullOrEmpty(ModSearchBox?.Text) ? Visibility.Visible : Visibility.Collapsed;
+        ApplyModSearchFilter();
+    }
+
+    private void ApplyModSearchFilter()
+    {
+        if (ModGroupMultiplayer == null) return;
+        var query = (ModSearchBox?.Text ?? "").Trim();
+        foreach (var (modName, pick, _) in AllModStatusEntries())
+        {
+            if (pick == null) continue;
+            var match = query.Length == 0 || modName.Contains(query, StringComparison.OrdinalIgnoreCase);
+            pick.Visibility = match ? Visibility.Visible : Visibility.Collapsed;
+        }
     }
 }
