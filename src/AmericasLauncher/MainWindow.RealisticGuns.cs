@@ -23,9 +23,64 @@ public partial class MainWindow
     private string? _realisticGunsLatestUrl;
     private bool _realisticGunsBusy;
 
+    private static readonly string[] RealisticGunsKnownAwcFiles =
+    [
+        @"mods\audio\sfx\core.resident\explosions.legacy.awc",
+        @"mods\audio\sfx\core.resident\explosions_booms.awc",
+        @"mods\audio\sfx\core.resident\explosions_combustion.awc",
+        @"mods\audio\sfx\core.resident\explosions_reports.awc",
+        @"mods\audio\sfx\core.resident\explosions_sweetners.awc",
+        @"mods\audio\sfx\core.resident\gun_reports.awc",
+        @"mods\audio\sfx\core.resident\gun_shot_autorifle_assault_nonfocus.awc",
+        @"mods\audio\sfx\core.resident\gun_shot_autorifle_carbine_nonfocus.awc",
+        @"mods\audio\sfx\core.resident\gun_shot_interior_dynamic.awc",
+        @"mods\audio\sfx\core.resident\gun_shot_rifles.awc",
+        @"mods\audio\sfx\core.resident\gun_shot_shortarms.awc",
+        @"mods\audio\sfx\core.resident\gun_shot_shotgun.awc",
+        @"mods\audio\sfx\core.resident\gun_shot_smg_compact_nonfocus.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_autorifle_assault_v2.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_autorifle_battle.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_autorifle_bullpup.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_autorifle_carbine.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_autorifle_carbine_v2.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_autorifle_special.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_pistol_civilian.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_pistol_fiftycal.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_pistol_military.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_pistol_polymer.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_pistol_service.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_pistol_tactical.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_revolver_civilian.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_revolver_heavy.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_revolver_mustang.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_rifle_carcano.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_shotgun_auto.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_shotgun_combat.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_shotgun_double.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_shotgun_pumpaction.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_shotgun_sbs.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_shotgun_semiauto.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_smg_assault.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_smg_compact.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_smg_heavy.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_smg_machine.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_sniper_country.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_sniper_heavy.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_sniper_hunter.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_sniper_service.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_tacrifle_carbine.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_tacrifle_hunter.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_tacrifle_marksman.awc",
+        @"mods\audio\sfx\core.weapons\gun_shot_tacrifle_sporting.awc",
+    ];
+
+    private static string RealisticGunsManifestPath(string exeDir) =>
+        Path.Combine(exeDir, "scripts", ".real_guns_manifest.json");
+
     private static bool RealisticGunsIn(string exeDir) =>
         File.Exists(Path.Combine(exeDir, "scripts", "real_guns_sound.luau"))
-        || File.Exists(Path.Combine(exeDir, "scripts", "real_guns.luau"));
+        || File.Exists(Path.Combine(exeDir, "scripts", "real_guns.luau"))
+        || File.Exists(RealisticGunsManifestPath(exeDir));
 
     private List<(ViseTarget T, string Dir)> RealisticGunsInstalledRows()
     {
@@ -44,7 +99,7 @@ public partial class MainWindow
         if (RealisticGunsStatusText != null)
             RealisticGunsStatusText.Text = rows.Count == 0
                 ? "Not installed for any runner."
-                : "Installed for: " + string.Join(", ", rows.Select(r => r.T.Runner.Title));
+                : "Installed for: " + string.Join(", ", rows.Select(r => r.T.DisplayName));
         if (RealisticGunsDeleteButton != null)
             RealisticGunsDeleteButton.IsEnabled = rows.Count > 0 && !_realisticGunsBusy;
         if (RealisticGunsInstallButton != null)
@@ -127,7 +182,7 @@ public partial class MainWindow
 
         var rows = installed.Select(r => (r.T, r.Dir, Box: new CheckBox
         {
-            Content = r.Vise ? r.T.Runner.Title : $"{r.T.Runner.Title} (VISE not installed)",
+            Content = r.Vise ? r.T.DisplayName : $"{r.T.DisplayName} (VISE not installed)",
             IsEnabled = r.Vise,
             Margin = new Thickness(0, 4, 0, 0),
         })).ToList();
@@ -175,6 +230,7 @@ public partial class MainWindow
 
             foreach (var (_, dir) in picked)
             {
+                var installedFiles = new List<string>();
                 foreach (var sub in new[] { "scripts", "mods", "plugins" })
                 {
                     var srcSub = Path.Combine(payload, sub);
@@ -187,8 +243,17 @@ public partial class MainWindow
                         var dst = Path.Combine(dstSub, rel);
                         Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
                         File.Copy(file, dst, overwrite: true);
+                        installedFiles.Add(Path.Combine(sub, rel));
                     }
                 }
+                // Record every installed file (including mods\audio\sfx\*.awc) so uninstall cleanly restores vanilla weapon sounds.
+                try
+                {
+                    var manifestPath = RealisticGunsManifestPath(dir);
+                    Directory.CreateDirectory(Path.GetDirectoryName(manifestPath)!);
+                    File.WriteAllText(manifestPath, JsonSerializer.Serialize(installedFiles));
+                }
+                catch { }
             }
             RealisticGunsLogText.Text = $"Installed {_realisticGunsLatestTag} into {picked.Count} runner(s).";
         }
@@ -201,24 +266,82 @@ public partial class MainWindow
         }
     }
 
+    private static void TryDeleteEmptyDirChain(string startDir, string stopDir)
+    {
+        var cur = startDir;
+        var stop = Path.TrimEndingDirectorySeparator(Path.GetFullPath(stopDir));
+        while (!string.IsNullOrEmpty(cur))
+        {
+            var full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(cur));
+            if (string.Equals(full, stop, StringComparison.OrdinalIgnoreCase)) break;
+            if (!Directory.Exists(full)) { cur = Path.GetDirectoryName(full); continue; }
+            try
+            {
+                if (Directory.EnumerateFileSystemEntries(full).Any()) break;
+                Directory.Delete(full);
+            }
+            catch { break; }
+            cur = Path.GetDirectoryName(full);
+        }
+    }
+
     private void RealisticGunsDelete_Click(object sender, RoutedEventArgs e)
     {
         var rows = RealisticGunsInstalledRows();
         if (rows.Count == 0) return;
         foreach (var (_, dir) in rows)
         {
-            foreach (var name in new[] { "real_guns.luau", "real_guns_sound.luau", "real_guns_smoke.luau" })
+            // 1. Remove every file recorded in the install manifest (scripts\, mods\, plugins\).
+            var manifestPath = RealisticGunsManifestPath(dir);
+            if (File.Exists(manifestPath))
             {
-                var p = Path.Combine(dir, "scripts", name);
-                try { if (File.Exists(p)) File.Delete(p); } catch { }
+                try
+                {
+                    var files = JsonSerializer.Deserialize<List<string>>(File.ReadAllText(manifestPath)) ?? [];
+                    foreach (var rel in files)
+                    {
+                        var full = Path.Combine(dir, rel);
+                        try
+                        {
+                            if (File.Exists(full)) File.Delete(full);
+                            if (Path.GetDirectoryName(full) is { } parent)
+                                TryDeleteEmptyDirChain(parent, dir);
+                        }
+                        catch { }
+                    }
+                }
+                catch { }
+                try { File.Delete(manifestPath); } catch { }
             }
-            foreach (var folder in new[] { "real_guns", "real_guns_sound", "realistic_guns" })
+
+            // 2. Also remove legacy/untracked files from older installs so vanilla weapon & explosion audio returns.
+            foreach (var rel in RealisticGunsKnownAwcFiles)
             {
-                var d = Path.Combine(dir, "scripts", folder);
-                try { if (Directory.Exists(d)) Directory.Delete(d, recursive: true); } catch { }
+                var full = Path.Combine(dir, rel);
+                try
+                {
+                    if (File.Exists(full)) File.Delete(full);
+                    if (Path.GetDirectoryName(full) is { } parent)
+                        TryDeleteEmptyDirChain(parent, dir);
+                }
+                catch { }
+            }
+
+            var scriptsDir = Path.Combine(dir, "scripts");
+            if (Directory.Exists(scriptsDir))
+            {
+                foreach (var file in Directory.EnumerateFiles(scriptsDir, "real_guns*.luau"))
+                    try { File.Delete(file); } catch { }
+                foreach (var sub in Directory.EnumerateDirectories(scriptsDir))
+                {
+                    var leaf = Path.GetFileName(sub);
+                    if (leaf.StartsWith("real_guns", StringComparison.OrdinalIgnoreCase)
+                        || leaf.StartsWith("realistic_guns", StringComparison.OrdinalIgnoreCase))
+                        try { Directory.Delete(sub, recursive: true); } catch { }
+                }
             }
         }
-        RealisticGunsLogText.Text = "Removed Realistic Guns and Sounds from installed runners.";
+        RealisticGunsLogText.Text = "Removed Realistic Guns and Sounds (including audio overrides) from installed runners.";
         RefreshRealisticGuns();
     }
 
