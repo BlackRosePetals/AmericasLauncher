@@ -51,9 +51,20 @@ public partial class MainWindow
             new(BuiltInRunners.Tequila, TequilaService.EngineExe),
             new(BuiltInRunners.WingVIn, WingVInService.ExePath),
             new(BuiltInRunners.Suspect, SuspectPackage.ExePathFor(false), "Suspect Classic"),
-            new(BuiltInRunners.Suspect, SuspectPackage.ExePathFor(true), "Suspect Native"),
+            new(BuiltInRunners.Suspect, SuspectNativeViseExePath(), "Suspect Native"),
         ];
     }
+
+    /// <summary>Suspect Native runs the generated <c>native\native\suspect-native.exe</c>; fall back to the wrapper exe before first launch.</summary>
+    private static string? SuspectNativeViseExePath()
+    {
+        var innerExe = Path.Combine(SuspectPackage.NativeDir, "native", "suspect-native.exe");
+        if (File.Exists(innerExe)) return innerExe;
+        return SuspectPackage.ExePathFor(true);
+    }
+
+    private static bool SuspectNativeInnerExeExists() =>
+        File.Exists(Path.Combine(SuspectPackage.NativeDir, "native", "suspect-native.exe"));
 
     /// <summary>Darner v2026.12.26.01+ loads VISE from <c>native\</c>; fall back to the root exe if <c>native\darner.exe</c> doesn't exist yet.</summary>
     private string? DarnerViseExePath()
@@ -309,6 +320,21 @@ public partial class MainWindow
                     "Vise Mod - Darner", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             {
                 chosen.Remove(darnerTarget);
+                if (chosen.Count == 0 && !includeCoroq) return;
+            }
+        }
+
+        // Suspect Native spawns native\native\suspect-native.exe. Warn if it hasn't been generated yet.
+        var suspectNativeTarget = chosen.FirstOrDefault(t => t.DisplayName == "Suspect Native");
+        if (suspectNativeTarget != null && !SuspectNativeInnerExeExists())
+        {
+            if (LocBox.Show(
+                    "Suspect Native loads VISE from its native\\native\\ folder (next to suspect-native.exe), which has not been created yet.\n\n" +
+                    "Start Suspect Native once first so suspect-native.exe is created, then install VISE again.\n\n" +
+                    "Continue installing into the wrapper folder anyway?",
+                    "Vise Mod - Suspect Native", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            {
+                chosen.Remove(suspectNativeTarget);
                 if (chosen.Count == 0 && !includeCoroq) return;
             }
         }
