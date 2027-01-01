@@ -150,6 +150,7 @@ public partial class MainWindow : Window
         SteamUpdateLabels();
         FillSteamRunnerBox(installedOnly: false);   // the saved choice; the full list when the box opens
         ControllerNavToggle.IsChecked = _config.EnableControllerNavigation;
+        LimitUsageWhilePlayingToggle.IsChecked = _config.LimitUsageWhilePlaying;
         ApplyControllerNav();
         InitControllerNavigation();
         UpdateMissingPathsBanner();

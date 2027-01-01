@@ -7048,6 +7048,16 @@
                                                       ToolTip="Xbox / PS5 DualSense (USB or Bluetooth). D-pad or left stick to move, A/× to select, B/○ to go back, LB/RB or L1/R1 to switch pages, Start/Options for Quick Play. Paused while a game is running."
                                                       Checked="ControllerNav_Changed"
                                                       Unchecked="ControllerNav_Changed"/>
+                                        <ToggleButton x:Name="LimitUsageWhilePlayingToggle"
+                                                      Style="{StaticResource SettingsSwitchRow}" Tag="&#xE945;"
+                                                      IsChecked="True"
+                                                      Checked="LimitUsageWhilePlaying_Changed"
+                                                      Unchecked="LimitUsageWhilePlaying_Changed">
+                                            <StackPanel>
+                                                <TextBlock Text="Limit usage while playing"/>
+                                                <TextBlock Text="While a game is running (game time counter active), lowers launcher CPU priority, switches WPF to software rendering to free GPU/VRAM, slows background polling, and trims cached RAM." Style="{StaticResource SettingsRowNote}" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </ToggleButton>
                                         <ToggleButton x:Name="DiscordRpcToggle"
                                                       Style="{StaticResource SettingsSwitchRow}" Tag="&#xE8BD;"
                                                       Content="Discord RPC: ON"

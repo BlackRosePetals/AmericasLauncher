@@ -259,6 +259,17 @@ public static class LocalMapService
             }
         }
 
+        /// <summary>Releases cached tile and icon bitmaps to reduce RAM usage while playing.</summary>
+        public void TrimCache()
+        {
+            lock (_gate)
+            {
+                _cache.Clear();
+                _iconCache.Clear();
+                _lru.Clear();
+            }
+        }
+
         public void Dispose()
         {
             lock (_gate)

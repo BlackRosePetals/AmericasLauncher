@@ -42,6 +42,7 @@ public partial class MainWindow
             _playTimer.Tick += (_, _) => PlayTimeCheckpoint();
         }
         _playTimer.Start();
+        UpdateGameModeLimit();
     }
 
     /// <summary>Stops counting and saves. Returns a line for the log, or null when nothing was being counted.</summary>
@@ -54,6 +55,7 @@ public partial class MainWindow
         _gameEnded[key] = Stopwatch.GetTimestamp();
         EndSharedPlay(key);
         if (_playRuns.Count == 0) StopPlayTracking();
+        UpdateGameModeLimit();
         SavePlayTime();
         SessionEnded(key);
         SaveBackupAfterGame();   // the game's last save is backed up a few seconds later (MainWindow.SaveBackup.cs)

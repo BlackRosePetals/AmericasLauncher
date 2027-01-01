@@ -212,6 +212,10 @@ public Dictionary<string, string> RunnerInstallFolders { get; set; } = new();
     public Dictionary<string, string> AutoSaveInstalled { get; set; } = new();
 
     /// <summary>Save Backup: back up the best save on its own (on start, every few minutes, and when a game closes).</summary>
+    /// <summary>When on (default), reduces launcher CPU, GPU, and RAM usage while a game is running.</summary>
+    public bool LimitUsageWhilePlaying { get; set; } = true;
+
+    /// <summary>Save Backup: auto-backup enabled.</summary>
     public bool SaveBackupAuto { get; set; } = true;
 
     /// <summary>Save Backup: minutes between two checks while the launcher is open; 0 = only on start and when a game closes.</summary>
