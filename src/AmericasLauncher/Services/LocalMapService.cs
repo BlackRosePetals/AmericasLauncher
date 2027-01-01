@@ -39,11 +39,13 @@ public static class LocalMapService
     public static string MapBinPath => Path.Combine(DataDir, "map.bin");
 
     public static bool IsInstalled =>
-        RequiredFiles.All(f => File.Exists(Path.Combine(DataDir, f.Local)));
+        RequiredFiles.All(f => File.Exists(Path.Combine(DataDir, f.Local))) && File.Exists(PhotoPackPath);
 
     public const string PhotoPackUrl = "https://github.com/Kindeeer/Local-Interactive/releases/download/v5.0.0/local_achievements.pak";
     public static string PhotoPackPath => Path.Combine(DataDir, "local_achievements.pak");
     public static bool HasPhotoPack => File.Exists(PhotoPackPath);
+    private const long ApproxPhotoPackBytes = 711_881_935L;
+    public static long ApproxTotalBytes => RequiredFiles.Sum(f => f.ApproxBytes) + ApproxPhotoPackBytes;
 
     public sealed record MapPlace(
         string Key,
@@ -80,17 +82,24 @@ public static class LocalMapService
     {
         private readonly FileStream _stream;
         private readonly Dictionary<uint, (uint Offset, uint Length)> _tiles;
+        private readonly List<(uint Offset, uint Length)> _icons;
         private readonly Dictionary<uint, BitmapSource?> _cache = new();
+        private readonly Dictionary<int, BitmapSource?> _iconCache = new();
         private readonly LinkedList<uint> _lru = new();
         private readonly object _gate = new();
         private const int MaxCachedTiles = 256;
 
         public int TileCount => _tiles.Count;
+        public int IconCount => _icons.Count;
 
-        private MapTileArchive(FileStream stream, Dictionary<uint, (uint Offset, uint Length)> tiles)
+        private MapTileArchive(
+            FileStream stream,
+            Dictionary<uint, (uint Offset, uint Length)> tiles,
+            List<(uint Offset, uint Length)> icons)
         {
             _stream = stream;
             _tiles = tiles;
+            _icons = icons;
         }
 
         public static MapTileArchive? Open(string path)
@@ -110,7 +119,7 @@ public static class LocalMapService
                 }
                 var tileCount = br.ReadUInt32();
                 _ = br.ReadUInt32(); // photos (0 in map.bin)
-                _ = br.ReadUInt32(); // icons
+                var iconCount = br.ReadUInt32();
                 _ = br.ReadUInt32(); // heats
 
                 var tiles = new Dictionary<uint, (uint, uint)>((int)Math.Min(tileCount, 100_000));
@@ -121,12 +130,77 @@ public static class LocalMapService
                     var length = br.ReadUInt32();
                     tiles[key] = (offset, length);
                 }
-                return new MapTileArchive(fs, tiles);
+
+                var icons = new List<(uint, uint)>((int)Math.Min(iconCount, 2048));
+                var iconTableEnd = 20L + (long)tileCount * 12L + (long)iconCount * 8L;
+                if (iconCount > 0 && iconTableEnd <= fs.Length)
+                {
+                    for (uint i = 0; i < iconCount; i++)
+                    {
+                        var offset = br.ReadUInt32();
+                        var length = br.ReadUInt32();
+                        icons.Add((offset, length));
+                    }
+                }
+                return new MapTileArchive(fs, tiles, icons);
             }
             catch
             {
                 fs?.Dispose();
                 return null;
+            }
+        }
+
+        /// <summary>Returns a decoded PNG/JPEG category icon sprite from map.bin's Blob::Icon table, or null.</summary>
+        public BitmapSource? GetIcon(int index)
+        {
+            if (index < 0 || index >= _icons.Count) return null;
+            lock (_gate)
+            {
+                if (_iconCache.TryGetValue(index, out var cached))
+                    return cached;
+
+                var (offset, length) = _icons[index];
+                if (length < 8 || (long)offset + length > _stream.Length)
+                {
+                    _iconCache[index] = null;
+                    return null;
+                }
+
+                try
+                {
+                    var buf = new byte[length];
+                    _stream.Seek(offset, SeekOrigin.Begin);
+                    var read = 0;
+                    while (read < buf.Length)
+                    {
+                        var n = _stream.Read(buf, read, buf.Length - read);
+                        if (n <= 0) break;
+                        read += n;
+                    }
+                    // Decode only standard image formats (PNG / JPEG).
+                    var isPng = read >= 8 && buf[0] == 0x89 && buf[1] == 0x50 && buf[2] == 0x4E && buf[3] == 0x47;
+                    var isJpg = read >= 3 && buf[0] == 0xFF && buf[1] == 0xD8;
+                    if (!isPng && !isJpg)
+                    {
+                        _iconCache[index] = null;
+                        return null;
+                    }
+                    using var ms = new MemoryStream(buf, 0, read, writable: false);
+                    var bmp = new BitmapImage();
+                    bmp.BeginInit();
+                    bmp.CacheOption = BitmapCacheOption.OnLoad;
+                    bmp.StreamSource = ms;
+                    bmp.EndInit();
+                    bmp.Freeze();
+                    _iconCache[index] = bmp;
+                    return bmp;
+                }
+                catch
+                {
+                    _iconCache[index] = null;
+                    return null;
+                }
             }
         }
 
@@ -190,10 +264,82 @@ public static class LocalMapService
             lock (_gate)
             {
                 _cache.Clear();
+                _iconCache.Clear();
                 _lru.Clear();
                 _stream.Dispose();
             }
         }
+    }
+
+    /// <summary>Downloads all map data and the JPEG photo pack (~700 MB total) in one unified pass.</summary>
+    public static async Task DownloadAllAsync(
+        IProgress<(double Fraction, string Status)>? progress = null,
+        CancellationToken ct = default)
+    {
+        Directory.CreateDirectory(DataDir);
+        var mapTotal = RequiredFiles.Sum(f => f.ApproxBytes);
+        var grandTotal = mapTotal + ApproxPhotoPackBytes;
+        long completedBytes = 0;
+
+        using var http = new HttpClient(new GitHubRateLimitHandler()) { Timeout = TimeSpan.FromMinutes(30) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("AmericasLauncher");
+
+        // 1) Map tiles, places, codes, localized names (~19 MB)
+        foreach (var (remote, local, approx) in RequiredFiles)
+        {
+            var dest = Path.Combine(DataDir, local);
+            var tmp = dest + ".download";
+            progress?.Report((Math.Clamp((double)completedBytes / grandTotal, 0, 0.99), $"Downloading {local}..."));
+
+            using var resp = await http.GetAsync(RawBase + remote, HttpCompletionOption.ResponseHeadersRead, ct);
+            resp.EnsureSuccessStatusCode();
+            var contentLen = resp.Content.Headers.ContentLength ?? approx;
+            long fileRead = 0;
+
+            await using (var src = await resp.Content.ReadAsStreamAsync(ct))
+            await using (var fs = File.Create(tmp))
+            {
+                var buf = new byte[64 * 1024];
+                int n;
+                while ((n = await src.ReadAsync(buf, ct)) > 0)
+                {
+                    await fs.WriteAsync(buf.AsMemory(0, n), ct);
+                    fileRead += n;
+                    var totalRead = completedBytes + Math.Min(fileRead, contentLen);
+                    var overall = Math.Clamp((double)totalRead / grandTotal, 0, 0.99);
+                    progress?.Report((overall, $"Downloading {local} ({totalRead / (1024.0 * 1024.0):0} / {grandTotal / (1024.0 * 1024.0):0} MB)"));
+                }
+            }
+            File.Move(tmp, dest, overwrite: true);
+            completedBytes += approx;
+        }
+
+        // 2) Photo pack (~679 MB JPEG pack)
+        var photoTmp = PhotoPackPath + ".download";
+        using (var resp = await http.GetAsync(PhotoPackUrl, HttpCompletionOption.ResponseHeadersRead, ct))
+        {
+            resp.EnsureSuccessStatusCode();
+            var photoLen = resp.Content.Headers.ContentLength ?? ApproxPhotoPackBytes;
+            var actualGrandTotal = mapTotal + photoLen;
+            long photoRead = 0;
+
+            await using (var src = await resp.Content.ReadAsStreamAsync(ct))
+            await using (var fs = File.Create(photoTmp))
+            {
+                var buf = new byte[128 * 1024];
+                int n;
+                while ((n = await src.ReadAsync(buf, ct)) > 0)
+                {
+                    await fs.WriteAsync(buf.AsMemory(0, n), ct);
+                    photoRead += n;
+                    var totalRead = mapTotal + photoRead;
+                    var overall = Math.Clamp((double)totalRead / actualGrandTotal, 0, 0.99);
+                    progress?.Report((overall, $"Downloading photos ({totalRead / (1024.0 * 1024.0):0} / {actualGrandTotal / (1024.0 * 1024.0):0} MB · {overall * 100:0}%)"));
+                }
+            }
+        }
+        File.Move(photoTmp, PhotoPackPath, overwrite: true);
+        progress?.Report((1.0, "Map and photos ready."));
     }
 
     public static async Task DownloadAsync(

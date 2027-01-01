@@ -3000,113 +3000,191 @@
 
 <!-- VIEW: MAPS (Offline Leonida interactive map from Kindeeer/Local-Interactive) -->
                 <Grid x:Name="MapsView" Visibility="Collapsed" Margin="0,0,18,16">
-                    <!-- First-time install prompt when map data is not downloaded -->
-                    <Border x:Name="MapsInstallPanel" Visibility="Collapsed" Style="{StaticResource SubPageCard}" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="520" Padding="28,26">
+                    <!-- First-time install prompt when map data or photos are not downloaded -->
+                    <Border x:Name="MapsInstallPanel" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="540" Padding="30,28"
+                            Background="#171620" BorderBrush="#3B3156" BorderThickness="1" CornerRadius="16">
                         <StackPanel>
-                            <TextBlock Text="Interactive Leonida Map" Style="{StaticResource PageTitle}" FontSize="22"/>
-                            <TextBlock Text="Download the offline map data (all 8,600+ locations, categories, safe codes, and 100% checklist) powered by Local-Interactive (GPL-3.0-or-later). Works completely offline without launching the game."
+                            <TextBlock Text="Map of Leonida" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource Text.Heading}"/>
+                            <TextBlock Text="Download the complete offline map package (8,600+ locations, categories, safe codes, 100% checklist, and 8,200+ place photos) powered by Local-Interactive (GPL-3.0-or-later). Everything downloads together and works offline without launching the game."
                                        FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap" Margin="0,10,0,0" LineHeight="21"/>
-                            <TextBlock Text="Download size: ~19 MB · Saved to %LOCALAPPDATA%\AmericasLauncher\maps"
-                                       FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Muted}" Margin="0,8,0,16"/>
-                            <ProgressBar x:Name="MapsDownloadProgress" Visibility="Collapsed" Height="8" Minimum="0" Maximum="100" Margin="0,0,0,10"/>
+                            <TextBlock Text="Total download size: ~700 MB · Saved to %LOCALAPPDATA%\AmericasLauncher\maps"
+                                       FontSize="{StaticResource Type.Small}" Foreground="#A78BFA" Margin="0,10,0,16"/>
+                            <ProgressBar x:Name="MapsDownloadProgress" Visibility="Collapsed" Height="7" Minimum="0" Maximum="100" Foreground="#9B6BFF" Background="#262333" BorderThickness="0" Margin="0,0,0,10"/>
                             <TextBlock x:Name="MapsDownloadStatus" Text="" FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap" Margin="0,0,0,14"/>
                             <WrapPanel>
-                                <Button x:Name="MapsDownloadButton" Style="{StaticResource PatriotBlueButton}" Content="Download Map Data (~19 MB)" Padding="20,9" Margin="0,0,10,0" Click="MapsDownload_Click"/>
-                                <Button Style="{StaticResource SecondaryButton}" Content="GitHub" Padding="14,9" Click="MapsRepoLink_Click"/>
+                                <Button x:Name="MapsDownloadButton" Content="Download Map &amp; Photos (~700 MB)" Padding="20,10" Margin="0,0,10,0"
+                                        Background="#9B6BFF" Foreground="White" BorderThickness="0" FontWeight="SemiBold" FontSize="13" Cursor="Hand" Click="MapsDownload_Click"/>
+                                <Button Style="{StaticResource SecondaryButton}" Content="GitHub" Padding="14,10" Click="MapsRepoLink_Click"/>
                             </WrapPanel>
                         </StackPanel>
                     </Border>
 
-                    <!-- Loaded interactive map -->
-                    <Grid x:Name="MapsContentGrid" Visibility="Collapsed">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="245"/>
-                            <ColumnDefinition Width="12"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <!-- Left sidebar: search, progress, category filters -->
-                        <Border Grid.Column="0" Background="{DynamicResource Surface.Card}" BorderBrush="{DynamicResource Border.Card}" BorderThickness="1" CornerRadius="12" Padding="12">
-                            <DockPanel>
-                                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-                                    <TextBlock Text="Maps" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource Text.Heading}"/>
-                                    <TextBlock x:Name="MapsProgressText" Text="0 / 0 (0.0%)" FontSize="11.5" Foreground="{DynamicResource Text.Muted}" Margin="0,2,0,4"/>
-                                    <ProgressBar x:Name="MapsProgressBar" Height="5" Minimum="0" Maximum="100" Margin="0,0,0,10"/>
-                                    <Grid Margin="0,0,0,6">
-                                        <TextBox x:Name="MapsSearchBox" Style="{StaticResource ModernTextBox}" Height="30" FontSize="12" Padding="26,3,8,3" VerticalContentAlignment="Center" TextChanged="MapsSearchBox_TextChanged"/>
-                                        <TextBlock Text="&#xE721;" FontFamily="{DynamicResource Font.Icon}" FontSize="11" Foreground="{DynamicResource Text.Muted}" Margin="8,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                                        <TextBlock x:Name="MapsSearchHint" Text="Search places..." FontSize="12" Foreground="{DynamicResource Text.Muted}" Margin="27,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                                    </Grid>
-                                    <Border x:Name="MapsSearchResultsHost" Visibility="Collapsed" Background="{DynamicResource Surface.Inset}" BorderBrush="{DynamicResource Border.Card}" BorderThickness="1" CornerRadius="8" MaxHeight="185" Margin="0,0,0,8">
-                                        <ScrollViewer VerticalScrollBarVisibility="Auto">
-                                            <StackPanel x:Name="MapsSearchResultsPanel"/>
-                                        </ScrollViewer>
-                                    </Border>
-                                    <CheckBox x:Name="MapsHideCompletedCheck" Content="Hide completed" FontSize="12" Margin="0,0,0,6" Checked="MapsHideCompleted_Changed" Unchecked="MapsHideCompleted_Changed"/>
-                                    <DockPanel>
-                                        <TextBlock x:Name="MapsCountText" DockPanel.Dock="Right" Text="" FontSize="11" Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center"/>
-                                        <StackPanel Orientation="Horizontal">
-                                            <Button Content="All" Style="{StaticResource CompactSecondaryButton}" Padding="8,2" FontSize="11" Margin="0,0,4,0" Click="MapsSelectAllLayers_Click"/>
-                                            <Button Content="None" Style="{StaticResource CompactSecondaryButton}" Padding="8,2" FontSize="11" Click="MapsSelectNoLayers_Click"/>
-                                        </StackPanel>
-                                    </DockPanel>
-                                </StackPanel>
-                                <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                                    <UniformGrid Columns="2" Margin="0,0,0,5">
-                                        <Button Content="Import" Style="{StaticResource CompactSecondaryButton}" FontSize="11" Padding="6,4" Margin="0,0,2,0" Click="MapsImportProgress_Click" ToolTip="Import progress JSON or Local-Interactive ticks file"/>
-                                        <Button Content="Export" Style="{StaticResource CompactSecondaryButton}" FontSize="11" Padding="6,4" Margin="2,0,0,0" Click="MapsExportProgress_Click" ToolTip="Export completion progress as JSON"/>
-                                    </UniformGrid>
-                                    <ProgressBar x:Name="MapsPhotosProgress" Visibility="Collapsed" Height="4" Minimum="0" Maximum="100" Margin="0,0,0,4"/>
-                                    <Button x:Name="MapsPhotosButton" Content="Download photos (~680 MB)" Style="{StaticResource CompactSecondaryButton}" FontSize="11" Padding="8,4" Margin="0,0,0,5" Click="MapsDownloadPhotos_Click" ToolTip="Download optional JPEG photo pack (8,200+ place photos)"/>
-                                    <Button Content="Install in-game mod (F7)" Style="{StaticResource CompactSecondaryButton}" FontSize="11" Padding="8,4" Margin="0,0,0,5" Click="MapsOpenModPage_Click" ToolTip="Open Local-Interactive on the Mods page for in-game overlay &amp; GPS"/>
-                                    <Button Content="Delete map data" Style="{StaticResource CompactSecondaryButton}" FontSize="11" Padding="8,4" Click="MapsDeleteData_Click"/>
-                                </StackPanel>
-                                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                                    <StackPanel x:Name="MapsLayersPanel"/>
-                                </ScrollViewer>
-                            </DockPanel>
-                        </Border>
+                    <!-- Loaded interactive map (Local-Interactive layout) -->
+                    <Border x:Name="MapsContentGrid" Visibility="Collapsed" Background="#14131B" BorderBrush="#2C283B" BorderThickness="1" CornerRadius="14" Padding="14">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
 
-                        <!-- Map viewport + overlays -->
-                        <Border Grid.Column="2" CornerRadius="12" ClipToBounds="True" BorderBrush="{DynamicResource Border.Card}" BorderThickness="1">
-                            <Grid>
-                                <Grid x:Name="MapsCanvasHost"/>
-                                <!-- Zoom / Reset controls -->
-                                <StackPanel Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12">
-                                    <Button Content="+" Width="32" Height="32" Padding="0" FontSize="17" FontWeight="Bold" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Foreground="{DynamicResource Text.Heading}" Style="{StaticResource CompactSecondaryButton}" Margin="0,0,0,4" Click="MapsZoomIn_Click" ToolTip="Zoom in"/>
-                                    <Button Content="−" Width="32" Height="32" Padding="0" FontSize="17" FontWeight="Bold" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Foreground="{DynamicResource Text.Heading}" Style="{StaticResource CompactSecondaryButton}" Margin="0,0,0,4" Click="MapsZoomOut_Click" ToolTip="Zoom out"/>
-                                    <Button Content="&#xE72C;" FontFamily="{DynamicResource Font.Icon}" Width="32" Height="32" Padding="0" FontSize="13" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Foreground="{DynamicResource Text.Heading}" Style="{StaticResource CompactSecondaryButton}" Click="MapsResetView_Click" ToolTip="Reset view"/>
-                                </StackPanel>
-                                <!-- Attribution -->
-                                <Border Background="#99101014" CornerRadius="6" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10">
-                                    <TextBlock Text="Data: Kindeeer/Local-Interactive (GPL-3.0)" FontSize="10.5" Foreground="#D0FFFFFF" Cursor="Hand" MouseLeftButtonDown="MapsRepoLink_Click"/>
-                                </Border>
-                                <!-- Selected place detail card -->
-                                <Border x:Name="MapsDetailPanel" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Top" Width="285" Margin="12"
-                                        Background="{DynamicResource Surface.Card}" BorderBrush="{DynamicResource Border.Card}" BorderThickness="1" CornerRadius="12" Padding="14">
-                                    <StackPanel>
-                                        <DockPanel>
-                                            <Button DockPanel.Dock="Right" Content="&#xE711;" FontFamily="{DynamicResource Font.Icon}" FontSize="11" Width="26" Height="26" Padding="0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Foreground="{DynamicResource Text.Heading}" Style="{StaticResource CompactSecondaryButton}" Click="MapsDetailClose_Click"/>
-                                            <TextBlock x:Name="MapsDetailTitle" Text="" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextWrapping="Wrap" Margin="0,0,8,0"/>
-                                        </DockPanel>
-                                        <TextBlock x:Name="MapsDetailCategory" Text="" FontSize="11.5" Foreground="{DynamicResource Text.Muted}" Margin="0,3,0,8"/>
-                                        <Border CornerRadius="8" ClipToBounds="True" Margin="0,0,0,8">
-                                            <Image x:Name="MapsDetailPhoto" Visibility="Collapsed" MaxHeight="165" Stretch="UniformToFill"/>
-                                        </Border>
-                                        <TextBlock x:Name="MapsDetailDesc" Text="" FontSize="12.5" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" LineHeight="18" Margin="0,0,0,8"/>
-                                        <Border x:Name="MapsDetailCodeBox" Visibility="Collapsed" Background="{DynamicResource Surface.Inset}" CornerRadius="8" Padding="10,7" Margin="0,0,0,8">
-                                            <TextBlock x:Name="MapsDetailCode" Text="" FontSize="12" Foreground="#FFD60A" TextWrapping="Wrap"/>
-                                        </Border>
-                                        <TextBlock x:Name="MapsDetailCoords" Text="" FontSize="11" Foreground="{DynamicResource Text.Muted}" Margin="0,0,0,8"/>
-                                        <CheckBox x:Name="MapsDetailDoneCheck" Content="Mark as completed" FontSize="12.5" Margin="0,0,0,10" Checked="MapsDetailDone_Changed" Unchecked="MapsDetailDone_Changed"/>
-                                        <UniformGrid Columns="2">
-                                            <Button Content="Copy coords" Style="{StaticResource CompactSecondaryButton}" FontSize="11" Padding="6,5" Margin="0,0,3,0" Click="MapsCopyCoords_Click"/>
-                                            <Button Content="Next missing" Style="{StaticResource CompactSecondaryButton}" FontSize="11" Padding="6,5" Margin="3,0,0,0" Click="MapsNextIncomplete_Click" ToolTip="Jump to nearest incomplete location in this category"/>
-                                        </UniformGrid>
+                            <!-- Header bar: title/subtitle on left, big counter on right, purple progress bar below -->
+                            <StackPanel Grid.Row="0" Margin="2,0,2,10">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <TextBlock x:Name="MapsProgressText" Text="0 / 0" FontSize="22" FontWeight="Bold" Foreground="White" HorizontalAlignment="Right"/>
+                                        <TextBlock Text="Places found" FontSize="11" Foreground="#9A96AB" HorizontalAlignment="Right"/>
                                     </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Map of Leonida" FontSize="22" FontWeight="Bold" Foreground="White"/>
+                                        <TextBlock Text="Collectibles, places, animals and vehicles. Nothing is sent anywhere." FontSize="11.5" Foreground="#9A96AB" Margin="0,1,0,0"/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <ProgressBar x:Name="MapsProgressBar" Height="4" Minimum="0" Maximum="100" Foreground="#9B6BFF" Background="#262333" BorderThickness="0" Margin="0,8,0,0"/>
+                            </StackPanel>
+
+                            <!-- Filter pills + Search bar -->
+                            <DockPanel Grid.Row="1" Margin="0,0,0,10">
+                                <Grid DockPanel.Dock="Right" Width="230">
+                                    <TextBox x:Name="MapsSearchBox" Style="{StaticResource ModernTextBox}" Height="30" FontSize="12" Padding="28,3,10,3" VerticalContentAlignment="Center"
+                                             Background="#1E1C28" BorderBrush="#352F4A" TextChanged="MapsSearchBox_TextChanged"/>
+                                    <TextBlock Text="&#xE721;" FontFamily="{DynamicResource Font.Icon}" FontSize="11" Foreground="#9A96AB" Margin="10,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                    <TextBlock x:Name="MapsSearchHint" Text="Search" FontSize="12" Foreground="#9A96AB" Margin="28,0,10,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                </Grid>
+                                <WrapPanel VerticalAlignment="Center">
+                                    <RadioButton x:Name="MapsFilterAllPill" GroupName="MapsStatusFilter" Content="All" IsChecked="True" Margin="0,0,6,0"
+                                                 Padding="12,5" FontSize="11.5" FontWeight="SemiBold" Foreground="White" Background="#9B6BFF" BorderBrush="#9B6BFF"
+                                                 Style="{StaticResource CompactSecondaryButton}" Checked="MapsStatusFilter_Changed" Visibility="Collapsed"/>
+                                    <Button x:Name="MapsTabAll" Content="All" Padding="13,5" FontSize="11.5" FontWeight="SemiBold" Margin="0,0,6,0"
+                                            Background="#9B6BFF" Foreground="White" BorderBrush="#9B6BFF" BorderThickness="1" Cursor="Hand" Click="MapsTabAll_Click"/>
+                                    <Button x:Name="MapsTabIncomplete" Content="Missing" Padding="13,5" FontSize="11.5" FontWeight="SemiBold" Margin="0,0,6,0"
+                                            Background="#1E1C28" Foreground="#D4D0E3" BorderBrush="#352F4A" BorderThickness="1" Cursor="Hand" Click="MapsTabIncomplete_Click"/>
+                                    <Button x:Name="MapsTabCompleted" Content="Found" Padding="13,5" FontSize="11.5" FontWeight="SemiBold" Margin="0,0,6,0"
+                                            Background="#1E1C28" Foreground="#D4D0E3" BorderBrush="#352F4A" BorderThickness="1" Cursor="Hand" Click="MapsTabCompleted_Click"/>
+                                    <Button x:Name="MapsTabChecklist" Content="&#x2605; Checklist" Padding="13,5" FontSize="11.5" FontWeight="SemiBold" Margin="0,0,10,0"
+                                            Background="#1E1C28" Foreground="#D4D0E3" BorderBrush="#352F4A" BorderThickness="1" Cursor="Hand" Click="MapsTabChecklist_Click"/>
+                                    <TextBlock x:Name="MapsCountText" Text="" FontSize="11.5" Foreground="#9A96AB" VerticalAlignment="Center"/>
+                                </WrapPanel>
+                            </DockPanel>
+
+                            <!-- Main split: Sidebar + Map viewport -->
+                            <Grid Grid.Row="2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="262"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Left sidebar -->
+                                <Border Grid.Column="0" Background="#191822" BorderBrush="#2C283B" BorderThickness="1" CornerRadius="12" Padding="10">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                            <Border x:Name="MapsSearchResultsHost" Visibility="Collapsed" Background="#13121A" BorderBrush="#3D325A" BorderThickness="1" CornerRadius="8" MaxHeight="190" Margin="0,0,0,8">
+                                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                                    <StackPanel x:Name="MapsSearchResultsPanel"/>
+                                                </ScrollViewer>
+                                            </Border>
+                                            <Button Content="&#x2713;  Show all" HorizontalContentAlignment="Left" Padding="8,5" FontSize="12" Margin="0,0,0,2"
+                                                    Background="Transparent" Foreground="#CFCBE0" BorderThickness="0" Cursor="Hand" Click="MapsSelectAllLayers_Click"/>
+                                            <Button Content="&#x2715;  Hide all" HorizontalContentAlignment="Left" Padding="8,5" FontSize="12" Margin="0,0,0,2"
+                                                    Background="Transparent" Foreground="#CFCBE0" BorderThickness="0" Cursor="Hand" Click="MapsSelectNoLayers_Click"/>
+                                            <CheckBox x:Name="MapsHideCompletedCheck" Content="Hide what is done" FontSize="12" Foreground="#CFCBE0" Margin="8,4,0,6"
+                                                      Checked="MapsHideCompleted_Changed" Unchecked="MapsHideCompleted_Changed"/>
+                                            <Border Height="1" Background="#2C283B" Margin="0,2,0,4"/>
+                                        </StackPanel>
+
+                                        <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                                            <Border Height="1" Background="#2C283B" Margin="0,0,0,8"/>
+                                            <UniformGrid Columns="2" Margin="0,0,0,5">
+                                                <Button Content="Import" Style="{StaticResource CompactSecondaryButton}" FontSize="11" Padding="6,4" Margin="0,0,2,0" Click="MapsImportProgress_Click" ToolTip="Import progress JSON or Local-Interactive ticks file"/>
+                                                <Button Content="Export" Style="{StaticResource CompactSecondaryButton}" FontSize="11" Padding="6,4" Margin="2,0,0,0" Click="MapsExportProgress_Click" ToolTip="Export completion progress as JSON"/>
+                                            </UniformGrid>
+                                            <Button Content="Install in-game mod (F7)" Style="{StaticResource CompactSecondaryButton}" FontSize="11" Padding="8,4" Margin="0,0,0,5" Click="MapsOpenModPage_Click" ToolTip="Open Local-Interactive on the Mods page for in-game overlay &amp; GPS"/>
+                                            <Button Content="Delete map data" Style="{StaticResource CompactSecondaryButton}" FontSize="11" Padding="8,4" Click="MapsDeleteData_Click"/>
+                                        </StackPanel>
+
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                            <StackPanel x:Name="MapsLayersPanel"/>
+                                        </ScrollViewer>
+                                    </DockPanel>
+                                </Border>
+
+                                <!-- Map viewport + overlays -->
+                                <Border Grid.Column="2" CornerRadius="12" ClipToBounds="True" BorderBrush="#2C283B" BorderThickness="1">
+                                    <Grid>
+                                        <Grid x:Name="MapsCanvasHost"/>
+
+                                        <!-- Zoom / Reset controls -->
+                                        <StackPanel Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12">
+                                            <Button Content="+" Width="32" Height="32" Padding="0" FontSize="17" FontWeight="Bold" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Foreground="White" Background="#CC191822" BorderBrush="#3D325A" BorderThickness="1" Cursor="Hand" Margin="0,0,0,4" Click="MapsZoomIn_Click" ToolTip="Zoom in"/>
+                                            <Button Content="−" Width="32" Height="32" Padding="0" FontSize="17" FontWeight="Bold" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Foreground="White" Background="#CC191822" BorderBrush="#3D325A" BorderThickness="1" Cursor="Hand" Margin="0,0,0,4" Click="MapsZoomOut_Click" ToolTip="Zoom out"/>
+                                            <Button Content="&#xE72C;" FontFamily="{DynamicResource Font.Icon}" Width="32" Height="32" Padding="0" FontSize="13" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Foreground="White" Background="#CC191822" BorderBrush="#3D325A" BorderThickness="1" Cursor="Hand" Click="MapsResetView_Click" ToolTip="Reset view"/>
+                                        </StackPanel>
+
+                                        <!-- Attribution pill (top-right so bottom card has full width) -->
+                                        <Border Background="#B014131B" CornerRadius="6" Padding="8,3" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12">
+                                            <TextBlock Text="Data: Kindeeer/Local-Interactive (GPL-3.0)" FontSize="10.5" Foreground="#D8D4EB" Cursor="Hand" MouseLeftButtonDown="MapsRepoLink_Click"/>
+                                        </Border>
+
+                                        <!-- Bottom horizontal detail card (matches Local-Interactive screenshot) -->
+                                        <Border x:Name="MapsDetailPanel" Visibility="Collapsed" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Margin="12"
+                                                Background="#EB171620" BorderBrush="#3D325A" BorderThickness="1" CornerRadius="12" Padding="10">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <!-- Thumbnail photo -->
+                                                <Border x:Name="MapsDetailPhotoWrap" Grid.Column="0" Width="148" Height="96" CornerRadius="8" ClipToBounds="True" Margin="0,0,14,0"
+                                                        Background="#242230" Cursor="Hand" MouseLeftButtonDown="MapsEnlargePhoto_Click" ToolTip="Click to enlarge photo">
+                                                    <Image x:Name="MapsDetailPhoto" Stretch="UniformToFill"/>
+                                                </Border>
+
+                                                <!-- Place info -->
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0">
+                                                    <TextBlock x:Name="MapsDetailTitle" Text="" FontSize="17" FontWeight="Bold" Foreground="White" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock x:Name="MapsDetailCategory" Text="" FontSize="11.5" FontWeight="SemiBold" Foreground="#A78BFA" Margin="0,1,0,4" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock x:Name="MapsDetailDesc" Text="" FontSize="12" Foreground="#D4D0E3" TextWrapping="Wrap" MaxHeight="36" TextTrimming="CharacterEllipsis"/>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                        <TextBlock x:Name="MapsDetailCoords" Text="" FontSize="10.5" Foreground="#9A96AB" VerticalAlignment="Center"/>
+                                                        <Border x:Name="MapsDetailCodeBox" Visibility="Collapsed" Background="#2B243D" CornerRadius="5" Padding="6,2" Margin="10,0,0,0">
+                                                            <TextBlock x:Name="MapsDetailCode" Text="" FontSize="10.5" FontWeight="SemiBold" Foreground="#FFD60A"/>
+                                                        </Border>
+                                                    </StackPanel>
+                                                </StackPanel>
+
+                                                <!-- Right actions -->
+                                                <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,6">
+                                                        <Button x:Name="MapsEnlargePhotoButton" Padding="10,4" FontSize="11" Margin="0,0,6,0"
+                                                                Background="#262335" Foreground="White" BorderBrush="#3D325A" BorderThickness="1" Cursor="Hand" Click="MapsEnlargePhoto_Click">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <TextBlock Text="&#xE721;" FontFamily="{DynamicResource Font.Icon}" FontSize="10.5" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                                                <TextBlock Text="Enlarge photo" VerticalAlignment="Center"/>
+                                                            </StackPanel>
+                                                        </Button>
+                                                        <Button Content="&#xE711;" FontFamily="{DynamicResource Font.Icon}" FontSize="10" Width="26" Height="26" Padding="0"
+                                                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Background="#262335" Foreground="#D4D0E3"
+                                                                BorderBrush="#3D325A" BorderThickness="1" Cursor="Hand" Click="MapsDetailClose_Click" ToolTip="Close"/>
+                                                    </StackPanel>
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,6">
+                                                        <Button Content="Copy coords" Padding="9,4" FontSize="11" Margin="0,0,6,0"
+                                                                Background="#262335" Foreground="#D4D0E3" BorderBrush="#3D325A" BorderThickness="1" Cursor="Hand" Click="MapsCopyCoords_Click"/>
+                                                        <Button Content="Next missing" Padding="9,4" FontSize="11"
+                                                                Background="#9B6BFF" Foreground="White" BorderBrush="#9B6BFF" BorderThickness="1" Cursor="Hand" Click="MapsNextIncomplete_Click" ToolTip="Jump to nearest incomplete location in this category"/>
+                                                    </StackPanel>
+                                                    <CheckBox x:Name="MapsDetailDoneCheck" Content="Mark as completed" FontSize="11.5" Foreground="#E6E3F0" HorizontalAlignment="Right"
+                                                              Checked="MapsDetailDone_Changed" Unchecked="MapsDetailDone_Changed"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
                                 </Border>
                             </Grid>
-                        </Border>
-                    </Grid>
+                        </Grid>
+                    </Border>
                 </Grid>
 
 <!-- VIEW: MODS (Darner & Victory Based Runners in one page) -->

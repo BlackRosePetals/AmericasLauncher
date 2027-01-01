@@ -18,13 +18,15 @@ public partial class MainWindow
     private LocalMapService.MapDatabase? _mapDb;
     private LocalMapService.MapTileArchive? _mapArchive;
     private LocalMapService.PhotoPackArchive? _mapPhotos;
-    private bool _mapPhotosDownloading;
     private readonly HashSet<string> _mapEnabledLayers = new(StringComparer.Ordinal);
     private List<LocalMapService.MapPlace> _mapVisiblePlaces = [];
     private LocalMapService.MapPlace? _mapSelectedPlace;
+    private System.Windows.Media.Imaging.BitmapSource? _mapSelectedPhoto;
     private LeonidaMapCanvas? _mapCanvas;
     private bool _mapDownloading;
     private bool _mapInitialized;
+    private int _mapStatusTab; // 0 = All, 1 = Missing, 2 = Found
+    private bool _mapChecklistOnly;
     private CancellationTokenSource? _mapCts;
 
     private void OnMapsPageOpened()
@@ -63,7 +65,6 @@ public partial class MainWindow
             _mapArchive = LocalMapService.MapTileArchive.Open(LocalMapService.MapBinPath);
             _mapPhotos?.Dispose();
             _mapPhotos = LocalMapService.PhotoPackArchive.Open(LocalMapService.PhotoPackPath);
-            RefreshMapsPhotosButton();
             _mapDb = LocalMapService.LoadDatabase(_config.Language);
             _mapEnabledLayers.Clear();
             foreach (var layer in _mapDb.Layers)
@@ -90,7 +91,7 @@ public partial class MainWindow
         MapsDownloadButton.IsEnabled = false;
         MapsDownloadProgress.Visibility = Visibility.Visible;
         MapsDownloadProgress.Value = 0;
-        MapsDownloadStatus.Text = "Starting download (~19 MB)...";
+        MapsDownloadStatus.Text = "Starting download (~700 MB total)...";
         _mapCts = new CancellationTokenSource();
 
         try
@@ -100,8 +101,8 @@ public partial class MainWindow
                 MapsDownloadProgress.Value = p.Fraction * 100.0;
                 MapsDownloadStatus.Text = p.Status;
             });
-            await LocalMapService.DownloadAsync(progress, _mapCts.Token);
-            MapsDownloadStatus.Text = "Map data downloaded.";
+            await LocalMapService.DownloadAllAsync(progress, _mapCts.Token);
+            MapsDownloadStatus.Text = "Map and photos downloaded.";
             _mapInitialized = false;
             OnMapsPageOpened();
         }
@@ -125,7 +126,7 @@ public partial class MainWindow
     private void MapsDeleteData_Click(object sender, RoutedEventArgs e)
     {
         if (LocBox.Show(
-                "Remove downloaded offline map data (~19 MB)? Your completion checklist progress will also be deleted.",
+                "Remove downloaded offline map data and photos (~700 MB)? Your completion checklist progress will also be deleted.",
                 "Maps", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
 
@@ -164,6 +165,57 @@ public partial class MainWindow
 
     private void MapsHideCompleted_Changed(object sender, RoutedEventArgs e) => ApplyMapFilters();
 
+    private void MapsStatusFilter_Changed(object sender, RoutedEventArgs e) => ApplyMapFilters();
+
+    private void MapsTabAll_Click(object sender, RoutedEventArgs e)
+    {
+        _mapStatusTab = 0;
+        UpdateMapFilterPillStyles();
+        ApplyMapFilters();
+    }
+
+    private void MapsTabIncomplete_Click(object sender, RoutedEventArgs e)
+    {
+        _mapStatusTab = 1;
+        UpdateMapFilterPillStyles();
+        ApplyMapFilters();
+    }
+
+    private void MapsTabCompleted_Click(object sender, RoutedEventArgs e)
+    {
+        _mapStatusTab = 2;
+        UpdateMapFilterPillStyles();
+        ApplyMapFilters();
+    }
+
+    private void MapsTabChecklist_Click(object sender, RoutedEventArgs e)
+    {
+        _mapChecklistOnly = !_mapChecklistOnly;
+        UpdateMapFilterPillStyles();
+        ApplyMapFilters();
+    }
+
+    private void UpdateMapFilterPillStyles()
+    {
+        var activeBg = new SolidColorBrush(Color.FromRgb(0x9B, 0x6B, 0xFF));
+        var activeBorder = activeBg;
+        var idleBg = new SolidColorBrush(Color.FromRgb(0x1E, 0x1C, 0x28));
+        var idleBorder = new SolidColorBrush(Color.FromRgb(0x35, 0x2F, 0x4A));
+        var idleFg = new SolidColorBrush(Color.FromRgb(0xD4, 0xD0, 0xE3));
+
+        void StylePill(Button? b, bool active)
+        {
+            if (b == null) return;
+            b.Background = active ? activeBg : idleBg;
+            b.BorderBrush = active ? activeBorder : idleBorder;
+            b.Foreground = active ? Brushes.White : idleFg;
+        }
+        StylePill(MapsTabAll, _mapStatusTab == 0);
+        StylePill(MapsTabIncomplete, _mapStatusTab == 1);
+        StylePill(MapsTabCompleted, _mapStatusTab == 2);
+        StylePill(MapsTabChecklist, _mapChecklistOnly);
+    }
+
     private void MapsSelectAllLayers_Click(object sender, RoutedEventArgs e)
     {
         foreach (var cb in EnumerateMapLayerCheckBoxes())
@@ -178,8 +230,8 @@ public partial class MainWindow
 
     private IEnumerable<CheckBox> EnumerateMapLayerCheckBoxes()
     {
-        foreach (var exp in MapsLayersPanel.Children.OfType<Expander>())
-            if (exp.Content is StackPanel inner)
+        foreach (var border in MapsLayersPanel.Children.OfType<Border>())
+            if (border.Child is Expander exp && exp.Content is StackPanel inner)
                 foreach (var cb in inner.Children.OfType<CheckBox>())
                     yield return cb;
     }
@@ -189,35 +241,59 @@ public partial class MainWindow
         MapsLayersPanel.Children.Clear();
         if (_mapDb == null) return;
 
+        var groupCardBg = new SolidColorBrush(Color.FromRgb(0x21, 0x1F, 0x2D));
+        var groupCardBorder = new SolidColorBrush(Color.FromRgb(0x31, 0x2C, 0x44));
+        var countBrush = new SolidColorBrush(Color.FromRgb(0xA7, 0x8B, 0xFA));
+
         foreach (var grp in _mapDb.Layers.GroupBy(l => l.Group).OrderBy(g => g.Key))
         {
-            var inner = new StackPanel { Margin = new Thickness(4, 2, 0, 4) };
+            var inner = new StackPanel { Margin = new Thickness(6, 4, 4, 6) };
+            var groupPlaces = _mapDb.Places.Where(p => p.Group == grp.Key).ToList();
+            var groupDone = groupPlaces.Count(p => _mapDb.Completed.Contains(p.Key));
+            var groupTotal = grp.Sum(l => l.Count);
+
             foreach (var layer in grp)
             {
                 var row = new StackPanel { Orientation = Orientation.Horizontal };
-                row.Children.Add(new Border
+                var sprite = _mapArchive?.GetIcon(layer.IconIndex);
+                if (sprite != null)
                 {
-                    Width = 9,
-                    Height = 9,
-                    CornerRadius = new CornerRadius(5),
-                    Background = new SolidColorBrush(layer.Accent),
-                    Margin = new Thickness(0, 0, 7, 0),
-                    VerticalAlignment = VerticalAlignment.Center,
-                });
+                    row.Children.Add(new Image
+                    {
+                        Source = sprite,
+                        Width = 15,
+                        Height = 15,
+                        Margin = new Thickness(0, 0, 7, 0),
+                        VerticalAlignment = VerticalAlignment.Center,
+                    });
+                }
+                else
+                {
+                    row.Children.Add(new Border
+                    {
+                        Width = 9,
+                        Height = 9,
+                        CornerRadius = new CornerRadius(5),
+                        Background = new SolidColorBrush(layer.Accent),
+                        Margin = new Thickness(2, 0, 8, 0),
+                        VerticalAlignment = VerticalAlignment.Center,
+                    });
+                }
+                var layerDone = groupPlaces.Count(p => p.Layer == layer.Name && _mapDb.Completed.Contains(p.Key));
                 row.Children.Add(new TextBlock
                 {
-                    Text = $"{layer.Name} ({layer.Count})",
+                    Text = layerDone > 0 ? $"{layer.Name} ({layerDone}/{layer.Count})" : $"{layer.Name} ({layer.Count})",
                     FontSize = 11.5,
-                    Foreground = ThemeBrushes.Get("Text.Body"),
+                    Foreground = new SolidColorBrush(Color.FromRgb(0xDC, 0xD8, 0xEC)),
                     TextTrimming = TextTrimming.CharacterEllipsis,
-                    MaxWidth = 158,
+                    MaxWidth = 165,
                     VerticalAlignment = VerticalAlignment.Center,
                 });
 
                 var cb = new CheckBox
                 {
                     Content = row,
-                    IsChecked = true,
+                    IsChecked = _mapEnabledLayers.Contains(layer.Name),
                     Tag = layer.Name,
                     Margin = new Thickness(0, 0, 0, 4),
                     ToolTip = $"{layer.Group} — {layer.Name}",
@@ -227,21 +303,48 @@ public partial class MainWindow
                 inner.Children.Add(cb);
             }
 
-            var groupHeader = new TextBlock
+            var headerGrid = new Grid { HorizontalAlignment = HorizontalAlignment.Stretch, Width = 195 };
+            headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            headerGrid.Children.Add(new TextBlock
             {
-                Text = $"{grp.Key} ({grp.Sum(l => l.Count)})",
-                FontSize = 11.5,
+                Text = grp.Key,
+                FontSize = 12,
                 FontWeight = FontWeights.SemiBold,
-                Foreground = ThemeBrushes.Get("Text.Secondary"),
+                Foreground = Brushes.White,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                VerticalAlignment = VerticalAlignment.Center,
+            });
+            var cntTb = new TextBlock
+            {
+                Text = $"{groupDone} / {groupTotal}",
+                FontSize = 11,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = countBrush,
+                Margin = new Thickness(6, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center,
             };
+            Grid.SetColumn(cntTb, 1);
+            headerGrid.Children.Add(cntTb);
+
             var exp = new Expander
             {
-                Header = groupHeader,
+                Header = headerGrid,
                 Content = inner,
-                IsExpanded = true,
-                Margin = new Thickness(0, 0, 0, 6),
+                IsExpanded = false,
+                Margin = new Thickness(0, 0, 0, 0),
+                Padding = new Thickness(4, 3, 4, 3),
+                Foreground = Brushes.White,
             };
-            MapsLayersPanel.Children.Add(exp);
+            MapsLayersPanel.Children.Add(new Border
+            {
+                Background = groupCardBg,
+                BorderBrush = groupCardBorder,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(8),
+                Margin = new Thickness(0, 0, 0, 6),
+                Child = exp,
+            });
         }
     }
 
@@ -254,6 +357,10 @@ public partial class MainWindow
         _mapVisiblePlaces = _mapDb.Places
             .Where(p => _mapEnabledLayers.Contains(p.Layer))
             .Where(p => !hideDone || !_mapDb.Completed.Contains(p.Key))
+            .Where(p => _mapStatusTab == 0
+                        || (_mapStatusTab == 1 && !_mapDb.Completed.Contains(p.Key))
+                        || (_mapStatusTab == 2 && _mapDb.Completed.Contains(p.Key)))
+            .Where(p => !_mapChecklistOnly || p.Flags.Contains('t', StringComparison.OrdinalIgnoreCase))
             .Where(p => query.Length == 0
                         || p.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
                         || p.Layer.Contains(query, StringComparison.OrdinalIgnoreCase)
@@ -396,7 +503,7 @@ public partial class MainWindow
         if (!string.IsNullOrWhiteSpace(place.SafeCode))
         {
             MapsDetailCodeBox.Visibility = Visibility.Visible;
-            MapsDetailCode.Text = $"Code: {place.SafeCode}" + (string.IsNullOrWhiteSpace(place.CodeClue) ? "" : $"\n{place.CodeClue}");
+            MapsDetailCode.Text = $"Code: {place.SafeCode}" + (string.IsNullOrWhiteSpace(place.CodeClue) ? "" : $" — {place.CodeClue}");
         }
         else
         {
@@ -405,79 +512,43 @@ public partial class MainWindow
 
         MapsDetailDoneCheck.IsChecked = _mapDb?.Completed.Contains(place.Key) == true;
 
+        _mapSelectedPhoto = _mapPhotos != null && place.PhotoIndices.Length > 0
+            ? _mapPhotos.GetPhoto(place.PhotoIndices[0])
+            : null;
         if (MapsDetailPhoto != null)
-        {
-            var bmp = _mapPhotos != null && place.PhotoIndices.Length > 0
-                ? _mapPhotos.GetPhoto(place.PhotoIndices[0])
-                : null;
-            if (bmp != null)
-            {
-                MapsDetailPhoto.Source = bmp;
-                MapsDetailPhoto.Visibility = Visibility.Visible;
-            }
-            else
-            {
-                MapsDetailPhoto.Source = null;
-                MapsDetailPhoto.Visibility = Visibility.Collapsed;
-            }
-        }
+            MapsDetailPhoto.Source = _mapSelectedPhoto;
+        if (MapsDetailPhotoWrap != null)
+            MapsDetailPhotoWrap.Visibility = _mapSelectedPhoto != null ? Visibility.Visible : Visibility.Collapsed;
+        if (MapsEnlargePhotoButton != null)
+            MapsEnlargePhotoButton.Visibility = _mapSelectedPhoto != null ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void RefreshMapsPhotosButton()
+    private void MapsEnlargePhoto_Click(object sender, RoutedEventArgs e)
     {
-        if (MapsPhotosButton == null) return;
-        if (_mapPhotosDownloading)
+        if (_mapSelectedPhoto == null || _mapSelectedPlace == null) return;
+        var win = new Window
         {
-            MapsPhotosButton.IsEnabled = false;
-            return;
-        }
-        MapsPhotosButton.IsEnabled = true;
-        MapsPhotosButton.Content = LocalMapService.HasPhotoPack
-            ? $"Photos ready ({_mapPhotos?.PhotoCount ?? 0:N0})"
-            : "Download photos (~680 MB)";
-    }
-
-    private async void MapsDownloadPhotos_Click(object sender, RoutedEventArgs e)
-    {
-        if (_mapPhotosDownloading) return;
-        if (LocalMapService.HasPhotoPack)
-        {
-            LocBox.Show($"Photo pack is already downloaded ({_mapPhotos?.PhotoCount ?? 0:N0} photos).\n{LocalMapService.PhotoPackPath}",
-                "Maps - Photos", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        if (LocBox.Show(
-                "Download the optional photo pack (v5.0.0 JPEG format, ~680 MB, 8,200+ place photos)?\n\n" +
-                "Saved to %LOCALAPPDATA%\\AmericasLauncher\\maps\\local_achievements.pak",
-                "Maps - Photo Pack", MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes)
-            return;
-
-        _mapPhotosDownloading = true;
-        MapsPhotosButton.IsEnabled = false;
-        MapsPhotosProgress.Visibility = Visibility.Visible;
-        MapsPhotosProgress.Value = 0;
-        try
-        {
-            var progress = new Progress<(double Fraction, string Status)>(p =>
+            Title = _mapSelectedPlace.Name,
+            Owner = this,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Background = new SolidColorBrush(Color.FromRgb(0x10, 0x0F, 0x16)),
+            Width = 920,
+            Height = 620,
+            Content = new Grid
             {
-                MapsPhotosProgress.Value = p.Fraction * 100.0;
-                MapsPhotosButton.Content = p.Status;
-            });
-            await LocalMapService.DownloadPhotoPackAsync(progress);
-            _mapPhotos?.Dispose();
-            _mapPhotos = LocalMapService.PhotoPackArchive.Open(LocalMapService.PhotoPackPath);
-            if (_mapSelectedPlace != null) OnMapPlaceSelected(_mapSelectedPlace);
-        }
-        catch (Exception ex)
-        {
-            LocBox.Show("Photo pack download failed: " + ex.Message, "Maps - Photos", MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
-        finally
-        {
-            _mapPhotosDownloading = false;
-            MapsPhotosProgress.Visibility = Visibility.Collapsed;
-            RefreshMapsPhotosButton();
-        }
+                Margin = new Thickness(14),
+                Children =
+                {
+                    new Image
+                    {
+                        Source = _mapSelectedPhoto,
+                        Stretch = Stretch.Uniform,
+                    },
+                },
+            },
+        };
+        win.KeyDown += (_, ke) => { if (ke.Key == Key.Escape) win.Close(); };
+        win.ShowDialog();
     }
 
     private void MapsDetailDone_Changed(object sender, RoutedEventArgs e)
@@ -505,7 +576,7 @@ public partial class MainWindow
         var total = _mapDb.Places.Count;
         var done = _mapDb.Completed.Count;
         var pct = total > 0 ? (double)done / total * 100.0 : 0.0;
-        MapsProgressText.Text = $"{done:N0} / {total:N0} ({pct:0.0}%)";
+        MapsProgressText.Text = $"{done:N0} / {total:N0}";
         MapsProgressBar.Value = pct;
     }
 
@@ -530,9 +601,12 @@ public partial class MainWindow
         private Point _lastDrag;
 
         private static readonly Brush OceanBrush = Freeze(new SolidColorBrush(Color.FromRgb(0x2F, 0x90, 0xB0)));
-        private static readonly Brush DoneBrush = Freeze(new SolidColorBrush(Color.FromRgb(0x30, 0xD1, 0x58)));
-        private static readonly Pen PinBorderPen = Freeze(new Pen(new SolidColorBrush(Color.FromArgb(200, 10, 10, 14)), 1.0));
-        private static readonly Pen SelectedPen = Freeze(new Pen(Brushes.White, 2.2));
+        private static readonly Brush DoneBrush = Freeze(new SolidColorBrush(Color.FromRgb(0x9B, 0x6B, 0xFF)));
+        private static readonly Brush PinBadgeBg = Freeze(new SolidColorBrush(Color.FromArgb(235, 0x1A, 0x18, 0x24)));
+        private static readonly Pen PinBorderPen = Freeze(new Pen(new SolidColorBrush(Color.FromArgb(220, 255, 255, 255)), 1.0));
+        private static readonly Pen BadgeBorderPen = Freeze(new Pen(new SolidColorBrush(Color.FromArgb(200, 12, 11, 18)), 1.1));
+        private static readonly Pen SelectedPen = Freeze(new Pen(new SolidColorBrush(Color.FromRgb(0xC4, 0xB5, 0xFD)), 2.5));
+        private static readonly Pen CheckPen = Freeze(new Pen(Brushes.White, 1.4) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round });
         private readonly Dictionary<Color, Brush> _brushCache = new();
 
         public event Action<LocalMapService.MapPlace?>? PlaceSelected;
@@ -731,21 +805,41 @@ public partial class MainWindow
                 }
             }
 
-            // Draw only visible pins.
-            var radius = _metresPerPixel < 3 ? 5.5 : _metresPerPixel < 10 ? 4.5 : 3.5;
+            // Draw only visible pins (real icon sprites when available, otherwise crisp rounded colored badges).
+            var useSprites = _archive != null && _archive.IconCount > 0 && _metresPerPixel < 16.0;
+            var radius = _metresPerPixel < 3 ? 6.0 : _metresPerPixel < 10 ? 5.0 : 3.8;
+            var spriteSize = _metresPerPixel < 3 ? 22.0 : _metresPerPixel < 8 ? 18.0 : 14.0;
             Point? selectedPt = null;
             foreach (var p in _places)
             {
                 var sp = WorldToScreen(p.X, p.Y);
-                if (sp.X < -10 || sp.Y < -10 || sp.X > w + 10 || sp.Y > h + 10) continue;
+                if (sp.X < -16 || sp.Y < -16 || sp.X > w + 16 || sp.Y > h + 16) continue;
 
                 var isDone = _completed.Contains(p.Key);
-                var brush = isDone ? DoneBrush : GetPinBrush(p.Layer);
-                dc.DrawEllipse(brush, PinBorderPen, sp, radius, radius);
+                var sprite = useSprites ? _archive!.GetIcon(p.IconIndex) : null;
+                if (sprite != null)
+                {
+                    var half = spriteSize * 0.5;
+                    var box = new Rect(sp.X - half - 2, sp.Y - half - 2, spriteSize + 4, spriteSize + 4);
+                    dc.DrawRoundedRectangle(PinBadgeBg, isDone ? SelectedPen : BadgeBorderPen, box, 5, 5);
+                    dc.DrawImage(sprite, new Rect(sp.X - half, sp.Y - half, spriteSize, spriteSize));
+                    if (isDone)
+                    {
+                        var tickCenter = new Point(box.Right - 2, box.Top + 2);
+                        dc.DrawEllipse(DoneBrush, PinBorderPen, tickCenter, 5.0, 5.0);
+                        dc.DrawLine(CheckPen, new Point(tickCenter.X - 2.3, tickCenter.Y), new Point(tickCenter.X - 0.6, tickCenter.Y + 1.8));
+                        dc.DrawLine(CheckPen, new Point(tickCenter.X - 0.6, tickCenter.Y + 1.8), new Point(tickCenter.X + 2.4, tickCenter.Y - 1.9));
+                    }
+                }
+                else
+                {
+                    var brush = isDone ? DoneBrush : GetPinBrush(p.Layer);
+                    dc.DrawEllipse(brush, PinBorderPen, sp, radius, radius);
+                }
                 if (p.Key == _selectedKey) selectedPt = sp;
             }
             if (selectedPt is { } sel)
-                dc.DrawEllipse(null, SelectedPen, sel, radius + 3.5, radius + 3.5);
+                dc.DrawEllipse(null, SelectedPen, sel, (useSprites ? spriteSize * 0.5 + 5 : radius + 4.0), (useSprites ? spriteSize * 0.5 + 5 : radius + 4.0));
         }
     }
 }
