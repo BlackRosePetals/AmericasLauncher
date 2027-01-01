@@ -673,6 +673,36 @@ public static class LocalMapService
         catch { }
     }
 
+    public static string FriendlyGroupName(string rawGroup) => rawGroup.Trim() switch
+    {
+        "@m_missions" => "Missions",
+        "@explore" => "Exploration & activities",
+        "@m_heists" => "Robberies & gangs",
+        "@beyond" => "Extras (True 100%)",
+        "@m_secrets" => "Secrets",
+        "@m_services" => "Services & places",
+        var g => g.TrimStart('@').Replace('_', ' '),
+    };
+
+    public static string FriendlyLayerName(string rawLayer) => rawLayer.Trim() switch
+    {
+        "ahol" => "All hands on Leonida",
+        "waink" => "Waink",
+        "kenton" => "Kenton",
+        "jumps" => "Stunt jumps",
+        "bridges" => "Under the bridge",
+        "knife" => "Knife flights",
+        "base" => "BASE jumps",
+        "smash" => "Smash & grab",
+        "stickups" => "Stick-ups",
+        "payday" => "Payday loans",
+        "banks" => "Banks",
+        "gangs" => "Gangs",
+        "strangers" => "Strangers",
+        var l => string.Join(' ', l.Replace('_', ' ').Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select(w => char.ToUpperInvariant(w[0]) + w[1..])),
+    };
+
     public static MapDatabase LoadDatabase(string? languageCode = null)
     {
         var preferred = ResolveNamesFileName(languageCode);

@@ -70,16 +70,19 @@ public partial class MainWindow
         {
             var prevId = (MapsRunnerComboBox.SelectedItem as MapsRunnerOption)?.Id;
             MapsRunnerComboBox.Items.Clear();
-            MapsRunnerComboBox.Items.Add(new MapsRunnerOption("", "Manual (offline)", null));
+            MapsRunnerComboBox.Items.Add(new MapsRunnerOption("", "Local (offline)", null));
 
+            var installedWithMod = LocalInteractiveInstalledRunners();
             foreach (var id in CarSutraRunnerIds)
             {
                 var modsDir = WorldSmithModsFolder(id);
                 if (string.IsNullOrWhiteSpace(modsDir)) continue;
-                var parent = Path.GetDirectoryName(modsDir);
-                if (string.IsNullOrWhiteSpace(parent) || !Directory.Exists(parent)) continue;
-                var name = WorldSmithRunnerName(id);
-                MapsRunnerComboBox.Items.Add(new MapsRunnerOption(id, name, modsDir));
+                var hasMod = installedWithMod.Contains(id)
+                             || File.Exists(Path.Combine(modsDir, "Local-interactives", "local_achievements.txt"))
+                             || File.Exists(Path.Combine(modsDir, "local-achievements", "local_achievements.txt"))
+                             || File.Exists(Path.Combine(modsDir, "local-achievements", "ticks.txt"));
+                if (!hasMod) continue;
+                MapsRunnerComboBox.Items.Add(new MapsRunnerOption(id, WorldSmithRunnerName(id), modsDir));
             }
 
             var toSelect = MapsRunnerComboBox.Items.Cast<MapsRunnerOption>()
@@ -304,7 +307,7 @@ public partial class MainWindow
     private IEnumerable<CheckBox> EnumerateMapLayerCheckBoxes()
     {
         foreach (var border in MapsLayersPanel.Children.OfType<Border>())
-            if (border.Child is Expander exp && exp.Content is StackPanel inner)
+            if (border.Child is StackPanel card && card.Children.Count >= 2 && card.Children[1] is StackPanel inner)
                 foreach (var cb in inner.Children.OfType<CheckBox>())
                     yield return cb;
     }
@@ -314,18 +317,27 @@ public partial class MainWindow
         MapsLayersPanel.Children.Clear();
         if (_mapDb == null) return;
 
-        var groupCardBg = new SolidColorBrush(Color.FromRgb(0x21, 0x1F, 0x2D));
-        var groupCardBorder = new SolidColorBrush(Color.FromRgb(0x31, 0x2C, 0x44));
+        var groupCardBg = new SolidColorBrush(Color.FromRgb(0x20, 0x1E, 0x2B));
+        var groupCardBorder = new SolidColorBrush(Color.FromRgb(0x32, 0x2D, 0x45));
         var countBrush = new SolidColorBrush(Color.FromRgb(0xA7, 0x8B, 0xFA));
+        var chevronBrush = new SolidColorBrush(Color.FromRgb(0x9A, 0x96, 0xAB));
+        var labelBrush = new SolidColorBrush(Color.FromRgb(0xE0, 0xDC, 0xEF));
 
-        foreach (var grp in _mapDb.Layers.GroupBy(l => l.Group).OrderBy(g => g.Key))
+        foreach (var grp in _mapDb.Layers.GroupBy(l => l.Group)
+                     .OrderBy(g => LocalMapService.FriendlyGroupName(g.Key)))
         {
-            var inner = new StackPanel { Margin = new Thickness(6, 4, 4, 6) };
             var groupPlaces = _mapDb.Places.Where(p => p.Group == grp.Key).ToList();
             var groupDone = groupPlaces.Count(p => _mapDb.Completed.Contains(p.Key));
             var groupTotal = grp.Sum(l => l.Count);
+            var friendlyGroup = LocalMapService.FriendlyGroupName(grp.Key);
 
-            foreach (var layer in grp)
+            var inner = new StackPanel
+            {
+                Margin = new Thickness(10, 2, 8, 8),
+                Visibility = Visibility.Collapsed,
+            };
+
+            foreach (var layer in grp.OrderByDescending(l => l.Count))
             {
                 var row = new StackPanel { Orientation = Orientation.Horizontal };
                 var sprite = _mapArchive?.GetIcon(layer.IconIndex);
@@ -348,18 +360,18 @@ public partial class MainWindow
                         Height = 9,
                         CornerRadius = new CornerRadius(5),
                         Background = new SolidColorBrush(layer.Accent),
-                        Margin = new Thickness(2, 0, 8, 0),
+                        Margin = new Thickness(3, 0, 9, 0),
                         VerticalAlignment = VerticalAlignment.Center,
                     });
                 }
                 var layerDone = groupPlaces.Count(p => p.Layer == layer.Name && _mapDb.Completed.Contains(p.Key));
+                var friendlyLayer = LocalMapService.FriendlyLayerName(layer.Name);
                 row.Children.Add(new TextBlock
                 {
-                    Text = layerDone > 0 ? $"{layer.Name} ({layerDone}/{layer.Count})" : $"{layer.Name} ({layer.Count})",
+                    Text = layerDone > 0 ? $"{friendlyLayer} ({layerDone}/{layer.Count})" : $"{friendlyLayer} ({layer.Count})",
                     FontSize = 11.5,
-                    Foreground = new SolidColorBrush(Color.FromRgb(0xDC, 0xD8, 0xEC)),
+                    Foreground = labelBrush,
                     TextTrimming = TextTrimming.CharacterEllipsis,
-                    MaxWidth = 165,
                     VerticalAlignment = VerticalAlignment.Center,
                 });
 
@@ -368,55 +380,82 @@ public partial class MainWindow
                     Content = row,
                     IsChecked = _mapEnabledLayers.Contains(layer.Name),
                     Tag = layer.Name,
-                    Margin = new Thickness(0, 0, 0, 4),
-                    ToolTip = $"{layer.Group} — {layer.Name}",
+                    Margin = new Thickness(0, 0, 0, 5),
+                    ToolTip = $"{friendlyGroup} — {friendlyLayer}",
                 };
                 cb.Checked += (_, _) => { _mapEnabledLayers.Add(layer.Name); ApplyMapFilters(); };
                 cb.Unchecked += (_, _) => { _mapEnabledLayers.Remove(layer.Name); ApplyMapFilters(); };
                 inner.Children.Add(cb);
             }
 
-            var headerGrid = new Grid { HorizontalAlignment = HorizontalAlignment.Stretch, Width = 195 };
-            headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            headerGrid.Children.Add(new TextBlock
+            // Custom clean header row (no double border, no clipped counts)
+            var chevron = new TextBlock
             {
-                Text = grp.Key,
+                Text = "\uE76C",
+                FontFamily = (FontFamily)FindResource("Font.Icon"),
+                FontSize = 10,
+                Foreground = chevronBrush,
+                Margin = new Thickness(0, 0, 8, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            var titleTb = new TextBlock
+            {
+                Text = friendlyGroup,
                 FontSize = 12,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = Brushes.White,
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 VerticalAlignment = VerticalAlignment.Center,
-            });
+            };
             var cntTb = new TextBlock
             {
                 Text = $"{groupDone} / {groupTotal}",
                 FontSize = 11,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = countBrush,
-                Margin = new Thickness(6, 0, 0, 0),
+                Margin = new Thickness(8, 0, 0, 0),
                 VerticalAlignment = VerticalAlignment.Center,
             };
-            Grid.SetColumn(cntTb, 1);
+
+            var headerGrid = new Grid();
+            headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            Grid.SetColumn(chevron, 0);
+            Grid.SetColumn(titleTb, 1);
+            Grid.SetColumn(cntTb, 2);
+            headerGrid.Children.Add(chevron);
+            headerGrid.Children.Add(titleTb);
             headerGrid.Children.Add(cntTb);
 
-            var exp = new Expander
+            var headerBtn = new Button
             {
-                Header = headerGrid,
-                Content = inner,
-                IsExpanded = false,
-                Margin = new Thickness(0, 0, 0, 0),
-                Padding = new Thickness(4, 3, 4, 3),
-                Foreground = Brushes.White,
+                Content = headerGrid,
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                Padding = new Thickness(10, 9, 10, 9),
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                Cursor = Cursors.Hand,
             };
+            headerBtn.Click += (_, _) =>
+            {
+                var open = inner.Visibility != Visibility.Visible;
+                inner.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+                chevron.Text = open ? "\uE70D" : "\uE76C";
+            };
+
+            var card = new StackPanel();
+            card.Children.Add(headerBtn);
+            card.Children.Add(inner);
+
             MapsLayersPanel.Children.Add(new Border
             {
                 Background = groupCardBg,
                 BorderBrush = groupCardBorder,
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(8),
+                CornerRadius = new CornerRadius(9),
                 Margin = new Thickness(0, 0, 0, 6),
-                Child = exp,
+                Child = card,
             });
         }
     }
@@ -462,7 +501,7 @@ public partial class MainWindow
                             Children =
                             {
                                 new TextBlock { Text = place.Name, FontSize = 11.5, FontWeight = FontWeights.Medium, Foreground = ThemeBrushes.Get("Text.Body"), TextTrimming = TextTrimming.CharacterEllipsis },
-                                new TextBlock { Text = $"{place.Group} · {place.Layer}", FontSize = 10, Foreground = ThemeBrushes.Get("Text.Muted"), TextTrimming = TextTrimming.CharacterEllipsis },
+                                new TextBlock { Text = $"{LocalMapService.FriendlyGroupName(place.Group)} · {LocalMapService.FriendlyLayerName(place.Layer)}", FontSize = 10, Foreground = ThemeBrushes.Get("Text.Muted"), TextTrimming = TextTrimming.CharacterEllipsis },
                             },
                         },
                     };
@@ -569,7 +608,7 @@ public partial class MainWindow
         }
         MapsDetailPanel.Visibility = Visibility.Visible;
         MapsDetailTitle.Text = place.Name;
-        MapsDetailCategory.Text = $"{place.Group} · {place.Layer}";
+        MapsDetailCategory.Text = $"{LocalMapService.FriendlyGroupName(place.Group)} · {LocalMapService.FriendlyLayerName(place.Layer)}";
         MapsDetailDesc.Text = string.IsNullOrWhiteSpace(place.Description) ? "No description available." : place.Description;
         MapsDetailCoords.Text = $"X: {place.X:0.0}  ·  Y: {place.Y:0.0}  ·  Z: {place.Z:0.0}";
 
