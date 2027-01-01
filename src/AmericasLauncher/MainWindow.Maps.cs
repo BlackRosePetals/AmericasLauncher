@@ -317,11 +317,15 @@ public partial class MainWindow
         MapsLayersPanel.Children.Clear();
         if (_mapDb == null) return;
 
-        var groupCardBg = new SolidColorBrush(Color.FromRgb(0x20, 0x1E, 0x2B));
-        var groupCardBorder = new SolidColorBrush(Color.FromRgb(0x32, 0x2D, 0x45));
+        var groupCardBg = new SolidColorBrush(Color.FromRgb(0x1F, 0x1D, 0x2B));
+        var groupCardBorder = new SolidColorBrush(Color.FromRgb(0x34, 0x2E, 0x48));
         var countBrush = new SolidColorBrush(Color.FromRgb(0xA7, 0x8B, 0xFA));
+        var countBg = new SolidColorBrush(Color.FromRgb(0x2A, 0x24, 0x3D));
+        var iconBg = new SolidColorBrush(Color.FromRgb(0x16, 0x14, 0x20));
+        var trackBrush = new SolidColorBrush(Color.FromRgb(0x2A, 0x26, 0x3A));
+        var fillBrush = new SolidColorBrush(Color.FromRgb(0x9B, 0x6B, 0xFF));
         var chevronBrush = new SolidColorBrush(Color.FromRgb(0x9A, 0x96, 0xAB));
-        var labelBrush = new SolidColorBrush(Color.FromRgb(0xE0, 0xDC, 0xEF));
+        var labelBrush = new SolidColorBrush(Color.FromRgb(0xE6, 0xE2, 0xF5));
 
         foreach (var grp in _mapDb.Layers.GroupBy(l => l.Group)
                      .OrderBy(g => LocalMapService.FriendlyGroupName(g.Key)))
@@ -329,58 +333,95 @@ public partial class MainWindow
             var groupPlaces = _mapDb.Places.Where(p => p.Group == grp.Key).ToList();
             var groupDone = groupPlaces.Count(p => _mapDb.Completed.Contains(p.Key));
             var groupTotal = grp.Sum(l => l.Count);
+            var groupPct = groupTotal > 0 ? Math.Clamp((double)groupDone / groupTotal * 100.0, 0, 100) : 0;
             var friendlyGroup = LocalMapService.FriendlyGroupName(grp.Key);
 
             var inner = new StackPanel
             {
-                Margin = new Thickness(10, 2, 8, 8),
+                Margin = new Thickness(10, 4, 10, 9),
                 Visibility = Visibility.Collapsed,
             };
 
             foreach (var layer in grp.OrderByDescending(l => l.Count))
             {
-                var row = new StackPanel { Orientation = Orientation.Horizontal };
+                var layerDone = groupPlaces.Count(p => p.Layer == layer.Name && _mapDb.Completed.Contains(p.Key));
+                var friendlyLayer = LocalMapService.FriendlyLayerName(layer.Name);
+
+                var rowGrid = new Grid { Width = 248 };
+                rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
                 var sprite = _mapArchive?.GetIcon(layer.IconIndex);
+                FrameworkElement iconEl;
                 if (sprite != null)
                 {
-                    row.Children.Add(new Image
+                    iconEl = new Border
                     {
-                        Source = sprite,
-                        Width = 15,
-                        Height = 15,
-                        Margin = new Thickness(0, 0, 7, 0),
+                        Width = 22,
+                        Height = 22,
+                        CornerRadius = new CornerRadius(6),
+                        Background = iconBg,
+                        BorderBrush = groupCardBorder,
+                        BorderThickness = new Thickness(1),
+                        Margin = new Thickness(0, 0, 8, 0),
                         VerticalAlignment = VerticalAlignment.Center,
-                    });
+                        Child = new Image
+                        {
+                            Source = sprite,
+                            Width = 17,
+                            Height = 17,
+                            Stretch = Stretch.Uniform,
+                            HorizontalAlignment = HorizontalAlignment.Center,
+                            VerticalAlignment = VerticalAlignment.Center,
+                        },
+                    };
                 }
                 else
                 {
-                    row.Children.Add(new Border
+                    iconEl = new Border
                     {
-                        Width = 9,
-                        Height = 9,
-                        CornerRadius = new CornerRadius(5),
+                        Width = 11,
+                        Height = 11,
+                        CornerRadius = new CornerRadius(6),
                         Background = new SolidColorBrush(layer.Accent),
-                        Margin = new Thickness(3, 0, 9, 0),
+                        Margin = new Thickness(5, 0, 14, 0),
                         VerticalAlignment = VerticalAlignment.Center,
-                    });
+                    };
                 }
-                var layerDone = groupPlaces.Count(p => p.Layer == layer.Name && _mapDb.Completed.Contains(p.Key));
-                var friendlyLayer = LocalMapService.FriendlyLayerName(layer.Name);
-                row.Children.Add(new TextBlock
+                Grid.SetColumn(iconEl, 0);
+                rowGrid.Children.Add(iconEl);
+
+                var nameTb = new TextBlock
                 {
-                    Text = layerDone > 0 ? $"{friendlyLayer} ({layerDone}/{layer.Count})" : $"{friendlyLayer} ({layer.Count})",
-                    FontSize = 11.5,
+                    Text = friendlyLayer,
+                    FontSize = 12,
                     Foreground = labelBrush,
                     TextTrimming = TextTrimming.CharacterEllipsis,
                     VerticalAlignment = VerticalAlignment.Center,
-                });
+                };
+                Grid.SetColumn(nameTb, 1);
+                rowGrid.Children.Add(nameTb);
+
+                var layerCnt = new TextBlock
+                {
+                    Text = layerDone > 0 ? $"{layerDone}/{layer.Count}" : $"{layer.Count}",
+                    FontSize = 11,
+                    FontWeight = layerDone > 0 ? FontWeights.SemiBold : FontWeights.Normal,
+                    Foreground = layerDone > 0 ? countBrush : chevronBrush,
+                    Margin = new Thickness(8, 0, 0, 0),
+                    VerticalAlignment = VerticalAlignment.Center,
+                };
+                Grid.SetColumn(layerCnt, 2);
+                rowGrid.Children.Add(layerCnt);
 
                 var cb = new CheckBox
                 {
-                    Content = row,
+                    Content = rowGrid,
                     IsChecked = _mapEnabledLayers.Contains(layer.Name),
                     Tag = layer.Name,
-                    Margin = new Thickness(0, 0, 0, 5),
+                    Margin = new Thickness(0, 0, 0, 6),
+                    VerticalContentAlignment = VerticalAlignment.Center,
                     ToolTip = $"{friendlyGroup} — {friendlyLayer}",
                 };
                 cb.Checked += (_, _) => { _mapEnabledLayers.Add(layer.Name); ApplyMapFilters(); };
@@ -388,33 +429,39 @@ public partial class MainWindow
                 inner.Children.Add(cb);
             }
 
-            // Custom clean header row (no double border, no clipped counts)
+            // Custom modern group card header with progress bar underneath
             var chevron = new TextBlock
             {
                 Text = "\uE76C",
                 FontFamily = (FontFamily)FindResource("Font.Icon"),
                 FontSize = 10,
                 Foreground = chevronBrush,
-                Margin = new Thickness(0, 0, 8, 0),
+                Margin = new Thickness(0, 0, 9, 0),
                 VerticalAlignment = VerticalAlignment.Center,
             };
             var titleTb = new TextBlock
             {
                 Text = friendlyGroup,
-                FontSize = 12,
+                FontSize = 12.5,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = Brushes.White,
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 VerticalAlignment = VerticalAlignment.Center,
             };
-            var cntTb = new TextBlock
+            var cntPill = new Border
             {
-                Text = $"{groupDone} / {groupTotal}",
-                FontSize = 11,
-                FontWeight = FontWeights.SemiBold,
-                Foreground = countBrush,
+                Background = countBg,
+                CornerRadius = new CornerRadius(6),
+                Padding = new Thickness(7, 2, 7, 2),
                 Margin = new Thickness(8, 0, 0, 0),
                 VerticalAlignment = VerticalAlignment.Center,
+                Child = new TextBlock
+                {
+                    Text = $"{groupDone} / {groupTotal}",
+                    FontSize = 11,
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = countBrush,
+                },
             };
 
             var headerGrid = new Grid();
@@ -423,16 +470,32 @@ public partial class MainWindow
             headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             Grid.SetColumn(chevron, 0);
             Grid.SetColumn(titleTb, 1);
-            Grid.SetColumn(cntTb, 2);
+            Grid.SetColumn(cntPill, 2);
             headerGrid.Children.Add(chevron);
             headerGrid.Children.Add(titleTb);
-            headerGrid.Children.Add(cntTb);
+            headerGrid.Children.Add(cntPill);
+
+            var miniBar = new ProgressBar
+            {
+                Height = 3,
+                Minimum = 0,
+                Maximum = 100,
+                Value = groupPct,
+                Foreground = fillBrush,
+                Background = trackBrush,
+                BorderThickness = new Thickness(0),
+                Margin = new Thickness(0, 7, 0, 0),
+            };
+
+            var headerStack = new StackPanel();
+            headerStack.Children.Add(headerGrid);
+            headerStack.Children.Add(miniBar);
 
             var headerBtn = new Button
             {
-                Content = headerGrid,
+                Content = headerStack,
                 HorizontalContentAlignment = HorizontalAlignment.Stretch,
-                Padding = new Thickness(10, 9, 10, 9),
+                Padding = new Thickness(11, 10, 11, 9),
                 Background = Brushes.Transparent,
                 BorderThickness = new Thickness(0),
                 Cursor = Cursors.Hand,
@@ -453,8 +516,8 @@ public partial class MainWindow
                 Background = groupCardBg,
                 BorderBrush = groupCardBorder,
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(9),
-                Margin = new Thickness(0, 0, 0, 6),
+                CornerRadius = new CornerRadius(10),
+                Margin = new Thickness(0, 0, 0, 7),
                 Child = card,
             });
         }

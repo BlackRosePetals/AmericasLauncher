@@ -3036,18 +3036,25 @@
                                         <TextBlock Text="Places found" FontSize="11" Foreground="#9A96AB" HorizontalAlignment="Right"/>
                                     </StackPanel>
                                     <StackPanel>
-                                        <WrapPanel VerticalAlignment="Center">
-                                            <TextBlock Text="Map of Leonida" FontSize="22" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                                            <ComboBox x:Name="MapsRunnerComboBox" Width="185" Height="28" Margin="0,1,10,0" VerticalAlignment="Center"
-                                                      FontSize="12" Style="{StaticResource ModernComboBox}"
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="Map of Leonida" FontSize="22" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                            <ComboBox x:Name="MapsRunnerComboBox" MinWidth="175" MinHeight="34" Padding="10,4" Margin="0,0,10,0"
+                                                      VerticalAlignment="Center" VerticalContentAlignment="Center"
+                                                      FontSize="12.5" FontWeight="Medium" Style="{StaticResource ModernComboBox}"
                                                       ToolTip="Select Local (offline) or a runner that has Local-Interactive installed"
                                                       SelectionChanged="MapsRunnerComboBox_SelectionChanged"/>
-                                            <TextBlock Text="Install &amp; play the mod on a runner to sync progress" FontSize="11" Foreground="#9A96AB" VerticalAlignment="Center" Margin="0,1,8,0"/>
-                                            <Button Content="Install mod" Padding="10,4" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"
-                                                    Background="#9B6BFF" Foreground="White" BorderThickness="0" Cursor="Hand"
-                                                    Click="MapsOpenModPage_Click" ToolTip="Open Local-Interactive on the Mods page to install it and play with it on a runner"/>
+                                        </StackPanel>
+                                        <WrapPanel VerticalAlignment="Center" Margin="0,4,0,0">
+                                            <TextBlock x:Name="MapsHeaderSubtitle" Text="Collectibles, places, animals and vehicles. Nothing is sent anywhere." FontSize="11.5" Foreground="#9A96AB" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                            <Border Background="#1E1C28" BorderBrush="#352F4A" BorderThickness="1" CornerRadius="8" Padding="8,3" VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="Install &amp; play the mod on a runner to sync progress" FontSize="10.5" Foreground="#B4B0C7" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                    <Button Content="Install mod" Padding="9,2" FontSize="10.5" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                            Background="#9B6BFF" Foreground="White" BorderThickness="0" Cursor="Hand"
+                                                            Click="MapsOpenModPage_Click" ToolTip="Open Local-Interactive on the Mods page to install it and play with it on a runner"/>
+                                                </StackPanel>
+                                            </Border>
                                         </WrapPanel>
-                                        <TextBlock x:Name="MapsHeaderSubtitle" Text="Collectibles, places, animals and vehicles. Nothing is sent anywhere." FontSize="11.5" Foreground="#9A96AB" Margin="0,2,0,0"/>
                                     </StackPanel>
                                 </DockPanel>
                                 <ProgressBar x:Name="MapsProgressBar" Height="4" Minimum="0" Maximum="100" Foreground="#9B6BFF" Background="#262333" BorderThickness="0" Margin="0,8,0,0"/>
@@ -3077,7 +3084,7 @@
                             <!-- Main split: Sidebar + Map viewport -->
                             <Grid Grid.Row="2">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="262"/>
+                                    <ColumnDefinition Width="318"/>
                                     <ColumnDefinition Width="12"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
