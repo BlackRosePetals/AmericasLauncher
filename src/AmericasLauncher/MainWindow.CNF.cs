@@ -653,6 +653,8 @@ public partial class MainWindow
             log($"Installed release {tag} into {dir}.");
             QuickSetupCnfConfiguring();
             EndQuickSetupCnf(await CnfConfigureAsync());
+            if (CnfActive == CnfRunner.Original && File.Exists(Path.Combine(realDir, "bin", "cnf.exe")))
+                _ = Dispatcher.BeginInvoke(() => OfferCnfV2SaveImportOnFirstInstall(realDir, log));
         }
         catch (Exception ex)
         {
