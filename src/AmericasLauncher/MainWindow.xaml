@@ -599,8 +599,12 @@
                         </RadioButton>
                         <RadioButton x:Name="MapsNavButton" GroupName="Nav"
                                      Style="{StaticResource NavRadioStyle}" HorizontalContentAlignment="Stretch"
+                                     IsEnabled="False" Opacity="0.62" ToolTip="Coming soon"
                                      Checked="Nav_Checked">
                             <DockPanel>
+                                <Border DockPanel.Dock="Right" Background="{DynamicResource Badge.InfoSurface}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Soon" FontSize="{StaticResource Type.Caption}" FontWeight="SemiBold" Foreground="{DynamicResource Badge.InfoText}"/>
+                                </Border>
                                 <TextBlock Style="{StaticResource NavIcon}" Margin="0" HorizontalAlignment="Left" Text="&#xE707;"/>
                                 <TextBlock Text="Maps" Margin="12,0,0,0" VerticalAlignment="Center"/>
                             </DockPanel>
