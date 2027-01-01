@@ -231,7 +231,7 @@ internal static partial class StorageChecks
         var source = f.At("import");
         var file = f.Put(Path.Combine(source, "series-x.cmd"));
         var target = f.At("CNF-Larp");
-        var selected = f.At("runners", "CNF-Larp");
+        var selected = f.At("runners", "cnf");
         var sharedSource = Directory.CreateDirectory(f.At("shared", "import")).FullName;
         var plan = f.Storage.PlanOriginalCnfRename(source)!;
         Check(plan.Destination == target && File.Exists(file) && !Directory.Exists(target), "CNF rename planning only derives the sibling");
