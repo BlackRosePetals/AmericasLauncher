@@ -4699,7 +4699,7 @@
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
                                                 <TextBlock Text="Play as side characters in place of Lucia or Jason with an in-game F5 menu. Standalone DLL mod (~760 MB) installed directly into the runner's mods folder — does not require VISE." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
-                                                <TextBlock Text="Works with: runners that support mods/*.dll" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                                <TextBlock Text="Works with: Darner, VIctory - Bogdy, Vodka, Vodka-RDNA, Vodka Continued, Larpcity (Community), Larp More Better, Larp-AMD, Tequila, WingVIn, Suspect" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         <Border x:Name="ModDetailShowMeTheLogos" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">
@@ -4756,7 +4756,7 @@
                                                 <Border Height="1" Background="{DynamicResource Border.Divider}" Margin="0,14,0,16"/>
                                                 <TextBlock Text="About" Style="{StaticResource CardHeading}"/>
                                                 <TextBlock Text="Evail's DriveHUD adds a sleek speedometer and GPS HUD with four styles, world turn arrows, a key panel, and an F3 settings menu. Standalone DLL mod (drivehud.dll) installed directly into the runner's mods folder — does not require VISE." TextWrapping="Wrap" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" LineHeight="21" MaxWidth="640" HorizontalAlignment="Left" Margin="0,8,0,0"/>
-                                                <TextBlock Text="Works with: runners that support mods/*.dll" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                                <TextBlock Text="Works with: Darner, VIctory - Bogdy, Vodka, Vodka-RDNA, Vodka Continued, Larpcity (Community), Larp More Better, Larp-AMD, Tequila, WingVIn, Suspect" FontSize="{StaticResource Type.Body}" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         <Border x:Name="ModDetailNoHonor" Visibility="Collapsed" Padding="24,22,24,22" BorderBrush="{DynamicResource Border.Divider}" BorderThickness="0">

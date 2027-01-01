@@ -129,19 +129,44 @@ public partial class MainWindow
 
     private bool IsViseBatchMod(BatchModSpec spec) => spec.Kind is BatchModKind.ViseAsi or BatchModKind.ViseZip;
 
+    private static string BatchViseTargetKey(ViseTarget t) => t.Label switch
+    {
+        null => t.Runner.Id,
+        var l => $"{t.Runner.Id}-{l.ToLowerInvariant().Replace(" ", "-").Replace("(", "").Replace(")", "")}",
+    };
+
+    /// <summary>
+    /// All VISE-ready plugin targets including WingVIn's built-in VISE, with unique keys
+    /// so Suspect Classic / Suspect Native and Bogdy AMD / Bogdy NVIDIA never collide.
+    /// </summary>
+    private List<(string Key, string Name, string Dir)> BatchViseTargets()
+    {
+        var list = ViseInstalledRows()
+            .Select(r => (BatchViseTargetKey(r.T), r.T.DisplayName, r.Dir))
+            .ToList();
+
+        var wingDir = WingVInService.IsInstalled && !string.IsNullOrWhiteSpace(WingVInService.ExePath)
+            ? Path.GetDirectoryName(WingVInService.ExePath)
+            : null;
+        if (!string.IsNullOrWhiteSpace(wingDir) && Directory.Exists(wingDir))
+            list.Add((RunnerIds.WingVIn, "WingVIn (Built-in)", wingDir));
+
+        return list;
+    }
+
     private List<(string Id, string Name, string Dir)> BatchInstalledEntries(BatchModSpec spec)
     {
         var rec = BatchRecord(spec);
         var list = new List<(string, string, string)>();
         if (IsViseBatchMod(spec))
         {
-            foreach (var (t, dir) in ViseInstalledRows())
+            foreach (var (key, name, dir) in BatchViseTargets())
             {
                 var hasFile = spec.Kind == BatchModKind.ViseAsi
                     ? File.Exists(Path.Combine(dir, "plugins", spec.TargetFile))
-                    : LoadBatchManifest(spec.Key, t.Runner.Id).Any(File.Exists);
-                if (hasFile || rec.ContainsKey(t.Runner.Id))
-                    list.Add((t.Runner.Id, t.Runner.Title, dir));
+                    : LoadBatchManifest(spec.Key, key).Any(File.Exists);
+                if (hasFile || rec.ContainsKey(key))
+                    list.Add((key, name, dir));
             }
         }
         else
@@ -181,7 +206,7 @@ public partial class MainWindow
         delete.IsEnabled = !busy && installed.Count > 0;
 
         status.Text = installed.Count == 0
-            ? (IsViseBatchMod(spec) && ViseInstalledRows().Count == 0
+            ? (IsViseBatchMod(spec) && BatchViseTargets().Count == 0
                 ? $"Requires VISE. Install VISE first, then click Install."
                 : "Not installed for any runner.")
             : "Installed for: " + string.Join(", ", installed.Select(i =>
@@ -281,15 +306,14 @@ public partial class MainWindow
             List<(string Id, string Name, string Dir)> targets;
             if (IsViseBatchMod(spec))
             {
-                var viseRows = ViseInstalledRows();
-                if (viseRows.Count == 0)
+                targets = BatchViseTargets();
+                if (targets.Count == 0)
                 {
                     LocBox.Show(
                         $"{spec.Title} is a VISE mod, and VISE is not installed in any runner. Install VISE first from the VISE card on the Mods page.",
                         spec.Title, MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
-                targets = viseRows.Select(r => (r.T.Runner.Id, r.T.Runner.Title, r.Dir)).ToList();
             }
             else
             {
