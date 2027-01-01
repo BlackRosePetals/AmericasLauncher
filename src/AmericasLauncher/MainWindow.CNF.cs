@@ -230,20 +230,22 @@ public partial class MainWindow
         return doc.RootElement.Clone();
     }
 
-    /// <summary>The larp.zip of a release (else the first zip); "" when there is none.</summary>
+    /// <summary>The larp.zip, first .7z, or first .zip of a release; "" when there is none.</summary>
     private static string CnfAssetUrl(System.Text.Json.JsonElement release)
     {
         if (!release.TryGetProperty("assets", out var assets) || assets.ValueKind != System.Text.Json.JsonValueKind.Array) return "";
-        var fallback = "";
+        var fallback7z = "";
+        var fallbackZip = "";
         foreach (var asset in assets.EnumerateArray())
         {
             var name = JsonText(asset, "name");
             var url = JsonText(asset, "browser_download_url");
-            if (!name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) continue;
+            if (string.IsNullOrWhiteSpace(url)) continue;
             if (string.Equals(name, CnfZipName, StringComparison.OrdinalIgnoreCase)) return url;
-            if (fallback.Length == 0) fallback = url;
+            if (name.EndsWith(".7z", StringComparison.OrdinalIgnoreCase) && fallback7z.Length == 0) fallback7z = url;
+            else if (name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) && fallbackZip.Length == 0) fallbackZip = url;
         }
-        return fallback;
+        return fallback7z.Length > 0 ? fallback7z : fallbackZip;
     }
 
     /// <summary>Reads the release tag and download links without changing the active CNF panel.</summary>
@@ -616,18 +618,20 @@ public partial class MainWindow
             return false;
         }
         _cnfRecoveryRequired = false;
-        var zipPath = Path.Combine(Path.GetTempPath(), "cnf-" + Guid.NewGuid().ToString("N") + ".zip");
+        var is7z = url.Split('?', 2)[0].EndsWith(".7z", StringComparison.OrdinalIgnoreCase);
+        var assetName = is7z ? Path.GetFileName(url.Split('?', 2)[0]) : CnfZipName;
+        var zipPath = Path.Combine(Path.GetTempPath(), "cnf-" + Guid.NewGuid().ToString("N") + (is7z ? ".7z" : ".zip"));
         var gimzzy = CnfActive == CnfRunner.Gimzzy;
         var dir = CnfFolderPath;
         var log = _runnerLogs.WriterFor(RunnerRegistry.CnfId(CnfActive));
         _cnfReleases.Invalidate(CnfActive);
         _cnfBusy = true;
-        _cnfNote = "Downloading larp.zip...";
+        _cnfNote = $"Downloading {assetName}...";
         UpdateCnfState();
         try
         {
             // Progress<T> brings the text back to the window's thread; the download itself runs outside it.
-            IProgress<string> shown = new Progress<string>(ShowCnfDownload);
+            IProgress<string> shown = new Progress<string>(p => ShowCnfNote(Localizer.T($"Downloading {assetName}...") + " " + (Localizer.RightToLeft ? DownloadProgress.KeepLeftToRight(p) : p)));
             var progress = new DownloadProgress(shown.Report);
             await Task.Run(() => ReleaseDownload.DownloadAsync(DownloadHttp, url, zipPath, progress.Report));
             ShowCnfNote(Localizer.T("Checking the download..."));
@@ -635,8 +639,11 @@ public partial class MainWindow
             // A linked runner folder is updated where it leads.
             var realDir = RunnerPackage.ResolveLinks(dir);
             ShowCnfNote(Localizer.T("Unpacking..."));
-            await Task.Run(() => RunnerPackage.Install(zipPath, realDir, "bin/larp.exe", CnfIsKeptFile,
-                gimzzy ? GimzzyRedirectDataFolder : null));
+            if (is7z)
+                await Task.Run(() => ExtractCnf7z(zipPath, realDir, CnfIsKeptFile));
+            else
+                await Task.Run(() => RunnerPackage.Install(zipPath, realDir, "bin/larp.exe", CnfIsKeptFile,
+                    gimzzy ? GimzzyRedirectDataFolder : null));
             CnfActiveTag = tag;
             _configService.Save(_config);
             _cnfNote = null;
@@ -659,6 +666,63 @@ public partial class MainWindow
             UpdateCnfState();
         }
         return installed;
+    }
+
+    /// <summary>Extracts a .7z CNF release using 7-Zip if installed, otherwise built-in Windows tar.exe (libarchive).</summary>
+    private static void ExtractCnf7z(string archivePath, string destDir, Func<string, bool> keep)
+    {
+        var tmp = Path.Combine(Path.GetTempPath(), "cnf-7z-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tmp);
+        try
+        {
+            var sevenZip = new[] { @"C:\Program Files\7-Zip\7z.exe", @"C:\Program Files (x86)\7-Zip\7z.exe" }
+                .FirstOrDefault(File.Exists);
+            ProcessStartInfo psi;
+            if (sevenZip != null)
+            {
+                psi = new ProcessStartInfo(sevenZip, $"x \"{archivePath}\" -o\"{tmp}\" -y")
+                {
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardError = true,
+                };
+            }
+            else
+            {
+                psi = new ProcessStartInfo("tar.exe", $"-xf \"{archivePath}\" -C \"{tmp}\"")
+                {
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardError = true,
+                };
+            }
+            using var proc = Process.Start(psi) ?? throw new InvalidOperationException("Could not start archive extractor.");
+            var stderr = proc.StandardError.ReadToEnd();
+            proc.WaitForExit();
+            if (proc.ExitCode != 0)
+                throw new InvalidOperationException($"Could not extract .7z archive (exit {proc.ExitCode}): {stderr.Trim()}");
+
+            // Unwrap single top-level directory (e.g. cnf-ee424ca0e9\).
+            var srcRoot = tmp;
+            var entries = Directory.GetFileSystemEntries(tmp);
+            if (entries.Length == 1 && Directory.Exists(entries[0]))
+                srcRoot = entries[0];
+
+            Directory.CreateDirectory(destDir);
+            foreach (var srcFile in Directory.EnumerateFiles(srcRoot, "*", SearchOption.AllDirectories))
+            {
+                var rel = Path.GetRelativePath(srcRoot, srcFile);
+                var destFile = Path.Combine(destDir, rel);
+                if (File.Exists(destFile) && keep(rel.Replace('\\', '/')))
+                    continue;
+                Directory.CreateDirectory(Path.GetDirectoryName(destFile)!);
+                File.Copy(srcFile, destFile, overwrite: true);
+            }
+        }
+        finally
+        {
+            try { if (Directory.Exists(tmp)) Directory.Delete(tmp, recursive: true); } catch { }
+        }
     }
 
     /// <summary>The status line during an install. Only the text changes, so the rest of the page is not worked out again.</summary>
