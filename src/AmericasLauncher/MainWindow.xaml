@@ -1729,9 +1729,12 @@
                                                            TextWrapping="Wrap" LineHeight="19" MaxHeight="38" TextTrimming="CharacterEllipsis"
                                                            ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                                             </DockPanel>
-                                            <TextBlock x:Name="CnfHeaderDescription" MaxWidth="470" MaxHeight="54" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left"
-                                                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="Install downloads larp.zip, extracts it and then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd."
+                                            <TextBlock x:Name="CnfHeaderDescription" MaxWidth="540" MaxHeight="84" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left"
+                                                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="Install downloads the latest CNF release (.7z) into %LOCALAPPDATA%\cnf and configures your Game Executable from Settings. Play launches bin\cnf.exe directly via launch.cmd. Note: importing/changing saves may not always work yet — we are investigating this issue."
                                                        FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.BodyMuted}" TextWrapping="Wrap" LineHeight="18" Margin="0,4,0,0"/>
+                                            <TextBlock x:Name="CnfOriginalNoSupportText" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,6,0,0"
+                                                       FontSize="{StaticResource Type.Small}" FontWeight="Bold" Foreground="#FF5C5C"
+                                                       Text="No keyboard &amp; mouse support · No mod support."/>
                                             <TextBlock x:Name="CnfManualHintText" FontSize="{StaticResource Type.Small}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
                                             <TextBlock x:Name="CnfConfigureHintText" FontSize="{StaticResource Type.Body}" FontWeight="Bold" Foreground="{DynamicResource Status.Attention}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
 

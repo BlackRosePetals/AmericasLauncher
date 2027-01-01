@@ -217,6 +217,8 @@ public partial class MainWindow
             CnfDockGameSettingsButton.Visibility = CnfActive == CnfRunner.Original ? Visibility.Collapsed : Visibility.Visible;
         if (CnfRuntimeButton != null)
             CnfRuntimeButton.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
+        if (CnfOriginalNoSupportText != null)
+            CnfOriginalNoSupportText.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
         if (CnfOriginalWarningText != null) CnfOriginalWarningText.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
         CnfPlayButton.IsEnabled = installed && !_cnfBusy && !_cnfRunning;
         ApplyCnfFirstLaunchName();
@@ -287,7 +289,9 @@ public partial class MainWindow
         var binDir = Path.Combine(CnfFolderPath, "bin");
         var dllPath = Path.Combine(binDir, "winmm.dll");
 
-        var win = NewDialog("Original CNF — Runtime", 480, 260);
+        var win = NewDialog("Original CNF — Runtime", 500, 300);
+        win.SizeToContent = SizeToContent.Height;
+        win.MinHeight = 250;
         var status = Txt(
             File.Exists(dllPath) ? $"Installed: {dllPath}" : "Not installed.",
             12, File.Exists(dllPath) ? "Status.Success" : "Text.Muted");
@@ -421,7 +425,7 @@ public partial class MainWindow
             Background = ThemeBrushes.Get("Surface.Inset"),
             CornerRadius = new CornerRadius(10),
             Padding = new Thickness(14, 12, 14, 12),
-            Margin = new Thickness(0, 10, 0, 14),
+            Margin = new Thickness(0, 10, 0, 12),
             Child = new StackPanel
             {
                 Children =
@@ -429,14 +433,14 @@ public partial class MainWindow
                     new TextBlock { Text = "MFG Unlocker (winmm.dll)", FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = ThemeBrushes.Get("Text.Heading") },
                     new TextBlock { Text = "Installs Universal MFG Unlocker as bin\\winmm.dll right next to cnf.exe.", FontSize = 11.5, Foreground = ThemeBrushes.Get("Text.Secondary"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 6) },
                     status,
+                    new StackPanel
+                    {
+                        Orientation = Orientation.Horizontal,
+                        Margin = new Thickness(0, 10, 0, 0),
+                        Children = { installBtn, removeBtn },
+                    },
                 },
             },
-        };
-
-        var actions = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Children = { installBtn, removeBtn },
         };
 
         win.Content = DialogLayout(
@@ -444,7 +448,6 @@ public partial class MainWindow
             {
                 Txt("Original CNF Runtime", 15, "Text.Heading"),
                 card,
-                actions,
             },
             closeBtn);
         win.ShowDialog();
@@ -521,7 +524,7 @@ public partial class MainWindow
             CnfRunner.Community => "Install downloads the nvidia-FULL or amd-FULL release from git.larpcity.xyz/larpcity/larp/releases, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd.",
             CnfRunner.Amd => "Install downloads the zip release from git.gtahub.st/github/iceboerg00--larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd.",
             CnfRunner.Gimzzy => "Gimzzy - Based from Larp",
-            _ => "Install downloads larp.zip, extracts it and then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd.",
+            _ => "Install downloads the latest CNF release (.7z) into %LOCALAPPDATA%\\cnf and configures your Game Executable from Settings. Play launches bin\\cnf.exe directly via launch.cmd. Note: importing/changing saves may not always work yet — we are investigating this issue.",
         });
         if (_config.CnfSelected != RunnerRegistry.CnfId(runner))
         {
