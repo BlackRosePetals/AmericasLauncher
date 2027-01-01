@@ -41,6 +41,10 @@ public static class LocalMapService
     public static bool IsInstalled =>
         RequiredFiles.All(f => File.Exists(Path.Combine(DataDir, f.Local)));
 
+    public const string PhotoPackUrl = "https://github.com/Kindeeer/Local-Interactive/releases/download/v5.0.0/local_achievements.pak";
+    public static string PhotoPackPath => Path.Combine(DataDir, "local_achievements.pak");
+    public static bool HasPhotoPack => File.Exists(PhotoPackPath);
+
     public sealed record MapPlace(
         string Key,
         string Group,
@@ -50,6 +54,7 @@ public static class LocalMapService
         float Y,
         float Z,
         int IconIndex,
+        int[] PhotoIndices,
         string Name,
         string Description,
         string? SafeCode,
@@ -232,6 +237,134 @@ public static class LocalMapService
             completedBytes += approx;
         }
         progress?.Report((1.0, "Map data ready."));
+    }
+
+    /// <summary>Reads JPEG photos from a Local-Interactive LAPK photo archive (v5.0.0 JPEG pack).</summary>
+    public sealed class PhotoPackArchive : IDisposable
+    {
+        private readonly FileStream _stream;
+        private readonly List<(long Offset, uint Length)> _entries;
+        private readonly object _gate = new();
+
+        public int PhotoCount => _entries.Count;
+
+        private PhotoPackArchive(FileStream stream, List<(long Offset, uint Length)> entries)
+        {
+            _stream = stream;
+            _entries = entries;
+        }
+
+        public static PhotoPackArchive? Open(string path)
+        {
+            if (!File.Exists(path)) return null;
+            FileStream? fs = null;
+            try
+            {
+                fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+                if (fs.Length < 16) { fs.Dispose(); return null; }
+                using var br = new BinaryReader(fs, Encoding.ASCII, leaveOpen: true);
+                var magic = br.ReadBytes(4);
+                if (magic.Length != 4 || magic[0] != 'L' || magic[1] != 'A' || magic[2] != 'P' || magic[3] != 'K')
+                {
+                    fs.Dispose();
+                    return null;
+                }
+                _ = br.ReadUInt32(); // format
+                _ = br.ReadUInt32(); // data version
+                var partCount = br.ReadUInt32();
+                var parts = new List<(uint Offset, uint Length)>((int)Math.Min(partCount, 32));
+                for (uint i = 0; i < partCount; i++)
+                    parts.Add((br.ReadUInt32(), br.ReadUInt32()));
+
+                var entries = new List<(long Offset, uint Length)>(8500);
+                foreach (var (pOff, pLen) in parts)
+                {
+                    if (pLen < 8 || (long)pOff + pLen > fs.Length) continue;
+                    fs.Seek(pOff + 4, SeekOrigin.Begin); // skip header word, read count
+                    var count = br.ReadUInt32();
+                    if (8L + count * 8L > pLen) continue;
+                    for (uint i = 0; i < count; i++)
+                    {
+                        var from = br.ReadUInt32();
+                        var len = br.ReadUInt32();
+                        entries.Add(((long)pOff + from, len));
+                    }
+                }
+                return new PhotoPackArchive(fs, entries);
+            }
+            catch
+            {
+                fs?.Dispose();
+                return null;
+            }
+        }
+
+        public BitmapSource? GetPhoto(int index)
+        {
+            if (index < 0 || index >= _entries.Count) return null;
+            var (offset, length) = _entries[index];
+            if (length < 4) return null;
+            lock (_gate)
+            {
+                try
+                {
+                    var buf = new byte[length];
+                    _stream.Seek(offset, SeekOrigin.Begin);
+                    var read = 0;
+                    while (read < buf.Length)
+                    {
+                        var n = _stream.Read(buf, read, buf.Length - read);
+                        if (n <= 0) break;
+                        read += n;
+                    }
+                    // WPF decodes JPEG/PNG natively; skip non-JPEG frames (e.g. AV1 from v6.0.0 pack).
+                    if (read < 3 || buf[0] != 0xFF || buf[1] != 0xD8) return null;
+                    using var ms = new MemoryStream(buf, 0, read, writable: false);
+                    var bmp = new BitmapImage();
+                    bmp.BeginInit();
+                    bmp.CacheOption = BitmapCacheOption.OnLoad;
+                    bmp.StreamSource = ms;
+                    bmp.EndInit();
+                    bmp.Freeze();
+                    return bmp;
+                }
+                catch { return null; }
+            }
+        }
+
+        public void Dispose()
+        {
+            lock (_gate) _stream.Dispose();
+        }
+    }
+
+    public static async Task DownloadPhotoPackAsync(
+        IProgress<(double Fraction, string Status)>? progress = null,
+        CancellationToken ct = default)
+    {
+        Directory.CreateDirectory(DataDir);
+        var tmp = PhotoPackPath + ".download";
+        using var http = new HttpClient(new GitHubRateLimitHandler()) { Timeout = TimeSpan.FromMinutes(30) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("AmericasLauncher");
+        using var resp = await http.GetAsync(PhotoPackUrl, HttpCompletionOption.ResponseHeadersRead, ct);
+        resp.EnsureSuccessStatusCode();
+        var total = resp.Content.Headers.ContentLength ?? 711_881_935L;
+        long readTotal = 0;
+        await using (var src = await resp.Content.ReadAsStreamAsync(ct))
+        await using (var fs = File.Create(tmp))
+        {
+            var buf = new byte[128 * 1024];
+            int n;
+            while ((n = await src.ReadAsync(buf, ct)) > 0)
+            {
+                await fs.WriteAsync(buf.AsMemory(0, n), ct);
+                readTotal += n;
+                var frac = Math.Clamp((double)readTotal / total, 0, 0.99);
+                progress?.Report((frac, $"Photos: {readTotal / (1024.0 * 1024.0):0} / {total / (1024.0 * 1024.0):0} MB ({frac * 100:0}%)"));
+            }
+        }
+        File.Move(tmp, PhotoPackPath, overwrite: true);
+        progress?.Report((1.0, "Photo pack ready."));
     }
 
     public static void DeleteData()
@@ -432,12 +565,20 @@ public static class LocalMapService
                 if (!float.TryParse(p[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var x)) continue;
                 if (!float.TryParse(p[3], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var y)) continue;
                 var icon = p.Length >= 5 && int.TryParse(p[4], out var pi) ? pi : currentLayerIcon;
+                int[] photos = [];
+                if (p.Length >= 7 && !string.IsNullOrWhiteSpace(p[6]))
+                {
+                    photos = p[6].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                        .Select(s => int.TryParse(s, out var idx) ? idx : -1)
+                        .Where(idx => idx >= 0)
+                        .ToArray();
+                }
                 var z = p.Length >= 10 && float.TryParse(p[9], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var pz) ? pz : 0f;
 
                 var (name, desc) = names.TryGetValue(key, out var nm) ? nm : (key.Replace('_', ' '), "");
                 var (code, clue) = codes.TryGetValue(key, out var cd) ? cd : (null, null);
 
-                places.Add(new MapPlace(key, currentGroup, currentLayer, currentLayerFlags, x, y, z, icon, name, desc, code, clue));
+                places.Add(new MapPlace(key, currentGroup, currentLayer, currentLayerFlags, x, y, z, icon, photos, name, desc, code, clue));
                 (string Group, int Icon, string Flags, int Count) lc = layerCounts.TryGetValue(currentLayer, out var existing) ? existing : (currentGroup, currentLayerIcon, currentLayerFlags, 0);
                 layerCounts[currentLayer] = (lc.Group, lc.Icon, lc.Flags, lc.Count + 1);
             }

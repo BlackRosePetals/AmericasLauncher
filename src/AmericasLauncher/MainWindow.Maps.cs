@@ -17,6 +17,8 @@ public partial class MainWindow
 {
     private LocalMapService.MapDatabase? _mapDb;
     private LocalMapService.MapTileArchive? _mapArchive;
+    private LocalMapService.PhotoPackArchive? _mapPhotos;
+    private bool _mapPhotosDownloading;
     private readonly HashSet<string> _mapEnabledLayers = new(StringComparer.Ordinal);
     private List<LocalMapService.MapPlace> _mapVisiblePlaces = [];
     private LocalMapService.MapPlace? _mapSelectedPlace;
@@ -59,6 +61,9 @@ public partial class MainWindow
             await LocalMapService.EnsureLanguageFileAsync(_config.Language);
             _mapArchive?.Dispose();
             _mapArchive = LocalMapService.MapTileArchive.Open(LocalMapService.MapBinPath);
+            _mapPhotos?.Dispose();
+            _mapPhotos = LocalMapService.PhotoPackArchive.Open(LocalMapService.PhotoPackPath);
+            RefreshMapsPhotosButton();
             _mapDb = LocalMapService.LoadDatabase(_config.Language);
             _mapEnabledLayers.Clear();
             foreach (var layer in _mapDb.Layers)
@@ -126,6 +131,8 @@ public partial class MainWindow
 
         _mapArchive?.Dispose();
         _mapArchive = null;
+        _mapPhotos?.Dispose();
+        _mapPhotos = null;
         _mapDb = null;
         _mapSelectedPlace = null;
         _mapInitialized = false;
@@ -397,6 +404,80 @@ public partial class MainWindow
         }
 
         MapsDetailDoneCheck.IsChecked = _mapDb?.Completed.Contains(place.Key) == true;
+
+        if (MapsDetailPhoto != null)
+        {
+            var bmp = _mapPhotos != null && place.PhotoIndices.Length > 0
+                ? _mapPhotos.GetPhoto(place.PhotoIndices[0])
+                : null;
+            if (bmp != null)
+            {
+                MapsDetailPhoto.Source = bmp;
+                MapsDetailPhoto.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                MapsDetailPhoto.Source = null;
+                MapsDetailPhoto.Visibility = Visibility.Collapsed;
+            }
+        }
+    }
+
+    private void RefreshMapsPhotosButton()
+    {
+        if (MapsPhotosButton == null) return;
+        if (_mapPhotosDownloading)
+        {
+            MapsPhotosButton.IsEnabled = false;
+            return;
+        }
+        MapsPhotosButton.IsEnabled = true;
+        MapsPhotosButton.Content = LocalMapService.HasPhotoPack
+            ? $"Photos ready ({_mapPhotos?.PhotoCount ?? 0:N0})"
+            : "Download photos (~680 MB)";
+    }
+
+    private async void MapsDownloadPhotos_Click(object sender, RoutedEventArgs e)
+    {
+        if (_mapPhotosDownloading) return;
+        if (LocalMapService.HasPhotoPack)
+        {
+            LocBox.Show($"Photo pack is already downloaded ({_mapPhotos?.PhotoCount ?? 0:N0} photos).\n{LocalMapService.PhotoPackPath}",
+                "Maps - Photos", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (LocBox.Show(
+                "Download the optional photo pack (v5.0.0 JPEG format, ~680 MB, 8,200+ place photos)?\n\n" +
+                "Saved to %LOCALAPPDATA%\\AmericasLauncher\\maps\\local_achievements.pak",
+                "Maps - Photo Pack", MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes)
+            return;
+
+        _mapPhotosDownloading = true;
+        MapsPhotosButton.IsEnabled = false;
+        MapsPhotosProgress.Visibility = Visibility.Visible;
+        MapsPhotosProgress.Value = 0;
+        try
+        {
+            var progress = new Progress<(double Fraction, string Status)>(p =>
+            {
+                MapsPhotosProgress.Value = p.Fraction * 100.0;
+                MapsPhotosButton.Content = p.Status;
+            });
+            await LocalMapService.DownloadPhotoPackAsync(progress);
+            _mapPhotos?.Dispose();
+            _mapPhotos = LocalMapService.PhotoPackArchive.Open(LocalMapService.PhotoPackPath);
+            if (_mapSelectedPlace != null) OnMapPlaceSelected(_mapSelectedPlace);
+        }
+        catch (Exception ex)
+        {
+            LocBox.Show("Photo pack download failed: " + ex.Message, "Maps - Photos", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            _mapPhotosDownloading = false;
+            MapsPhotosProgress.Visibility = Visibility.Collapsed;
+            RefreshMapsPhotosButton();
+        }
     }
 
     private void MapsDetailDone_Changed(object sender, RoutedEventArgs e)

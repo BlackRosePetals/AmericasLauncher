@@ -3055,6 +3055,8 @@
                                         <Button Content="Import" Style="{StaticResource CompactSecondaryButton}" FontSize="11" Padding="6,4" Margin="0,0,2,0" Click="MapsImportProgress_Click" ToolTip="Import progress JSON or Local-Interactive ticks file"/>
                                         <Button Content="Export" Style="{StaticResource CompactSecondaryButton}" FontSize="11" Padding="6,4" Margin="2,0,0,0" Click="MapsExportProgress_Click" ToolTip="Export completion progress as JSON"/>
                                     </UniformGrid>
+                                    <ProgressBar x:Name="MapsPhotosProgress" Visibility="Collapsed" Height="4" Minimum="0" Maximum="100" Margin="0,0,0,4"/>
+                                    <Button x:Name="MapsPhotosButton" Content="Download photos (~680 MB)" Style="{StaticResource CompactSecondaryButton}" FontSize="11" Padding="8,4" Margin="0,0,0,5" Click="MapsDownloadPhotos_Click" ToolTip="Download optional JPEG photo pack (8,200+ place photos)"/>
                                     <Button Content="Install in-game mod (F7)" Style="{StaticResource CompactSecondaryButton}" FontSize="11" Padding="8,4" Margin="0,0,0,5" Click="MapsOpenModPage_Click" ToolTip="Open Local-Interactive on the Mods page for in-game overlay &amp; GPS"/>
                                     <Button Content="Delete map data" Style="{StaticResource CompactSecondaryButton}" FontSize="11" Padding="8,4" Click="MapsDeleteData_Click"/>
                                 </StackPanel>
@@ -3070,9 +3072,9 @@
                                 <Grid x:Name="MapsCanvasHost"/>
                                 <!-- Zoom / Reset controls -->
                                 <StackPanel Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12">
-                                    <Button Content="+" Width="30" Height="30" FontSize="15" FontWeight="Bold" Style="{StaticResource CompactSecondaryButton}" Margin="0,0,0,4" Click="MapsZoomIn_Click" ToolTip="Zoom in"/>
-                                    <Button Content="-" Width="30" Height="30" FontSize="15" FontWeight="Bold" Style="{StaticResource CompactSecondaryButton}" Margin="0,0,0,4" Click="MapsZoomOut_Click" ToolTip="Zoom out"/>
-                                    <Button Content="&#xE72C;" FontFamily="{DynamicResource Font.Icon}" Width="30" Height="30" FontSize="12" Style="{StaticResource CompactSecondaryButton}" Click="MapsResetView_Click" ToolTip="Reset view"/>
+                                    <Button Content="+" Width="32" Height="32" Padding="0" FontSize="17" FontWeight="Bold" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Foreground="{DynamicResource Text.Heading}" Style="{StaticResource CompactSecondaryButton}" Margin="0,0,0,4" Click="MapsZoomIn_Click" ToolTip="Zoom in"/>
+                                    <Button Content="−" Width="32" Height="32" Padding="0" FontSize="17" FontWeight="Bold" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Foreground="{DynamicResource Text.Heading}" Style="{StaticResource CompactSecondaryButton}" Margin="0,0,0,4" Click="MapsZoomOut_Click" ToolTip="Zoom out"/>
+                                    <Button Content="&#xE72C;" FontFamily="{DynamicResource Font.Icon}" Width="32" Height="32" Padding="0" FontSize="13" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Foreground="{DynamicResource Text.Heading}" Style="{StaticResource CompactSecondaryButton}" Click="MapsResetView_Click" ToolTip="Reset view"/>
                                 </StackPanel>
                                 <!-- Attribution -->
                                 <Border Background="#99101014" CornerRadius="6" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10">
@@ -3083,10 +3085,13 @@
                                         Background="{DynamicResource Surface.Card}" BorderBrush="{DynamicResource Border.Card}" BorderThickness="1" CornerRadius="12" Padding="14">
                                     <StackPanel>
                                         <DockPanel>
-                                            <Button DockPanel.Dock="Right" Content="&#xE711;" FontFamily="{DynamicResource Font.Icon}" FontSize="11" Width="24" Height="24" Style="{StaticResource CompactSecondaryButton}" Click="MapsDetailClose_Click"/>
+                                            <Button DockPanel.Dock="Right" Content="&#xE711;" FontFamily="{DynamicResource Font.Icon}" FontSize="11" Width="26" Height="26" Padding="0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Foreground="{DynamicResource Text.Heading}" Style="{StaticResource CompactSecondaryButton}" Click="MapsDetailClose_Click"/>
                                             <TextBlock x:Name="MapsDetailTitle" Text="" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource Text.Heading}" TextWrapping="Wrap" Margin="0,0,8,0"/>
                                         </DockPanel>
                                         <TextBlock x:Name="MapsDetailCategory" Text="" FontSize="11.5" Foreground="{DynamicResource Text.Muted}" Margin="0,3,0,8"/>
+                                        <Border CornerRadius="8" ClipToBounds="True" Margin="0,0,0,8">
+                                            <Image x:Name="MapsDetailPhoto" Visibility="Collapsed" MaxHeight="165" Stretch="UniformToFill"/>
+                                        </Border>
                                         <TextBlock x:Name="MapsDetailDesc" Text="" FontSize="12.5" Foreground="{DynamicResource Text.Body}" TextWrapping="Wrap" LineHeight="18" Margin="0,0,0,8"/>
                                         <Border x:Name="MapsDetailCodeBox" Visibility="Collapsed" Background="{DynamicResource Surface.Inset}" CornerRadius="8" Padding="10,7" Margin="0,0,0,8">
                                             <TextBlock x:Name="MapsDetailCode" Text="" FontSize="12" Foreground="#FFD60A" TextWrapping="Wrap"/>
