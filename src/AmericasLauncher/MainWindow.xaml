@@ -3052,9 +3052,6 @@
                                     <TextBlock x:Name="MapsSearchHint" Text="Search" FontSize="12" Foreground="#9A96AB" Margin="28,0,10,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
                                 </Grid>
                                 <WrapPanel VerticalAlignment="Center">
-                                    <RadioButton x:Name="MapsFilterAllPill" GroupName="MapsStatusFilter" Content="All" IsChecked="True" Margin="0,0,6,0"
-                                                 Padding="12,5" FontSize="11.5" FontWeight="SemiBold" Foreground="White" Background="#9B6BFF" BorderBrush="#9B6BFF"
-                                                 Style="{StaticResource CompactSecondaryButton}" Checked="MapsStatusFilter_Changed" Visibility="Collapsed"/>
                                     <Button x:Name="MapsTabAll" Content="All" Padding="13,5" FontSize="11.5" FontWeight="SemiBold" Margin="0,0,6,0"
                                             Background="#9B6BFF" Foreground="White" BorderBrush="#9B6BFF" BorderThickness="1" Cursor="Hand" Click="MapsTabAll_Click"/>
                                     <Button x:Name="MapsTabIncomplete" Content="Missing" Padding="13,5" FontSize="11.5" FontWeight="SemiBold" Margin="0,0,6,0"

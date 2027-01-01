@@ -165,8 +165,6 @@ public partial class MainWindow
 
     private void MapsHideCompleted_Changed(object sender, RoutedEventArgs e) => ApplyMapFilters();
 
-    private void MapsStatusFilter_Changed(object sender, RoutedEventArgs e) => ApplyMapFilters();
-
     private void MapsTabAll_Click(object sender, RoutedEventArgs e)
     {
         _mapStatusTab = 0;
