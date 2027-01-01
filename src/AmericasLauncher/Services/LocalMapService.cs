@@ -541,19 +541,13 @@ public static class LocalMapService
 
         foundFile = file;
         var text = File.ReadAllText(file, Encoding.UTF8);
-        var added = ParseLocalInteractiveTicks(text, target, validKeys);
-
-        var standaloneProgress = Path.Combine(Path.GetDirectoryName(file)!, "progress.txt");
-        if (File.Exists(standaloneProgress))
-            added += ParseLocalInteractiveTicks(File.ReadAllText(standaloneProgress, Encoding.UTF8), target, validKeys);
-
-        return added;
+        return ParseLocalInteractiveTicks(text, target, validKeys);
     }
 
     /// <summary>
     /// Parses completed place keys from a Local-Interactive v6+ local_achievements.txt
-    /// (both [[checklist.txt]] where keys are prefixed with "@place/" and [[progress.txt]]
-    /// from PR #17) or a legacy plain ticks.txt / standalone progress.txt file.
+    /// (specifically its [[checklist.txt]] section where keys are prefixed with "@place/")
+    /// or a legacy plain ticks.txt file.
     /// </summary>
     private static int ParseLocalInteractiveTicks(string text, HashSet<string> target, IReadOnlySet<string> validKeys)
     {
@@ -567,8 +561,7 @@ public static class LocalMapService
             if (line.Length == 0 || line.StartsWith(';') || line.StartsWith('#')) continue;
             if (line.StartsWith("[[", StringComparison.Ordinal) && line.EndsWith("]]", StringComparison.Ordinal))
             {
-                inChecklist = string.Equals(line, "[[checklist.txt]]", StringComparison.OrdinalIgnoreCase)
-                              || string.Equals(line, "[[progress.txt]]", StringComparison.OrdinalIgnoreCase);
+                inChecklist = string.Equals(line, "[[checklist.txt]]", StringComparison.OrdinalIgnoreCase);
                 continue;
             }
             if (!inChecklist) continue;
