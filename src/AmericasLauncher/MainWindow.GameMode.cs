@@ -22,7 +22,7 @@ public partial class MainWindow
 
     private void LimitUsageWhilePlaying_Changed(object sender, RoutedEventArgs e)
     {
-        if (LimitUsageWhilePlayingToggle == null) return;
+        if (LimitUsageWhilePlayingToggle == null || _config == null || _configService == null) return;
         var enabled = LimitUsageWhilePlayingToggle.IsChecked == true;
         if (_config.LimitUsageWhilePlaying == enabled) return;
         _config.LimitUsageWhilePlaying = enabled;
