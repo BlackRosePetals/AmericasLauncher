@@ -958,6 +958,8 @@ public partial class MainWindow
     private async Task CnfRunAsync(string script)
     {
         if (!CnfInstalled || _cnfRunning || _cnfBusy || BlockedByRunningGame()) return;
+        var isCnfV2 = CnfActive == CnfRunner.Original && File.Exists(Path.Combine(CnfFolderPath, "bin", "cnf.exe")) && File.Exists(Path.Combine(CnfFolderPath, "launch.cmd"));
+        if (isCnfV2) script = "launch.cmd";
         var path = Path.Combine(CnfFolderPath, script);
         if (!File.Exists(path))
         {
@@ -1012,7 +1014,7 @@ public partial class MainWindow
                 WatchCnfGameExit(CnfFolderPath, watch.Token, selection.Target);
             var cnfV2Exe = Path.Combine(CnfFolderPath, "bin", "cnf.exe");
             int code;
-            if (CnfActive == CnfRunner.Original && File.Exists(cnfV2Exe))
+            if (isCnfV2)
             {
                 var gameExe = !string.IsNullOrWhiteSpace(_config.GameExe) && File.Exists(_config.GameExe)
                     ? _config.GameExe
@@ -1029,7 +1031,7 @@ public partial class MainWindow
                     ? new Dictionary<string, string?>(baseEnv, StringComparer.OrdinalIgnoreCase)
                     : new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
                 cnfEnv["CNF_LOG_DIR"] = Path.Combine(CnfFolderPath, "logs");
-                log($"> \"{cnfV2Exe}\" \"{gameExe}\"");
+                log($"> launch.cmd ({Path.GetFileName(cnfV2Exe)} \"{gameExe}\")");
                 code = await ProcessRunner.RunInteractiveAsync(cnfV2Exe, $"\"{gameExe}\"", CnfFolderPath, Line,
                     send => { _cnfSend = send; }, cts.Token, environment: cnfEnv);
             }
