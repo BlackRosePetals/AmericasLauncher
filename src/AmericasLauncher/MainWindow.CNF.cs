@@ -211,6 +211,12 @@ public partial class MainWindow
         CnfUninstallButton.IsEnabled = !_cnfBusy && !_cnfRunning && !_cnfConfiguring;
         if (CnfConsoleSwitch != null)
             CnfConsoleSwitch.Visibility = CnfActive == CnfRunner.Original ? Visibility.Collapsed : Visibility.Visible;
+        if (CnfGameSettingsButton != null)
+            CnfGameSettingsButton.Visibility = CnfActive == CnfRunner.Original ? Visibility.Collapsed : Visibility.Visible;
+        if (CnfDockGameSettingsButton != null)
+            CnfDockGameSettingsButton.Visibility = CnfActive == CnfRunner.Original ? Visibility.Collapsed : Visibility.Visible;
+        if (CnfRuntimeButton != null)
+            CnfRuntimeButton.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
         if (CnfOriginalWarningText != null) CnfOriginalWarningText.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
         CnfPlayButton.IsEnabled = installed && !_cnfBusy && !_cnfRunning;
         ApplyCnfFirstLaunchName();
@@ -274,6 +280,174 @@ public partial class MainWindow
         _cnfNote = runner == CnfRunner.Original
             ? CnfReadError("Could not read the CNF release page", ex)
             : CnfReadError("Could not read the community releases", ex, CnfApiUrl(runner));
+    }
+
+    private void CnfRuntime_Click(object sender, RoutedEventArgs e)
+    {
+        var binDir = Path.Combine(CnfFolderPath, "bin");
+        var dllPath = Path.Combine(binDir, "winmm.dll");
+
+        var win = NewDialog("Original CNF — Runtime", 480, 260);
+        var status = Txt(
+            File.Exists(dllPath) ? $"Installed: {dllPath}" : "Not installed.",
+            12, File.Exists(dllPath) ? "Status.Success" : "Text.Muted");
+        status.TextWrapping = TextWrapping.Wrap;
+
+        var installBtn = new Button
+        {
+            Content = File.Exists(dllPath) ? "Update MFG Unlocker" : "Install MFG Unlocker",
+            Style = (Style)FindResource("PatriotBlueButton"),
+            Padding = new Thickness(16, 8, 16, 8),
+            Margin = new Thickness(0, 0, 8, 0),
+        };
+        var removeBtn = new Button
+        {
+            Content = "Remove",
+            Style = (Style)FindResource("SecondaryButton"),
+            Padding = new Thickness(14, 8, 14, 8),
+            IsEnabled = File.Exists(dllPath),
+        };
+        var closeBtn = new Button
+        {
+            Content = "Close",
+            Style = (Style)FindResource("SecondaryButton"),
+            Padding = new Thickness(14, 8, 14, 8),
+            IsCancel = true,
+        };
+
+        void RefreshRow()
+        {
+            var exists = File.Exists(dllPath);
+            status.Text = exists ? $"Installed: {dllPath}" : "Not installed.";
+            status.SetResourceReference(TextBlock.ForegroundProperty, exists ? "Status.Success" : "Text.Muted");
+            installBtn.Content = exists ? "Update MFG Unlocker" : "Install MFG Unlocker";
+            removeBtn.IsEnabled = exists;
+        }
+
+        installBtn.Click += async (_, _) =>
+        {
+            installBtn.IsEnabled = false;
+            removeBtn.IsEnabled = false;
+            status.Text = "Fetching latest MFG Unlocker release...";
+            status.SetResourceReference(TextBlock.ForegroundProperty, "Text.Secondary");
+            try
+            {
+                using var req = new System.Net.Http.HttpRequestMessage(
+                    System.Net.Http.HttpMethod.Get,
+                    "https://api.github.com/repos/dashdogy/MFG-Unlocker/releases/latest");
+                req.Headers.UserAgent.ParseAdd("AmericasLauncher");
+                using var resp = await VodkaSource.Http.SendAsync(req);
+                resp.EnsureSuccessStatusCode();
+                using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+                var tag = JsonText(doc.RootElement, "tag_name");
+                string? zipUrl = null;
+                if (doc.RootElement.TryGetProperty("assets", out var assets) && assets.ValueKind == System.Text.Json.JsonValueKind.Array)
+                {
+                    foreach (var a in assets.EnumerateArray())
+                    {
+                        var n = JsonText(a, "name");
+                        if (n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)
+                            && n.Contains("MFGUnlocker", StringComparison.OrdinalIgnoreCase))
+                        {
+                            zipUrl = JsonText(a, "browser_download_url");
+                            break;
+                        }
+                    }
+                }
+                if (string.IsNullOrWhiteSpace(zipUrl))
+                    throw new InvalidDataException("Latest MFG Unlocker release has no zip asset.");
+
+                status.Text = $"Downloading MFG Unlocker {tag}...";
+                var tmpZip = Path.Combine(Path.GetTempPath(), "cnf-mfg-" + Guid.NewGuid().ToString("N") + ".zip");
+                try
+                {
+                    using (var dl = await VodkaSource.Http.GetAsync(zipUrl))
+                    {
+                        dl.EnsureSuccessStatusCode();
+                        await using var fs = File.Create(tmpZip);
+                        await dl.Content.CopyToAsync(fs);
+                    }
+                    status.Text = "Extracting winmm.dll...";
+                    Directory.CreateDirectory(binDir);
+                    using var zip = System.IO.Compression.ZipFile.OpenRead(tmpZip);
+                    var entry = zip.Entries.FirstOrDefault(en =>
+                                    en.Name.Equals("MFGUnlocker.dll", StringComparison.OrdinalIgnoreCase))
+                                ?? zip.Entries.FirstOrDefault(en =>
+                                    en.Name.Equals("winmm.dll", StringComparison.OrdinalIgnoreCase));
+                    if (entry == null)
+                        throw new InvalidDataException("The zip has no MFGUnlocker.dll or winmm.dll.");
+                    using var src = entry.Open();
+                    await using var dst = File.Create(dllPath);
+                    await src.CopyToAsync(dst);
+                }
+                finally
+                {
+                    try { if (File.Exists(tmpZip)) File.Delete(tmpZip); } catch { }
+                }
+                RefreshRow();
+                status.Text = $"Installed MFG Unlocker {tag} as bin\\winmm.dll.";
+                _runnerLogs.WriterFor(RunnerIds.CnfOriginal)($"Installed MFG Unlocker {tag} to {dllPath}.");
+            }
+            catch (Exception ex)
+            {
+                status.Text = "Install failed: " + ex.Message;
+                status.SetResourceReference(TextBlock.ForegroundProperty, "Status.DangerMuted");
+            }
+            finally
+            {
+                installBtn.IsEnabled = true;
+                removeBtn.IsEnabled = File.Exists(dllPath);
+            }
+        };
+
+        removeBtn.Click += (_, _) =>
+        {
+            if (LocBox.Show($"Remove {dllPath}?", "MFG Unlocker", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                return;
+            try
+            {
+                if (File.Exists(dllPath)) File.Delete(dllPath);
+                RefreshRow();
+            }
+            catch (Exception ex)
+            {
+                status.Text = "Could not remove: " + ex.Message;
+                status.SetResourceReference(TextBlock.ForegroundProperty, "Status.DangerMuted");
+            }
+        };
+
+        var card = new Border
+        {
+            Background = ThemeBrushes.Get("Surface.Inset"),
+            CornerRadius = new CornerRadius(10),
+            Padding = new Thickness(14, 12, 14, 12),
+            Margin = new Thickness(0, 10, 0, 14),
+            Child = new StackPanel
+            {
+                Children =
+                {
+                    new TextBlock { Text = "MFG Unlocker (winmm.dll)", FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = ThemeBrushes.Get("Text.Heading") },
+                    new TextBlock { Text = "Installs Universal MFG Unlocker as bin\\winmm.dll right next to cnf.exe.", FontSize = 11.5, Foreground = ThemeBrushes.Get("Text.Secondary"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 6) },
+                    status,
+                },
+            },
+        };
+
+        var actions = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Children = { installBtn, removeBtn },
+        };
+
+        win.Content = DialogLayout(
+            new UIElement[]
+            {
+                Txt("Original CNF Runtime", 15, "Text.Heading"),
+                card,
+                actions,
+            },
+            closeBtn);
+        win.ShowDialog();
     }
 
     private async void CnfCheck_Click(object sender, RoutedEventArgs e)
