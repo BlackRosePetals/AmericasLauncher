@@ -1,0 +1,56 @@
+name: Sync Mod Likes Snapshot
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch live counts from Worker
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --max-time 15 \
+            "https://americas-launcher-mod-likes.djleavle.workers.dev/likes" \
+            -o /tmp/likes.raw.json
+          python3 -c '
+          import json
+          with open("/tmp/likes.raw.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+          assert isinstance(data, dict) and all(isinstance(k, str) and isinstance(v, (int, float)) for k, v in data.items()), "Invalid payload"
+          clean = {k: max(0, int(v)) for k, v in sorted(data.items())}
+          with open("/tmp/likes.json", "w", encoding="utf-8") as f:
+              json.dump(clean, f, indent=2)
+              f.write("\n")
+          print(f"Fetched {len(clean)} mod entries.")
+          '
+
+      - name: Update mod-likes-data branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          REMOTE="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git ls-remote --exit-code --heads "$REMOTE" mod-likes-data >/dev/null 2>&1; then
+            git clone --depth 1 --branch mod-likes-data "$REMOTE" /tmp/likes-repo
+          else
+            mkdir -p /tmp/likes-repo
+            git -C /tmp/likes-repo init -b mod-likes-data
+            git -C /tmp/likes-repo remote add origin "$REMOTE"
+          fi
+
+          cp /tmp/likes.json /tmp/likes-repo/likes.json
+          cd /tmp/likes-repo
+          git add likes.json
+          if git diff --cached --quiet; then
+            echo "No changes to likes.json."
+            exit 0
+          fi
+          git commit -m "Update likes.json"
+          git push origin mod-likes-data

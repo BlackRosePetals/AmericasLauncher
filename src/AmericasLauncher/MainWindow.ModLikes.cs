@@ -82,7 +82,9 @@ public partial class MainWindow
 
         ApplyModGroupLayout(all: ModGroupAllTab?.IsChecked == true);
 
-        _ = RefreshModLikesFromServerAsync(force: true);
+        if (_config.ModLikesLastFetchUtc is { } savedTs)
+            _modLikesLastFetchUtc = savedTs;
+        _ = RefreshModLikesFromServerAsync(force: false);
     }
 
     private TextBlock InjectMiniCardLikeBadge(RadioButton pick, string modId)
@@ -242,13 +244,14 @@ public partial class MainWindow
     private async Task RefreshModLikesFromServerAsync(bool force = false)
     {
         if (_modLikesFetching || !ModLikesService.IsConfigured) return;
-        if (!force && (DateTime.UtcNow - _modLikesLastFetchUtc).TotalMinutes < 10) return;
+        if (!force && (DateTime.UtcNow - _modLikesLastFetchUtc).TotalMinutes < 15) return;
         _modLikesFetching = true;
         try
         {
             var counts = await ModLikesService.FetchAllAsync();
             if (counts == null) return;
             _modLikesLastFetchUtc = DateTime.UtcNow;
+            _config.ModLikesLastFetchUtc = _modLikesLastFetchUtc;
 
             // Replace cached counts with the authoritative server snapshot so stale local test counts clear cleanly.
             var next = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);

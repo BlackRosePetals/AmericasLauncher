@@ -13,12 +13,15 @@ namespace AmericasLauncher.Services;
 public static partial class ModLikesService
 {
     /// <summary>
-    /// Set this to your deployed Cloudflare Worker URL, e.g.
-    /// "https://americas-launcher-mod-likes.your-subdomain.workers.dev"
+    /// Worker endpoint used ONLY for POST /like mutations (~99% lower Worker usage).
+    /// Read counts come from the static likes.json snapshot updated every 15 minutes
+    /// by GitHub Actions on the mod-likes-data branch (unlimited free CDN requests).
     /// </summary>
     public const string Endpoint = "https://americas-launcher-mod-likes.djleavle.workers.dev";
+    public const string SnapshotUrl = "https://raw.githubusercontent.com/isaac-btw/AmericasLauncher/mod-likes-data/likes.json";
+    public const string SnapshotCdnUrl = "https://cdn.jsdelivr.net/gh/isaac-btw/AmericasLauncher@mod-likes-data/likes.json";
 
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(5) };
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(6) };
 
     public static bool IsConfigured => !string.IsNullOrWhiteSpace(Endpoint);
 
@@ -33,15 +36,20 @@ public static partial class ModLikesService
     public static async Task<Dictionary<string, int>?> FetchAllAsync(CancellationToken ct = default)
     {
         if (!IsConfigured) return null;
-        try
+        // Read static JSON from GitHub/jsDelivr first so GET /likes uses zero Cloudflare Worker requests.
+        foreach (var url in new[] { SnapshotCdnUrl, SnapshotUrl })
         {
-            var url = Endpoint.TrimEnd('/') + "/likes";
-            using var resp = await Http.GetAsync(url, ct);
-            if (!resp.IsSuccessStatusCode) return null;
-            var json = await resp.Content.ReadAsStringAsync(ct);
-            return JsonSerializer.Deserialize<Dictionary<string, int>>(json);
+            try
+            {
+                using var resp = await Http.GetAsync(url, ct);
+                if (!resp.IsSuccessStatusCode) continue;
+                var json = await resp.Content.ReadAsStringAsync(ct);
+                var parsed = JsonSerializer.Deserialize<Dictionary<string, int>>(json);
+                if (parsed != null && parsed.Count > 0) return parsed;
+            }
+            catch { }
         }
-        catch { return null; }
+        return null;
     }
 
     public static async Task<int?> SetLikeAsync(string modId, string clientId, bool like, CancellationToken ct = default)

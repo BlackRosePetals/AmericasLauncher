@@ -215,6 +215,9 @@ public Dictionary<string, string> RunnerInstallFolders { get; set; } = new();
     /// <summary>When on (default), reduces launcher CPU, GPU, and RAM usage while a game is running.</summary>
     public bool LimitUsageWhilePlaying { get; set; } = true;
 
+    /// <summary>Last UTC timestamp when mod likes snapshot was fetched.</summary>
+    public DateTime? ModLikesLastFetchUtc { get; set; }
+
     /// <summary>Save Backup: auto-backup enabled.</summary>
     public bool SaveBackupAuto { get; set; } = true;
 
