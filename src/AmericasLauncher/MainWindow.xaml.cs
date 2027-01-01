@@ -1448,7 +1448,7 @@ public partial class MainWindow : Window
         if (RuntimeNavButton.IsChecked == true) RefreshRunnersPage();
         MapsView.Visibility = MapsNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (MapsNavButton.IsChecked == true) OnMapsPageOpened();
-        if (ModsNavButton.IsChecked == true) { RefreshModsPage(); RefreshVictoryModsPage(); }
+        if (ModsNavButton.IsChecked == true) { RefreshModsPage(); RefreshVictoryModsPage(); _ = RefreshModLikesFromServerAsync(force: false); }
         if (ModsNavButton.IsChecked == true && ModsServersTab.IsChecked == true) _ = OpenServersPageAsync();   // VI:MP's servers, a tab of Mods
         if (SaveNavButton.IsChecked == true || ModsNavButton.IsChecked == true) RefreshCnfPaths();
         DarnerView.Visibility = DarnerNavButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;

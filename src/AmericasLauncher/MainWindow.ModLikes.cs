@@ -84,7 +84,6 @@ public partial class MainWindow
 
         if (_config.ModLikesLastFetchUtc is { } savedTs)
             _modLikesLastFetchUtc = savedTs;
-        _ = RefreshModLikesFromServerAsync(force: false);
     }
 
     private TextBlock InjectMiniCardLikeBadge(RadioButton pick, string modId)
