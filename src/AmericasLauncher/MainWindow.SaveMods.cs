@@ -147,6 +147,7 @@ public partial class MainWindow
         RefreshLeonidaPatrol();
         RefreshGtoZombie();
         RefreshLeonidaOutfitters();
+        RefreshBatchMods();
         RefreshLocalInteractive();
         RefreshExtendedShopsPanel();
         RefreshMoreAppSlotsPanel();

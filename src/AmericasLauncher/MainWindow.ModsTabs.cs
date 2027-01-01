@@ -52,6 +52,7 @@ public partial class MainWindow
         (ModPickPandaMart, ModDetailPandaMart), (ModPickJfPcNativeControls, ModDetailJfPcNativeControls), (ModPickSkipInputs, ModDetailSkipInputs), (ModPickViceX, ModDetailViceX), (ModPickX3Gps, ModDetailX3Gps),
         (ModPickAuxVi, ModDetailAuxVi),
         (ModPickMk, ModDetailMk), (ModPickHero, ModDetailHero), (ModPickLogos, ModDetailLogos), (ModPickMiami, ModDetailMiami), (ModPickBrands, ModDetailBrands), (ModPickGlare, ModDetailGlare), (ModPickSnow, ModDetailSnow), (ModPickInferno, ModDetailInferno), (ModPickGarages, ModDetailGarages), (ModPickHelpMe, ModDetailHelpMe), (ModPickIPhone, ModDetailIPhone), (ModPickLiving, ModDetailLiving), (ModPickVr, ModDetailVr), (ModPickSawgrass, ModDetailSawgrass),
+        (ModPickVIronMan, ModDetailVIronMan), (ModPickProtagonistSwap, ModDetailProtagonistSwap), (ModPickShowMeTheLogos, ModDetailShowMeTheLogos), (ModPickDriveHud, ModDetailDriveHud), (ModPickNoHonor, ModDetailNoHonor), (ModPickOpenAllInteriors, ModDetailOpenAllInteriors), (ModPickTaxiLeonida, ModDetailTaxiLeonida), (ModPickBetterSettingsVi, ModDetailBetterSettingsVi), (ModPickRealisticTrunks, ModDetailRealisticTrunks),
     ];
 
     private void ModPick_Checked(object sender, RoutedEventArgs e)

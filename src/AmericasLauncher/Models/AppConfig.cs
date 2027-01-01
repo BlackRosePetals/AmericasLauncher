@@ -232,6 +232,13 @@ public Dictionary<string, string> RunnerInstallFolders { get; set; } = new();
     /// <summary>Local-Interactive: runner ID -> installed release tag.</summary>
     public Dictionary<string, string> LocalInteractiveInstalled { get; set; } = new();
 
+    /// <summary>Batch-added DLL mods: runner ID -> installed release tag.</summary>
+    public Dictionary<string, string> ProtagonistSwapInstalled { get; set; } = new();
+    public Dictionary<string, string> DriveHudInstalled { get; set; } = new();
+
+    /// <summary>Batch-added VISE plugin/script mods: modKey -> (runner ID -> installed release tag).</summary>
+    public Dictionary<string, Dictionary<string, string>> ViseBatchInstalled { get; set; } = new();
+
     /// <summary>MK Trainer VI: runner ID -> installed release tag.</summary>
     public Dictionary<string, string> MkTrainerInstalled { get; set; } = new();
     public Dictionary<string, string> SnowInstalled { get; set; } = new();
