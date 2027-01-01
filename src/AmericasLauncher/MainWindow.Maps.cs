@@ -27,6 +27,7 @@ public partial class MainWindow
     private bool _mapInitialized;
     private int _mapStatusTab; // 0 = All, 1 = Missing, 2 = Found
     private bool _mapChecklistOnly;
+    private bool _mapSuppressRunnerChange;
     private CancellationTokenSource? _mapCts;
 
     private void OnMapsPageOpened()
@@ -51,8 +52,81 @@ public partial class MainWindow
 
         MapsInstallPanel.Visibility = Visibility.Collapsed;
         MapsContentGrid.Visibility = Visibility.Visible;
+        RefreshMapsRunnerPicker();
         if (!_mapInitialized)
             _ = LoadMapsDataAsync();
+    }
+
+    private sealed record MapsRunnerOption(string Id, string Label, string? ModsDir)
+    {
+        public override string ToString() => Label;
+    }
+
+    private void RefreshMapsRunnerPicker()
+    {
+        if (MapsRunnerComboBox == null) return;
+        _mapSuppressRunnerChange = true;
+        try
+        {
+            var prevId = (MapsRunnerComboBox.SelectedItem as MapsRunnerOption)?.Id;
+            MapsRunnerComboBox.Items.Clear();
+            MapsRunnerComboBox.Items.Add(new MapsRunnerOption("", "Manual (offline)", null));
+
+            foreach (var id in CarSutraRunnerIds)
+            {
+                var modsDir = WorldSmithModsFolder(id);
+                if (string.IsNullOrWhiteSpace(modsDir)) continue;
+                var parent = Path.GetDirectoryName(modsDir);
+                if (string.IsNullOrWhiteSpace(parent) || !Directory.Exists(parent)) continue;
+                var name = WorldSmithRunnerName(id);
+                MapsRunnerComboBox.Items.Add(new MapsRunnerOption(id, name, modsDir));
+            }
+
+            var toSelect = MapsRunnerComboBox.Items.Cast<MapsRunnerOption>()
+                .FirstOrDefault(o => o.Id == prevId) ?? MapsRunnerComboBox.Items[0];
+            MapsRunnerComboBox.SelectedItem = toSelect;
+        }
+        finally
+        {
+            _mapSuppressRunnerChange = false;
+        }
+    }
+
+    private void MapsRunnerComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_mapSuppressRunnerChange || _mapDb == null) return;
+        SyncMapProgressFromSelectedRunner();
+    }
+
+    private void SyncMapProgressFromSelectedRunner()
+    {
+        if (_mapDb == null || MapsRunnerComboBox == null) return;
+        var opt = MapsRunnerComboBox.SelectedItem as MapsRunnerOption;
+        if (opt == null || string.IsNullOrEmpty(opt.Id) || string.IsNullOrWhiteSpace(opt.ModsDir))
+        {
+            if (MapsHeaderSubtitle != null)
+                MapsHeaderSubtitle.Text = "Collectibles, places, animals and vehicles. Nothing is sent anywhere.";
+            return;
+        }
+
+        var valid = _mapDb.Places.Select(p => p.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var added = LocalMapService.ReadFromRunnerModsFolder(opt.ModsDir, _mapDb.Completed, valid, out var foundFile);
+        if (foundFile != null)
+        {
+            if (added > 0) LocalMapService.SaveCompleted(_mapDb.Completed);
+            if (MapsHeaderSubtitle != null)
+                MapsHeaderSubtitle.Text = added > 0
+                    ? $"Synced {added:N0} new places from {opt.Label} (local_achievements.txt)."
+                    : $"Connected to {opt.Label} — progress is already up to date.";
+            BuildMapLayerFilters();
+            UpdateMapProgress();
+            ApplyMapFilters();
+        }
+        else
+        {
+            if (MapsHeaderSubtitle != null)
+                MapsHeaderSubtitle.Text = $"No Local-Interactive progress file found for {opt.Label} (raw game saves cannot be decoded directly).";
+        }
     }
 
     private async Task LoadMapsDataAsync()
@@ -74,6 +148,7 @@ public partial class MainWindow
             _mapCanvas?.SetData(_mapArchive, _mapDb.LayerColors, _mapDb.Completed);
             ApplyMapFilters();
             UpdateMapProgress();
+            SyncMapProgressFromSelectedRunner();
         }
         catch (Exception ex)
         {

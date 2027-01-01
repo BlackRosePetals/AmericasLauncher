@@ -3036,8 +3036,14 @@
                                         <TextBlock Text="Places found" FontSize="11" Foreground="#9A96AB" HorizontalAlignment="Right"/>
                                     </StackPanel>
                                     <StackPanel>
-                                        <TextBlock Text="Map of Leonida" FontSize="22" FontWeight="Bold" Foreground="White"/>
-                                        <TextBlock Text="Collectibles, places, animals and vehicles. Nothing is sent anywhere." FontSize="11.5" Foreground="#9A96AB" Margin="0,1,0,0"/>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="Map of Leonida" FontSize="22" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                                            <ComboBox x:Name="MapsRunnerComboBox" Width="215" Height="28" Margin="14,1,0,0" VerticalAlignment="Center"
+                                                      FontSize="12" Style="{StaticResource ModernComboBox}"
+                                                      ToolTip="Select an installed runner to sync progress from its Local-Interactive file (mods\Local-interactives\local_achievements.txt)"
+                                                      SelectionChanged="MapsRunnerComboBox_SelectionChanged"/>
+                                        </StackPanel>
+                                        <TextBlock x:Name="MapsHeaderSubtitle" Text="Collectibles, places, animals and vehicles. Nothing is sent anywhere." FontSize="11.5" Foreground="#9A96AB" Margin="0,1,0,0"/>
                                     </StackPanel>
                                 </DockPanel>
                                 <ProgressBar x:Name="MapsProgressBar" Height="4" Minimum="0" Maximum="100" Foreground="#9B6BFF" Background="#262333" BorderThickness="0" Margin="0,8,0,0"/>

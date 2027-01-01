@@ -519,6 +519,40 @@ public static class LocalMapService
             Directory.Delete(DataDir, recursive: true);
     }
 
+    /// <summary>
+    /// Reads completed place keys from a runner's Local-Interactive progress file
+    /// (mods\Local-interactives\local_achievements.txt or legacy local-achievements\ticks.txt).
+    /// Returns the number of matching keys found.
+    /// </summary>
+    public static int ReadFromRunnerModsFolder(string modsDir, HashSet<string> target, IReadOnlySet<string> validKeys, out string? foundFile)
+    {
+        foundFile = null;
+        if (string.IsNullOrWhiteSpace(modsDir) || !Directory.Exists(modsDir)) return 0;
+
+        string[] candidates =
+        [
+            Path.Combine(modsDir, "Local-interactives", "local_achievements.txt"),
+            Path.Combine(modsDir, "local-achievements", "local_achievements.txt"),
+            Path.Combine(modsDir, "local-achievements", "ticks.txt"),
+        ];
+
+        var file = candidates.FirstOrDefault(File.Exists);
+        if (file == null) return 0;
+
+        foundFile = file;
+        var added = 0;
+        var text = File.ReadAllText(file, Encoding.UTF8);
+        foreach (var raw in text.Split('\n'))
+        {
+            var line = raw.Trim();
+            if (line.Length == 0 || line.StartsWith(';') || line.StartsWith('#') || line.StartsWith('[')) continue;
+            var token = line.Split(['=', '|', ',', '\t', ' '], 2)[0].Trim();
+            if (token.Length > 0 && validKeys.Contains(token) && target.Add(token))
+                added++;
+        }
+        return added;
+    }
+
     public static HashSet<string> LoadCompleted()
     {
         try
