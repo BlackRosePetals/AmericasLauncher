@@ -854,6 +854,23 @@ public partial class MainWindow
         void SetCnfPrompt(string text) => Dispatcher.BeginInvoke(() => RunnerConsole.SetPromptFor(source, text));
 
         var ps1 = Path.Combine(CnfFolderPath, "bin", "configure.ps1");
+        var cnfV2Exe = Path.Combine(CnfFolderPath, "bin", "cnf.exe");
+        if (!File.Exists(ps1) && File.Exists(cnfV2Exe))
+        {
+            var gameExe = !string.IsNullOrWhiteSpace(_config.GameExe) && File.Exists(_config.GameExe)
+                ? _config.GameExe
+                : (!string.IsNullOrWhiteSpace(_config.GameFolder) ? Path.Combine(_config.GameFolder, "game_scarlett_master.exe") : "");
+            if (string.IsNullOrWhiteSpace(gameExe) || !File.Exists(gameExe))
+            {
+                CnfShowBigWarning("Set the Game Executable in Settings first.");
+                return false;
+            }
+            var gameTxtDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "cnf");
+            Directory.CreateDirectory(gameTxtDir);
+            File.WriteAllText(Path.Combine(gameTxtDir, "game.txt"), gameExe + Environment.NewLine);
+            log($"Configured CNF v2 game executable: {gameExe}");
+            return true;
+        }
         if (!File.Exists(ps1))
         {
             log("bin\\configure.ps1 is not in the install folder, so nothing was configured.");
@@ -993,9 +1010,35 @@ public partial class MainWindow
             if (hdr?.Enable == true && selection.HdrNotice is { } notice) log(notice);
             if (CnfIsCommunity)
                 WatchCnfGameExit(CnfFolderPath, watch.Token, selection.Target);
-            var code = await ProcessRunner.RunInteractiveAsync("cmd.exe", $@"/d /c .\{script}", CnfFolderPath, Line,
-                send => { _cnfSend = send; }, cts.Token,
-                environment: CnfLaunchEnvironment(hdr?.Environment(display?.Active, display?.WhiteNits, display?.PeakNits)));
+            var cnfV2Exe = Path.Combine(CnfFolderPath, "bin", "cnf.exe");
+            int code;
+            if (CnfActive == CnfRunner.Original && File.Exists(cnfV2Exe))
+            {
+                var gameExe = !string.IsNullOrWhiteSpace(_config.GameExe) && File.Exists(_config.GameExe)
+                    ? _config.GameExe
+                    : (!string.IsNullOrWhiteSpace(_config.GameFolder) ? Path.Combine(_config.GameFolder, "game_scarlett_master.exe") : "");
+                if (string.IsNullOrWhiteSpace(gameExe) || !File.Exists(gameExe))
+                {
+                    log("ERROR: Set the Game Executable in Settings first.");
+                    return;
+                }
+                var gameTxtDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "cnf");
+                Directory.CreateDirectory(gameTxtDir);
+                File.WriteAllText(Path.Combine(gameTxtDir, "game.txt"), gameExe + Environment.NewLine);
+                var cnfEnv = CnfLaunchEnvironment(hdr?.Environment(display?.Active, display?.WhiteNits, display?.PeakNits)) is { } baseEnv
+                    ? new Dictionary<string, string?>(baseEnv, StringComparer.OrdinalIgnoreCase)
+                    : new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+                cnfEnv["CNF_LOG_DIR"] = Path.Combine(CnfFolderPath, "logs");
+                log($"> \"{cnfV2Exe}\" \"{gameExe}\"");
+                code = await ProcessRunner.RunInteractiveAsync(cnfV2Exe, $"\"{gameExe}\"", CnfFolderPath, Line,
+                    send => { _cnfSend = send; }, cts.Token, environment: cnfEnv);
+            }
+            else
+            {
+                code = await ProcessRunner.RunInteractiveAsync("cmd.exe", $@"/d /c .\{script}", CnfFolderPath, Line,
+                    send => { _cnfSend = send; }, cts.Token,
+                    environment: CnfLaunchEnvironment(hdr?.Environment(display?.Active, display?.WhiteNits, display?.PeakNits)));
+            }
             log(autoStopped ? $"{script} closed: the game has exited, so the window was stopped." : $"{script} finished with code {code}.");
             gameCode ??= code;
         }

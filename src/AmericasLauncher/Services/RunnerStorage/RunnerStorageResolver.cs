@@ -104,6 +104,8 @@ internal sealed class RunnerStorageResolver(AppConfig config, string? dataHome =
     internal static bool CnfFilesPresentIn(string folder) => Directory.Exists(folder)
         && ((File.Exists(Path.Combine(folder, "bin", "larp.exe"))
             && InstallFinder.HasCnfScript(folder))
+            // CNF v2 (Original) uses bin\cnf.exe + launch.cmd + %LOCALAPPDATA%\cnf\game.txt
+            || (File.Exists(Path.Combine(folder, "bin", "cnf.exe")) && File.Exists(Path.Combine(folder, "launch.cmd")))
             // Gimzzy starts with play.cmd and has no series-*.cmd
             || (File.Exists(Path.Combine(folder, "bin", "launch.ps1")) && File.Exists(Path.Combine(folder, "play.cmd"))));
 
