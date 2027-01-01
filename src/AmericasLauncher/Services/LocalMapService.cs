@@ -1,0 +1,384 @@
+// SPDX-License-Identifier: GPL-2.0-only
+using System.IO;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
+namespace AmericasLauncher.Services;
+
+/// <summary>
+/// Downloads, parses, and caches the Leonida interactive map data from Kindeeer/Local-Interactive (GPL-3.0-or-later)
+/// so the Maps page works completely offline without launching the game.
+/// </summary>
+public static class LocalMapService
+{
+    public const string RepoUrl = "https://github.com/Kindeeer/Local-Interactive";
+    private const string RawBase = "https://raw.githubusercontent.com/Kindeeer/Local-Interactive/main/crates/larp-achievements/src/map/";
+
+    public const float WorldEdge = 16384.0f;
+    public const float WorldSpan = WorldEdge * 2.0f;
+    public const int TileSize = 256;
+    public const int MaxZoomLevel = 4;
+
+    private static readonly (string Remote, string Local, long ApproxBytes)[] RequiredFiles =
+    [
+        ("places.txt", "places.txt", 556_436),
+        ("codes.txt", "codes.txt", 17_762),
+        ("names-en.txt", "names-en.txt", 801_696),
+        ("names-tr.txt", "names-tr.txt", 918_815),
+        ("map.bin", "map.bin", 17_023_624),
+    ];
+
+    public static string DataDir => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "AmericasLauncher", "maps");
+
+    private static string ProgressPath => Path.Combine(DataDir, "progress.json");
+    public static string MapBinPath => Path.Combine(DataDir, "map.bin");
+
+    public static bool IsInstalled =>
+        RequiredFiles.All(f => File.Exists(Path.Combine(DataDir, f.Local)));
+
+    public sealed record MapPlace(
+        string Key,
+        string Group,
+        string Layer,
+        string Flags,
+        float X,
+        float Y,
+        float Z,
+        int IconIndex,
+        string Name,
+        string Description,
+        string? SafeCode,
+        string? CodeClue);
+
+    public sealed record MapLayer(
+        string Group,
+        string Name,
+        int IconIndex,
+        string Flags,
+        Color Accent,
+        int Count);
+
+    public sealed class MapDatabase
+    {
+        public required List<MapPlace> Places { get; init; }
+        public required List<MapLayer> Layers { get; init; }
+        public required Dictionary<string, Color> LayerColors { get; init; }
+        public required HashSet<string> Completed { get; init; }
+    }
+
+    public sealed class MapTileArchive : IDisposable
+    {
+        private readonly FileStream _stream;
+        private readonly Dictionary<uint, (uint Offset, uint Length)> _tiles;
+        private readonly Dictionary<uint, BitmapSource?> _cache = new();
+        private readonly LinkedList<uint> _lru = new();
+        private readonly object _gate = new();
+        private const int MaxCachedTiles = 256;
+
+        public int TileCount => _tiles.Count;
+
+        private MapTileArchive(FileStream stream, Dictionary<uint, (uint Offset, uint Length)> tiles)
+        {
+            _stream = stream;
+            _tiles = tiles;
+        }
+
+        public static MapTileArchive? Open(string path)
+        {
+            if (!File.Exists(path)) return null;
+            FileStream? fs = null;
+            try
+            {
+                fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+                if (fs.Length < 20) { fs.Dispose(); return null; }
+                using var br = new BinaryReader(fs, Encoding.ASCII, leaveOpen: true);
+                var magic = br.ReadBytes(4);
+                if (magic.Length != 4 || magic[0] != 'L' || magic[1] != 'M' || magic[2] != 'A' || magic[3] != 'P')
+                {
+                    fs.Dispose();
+                    return null;
+                }
+                var tileCount = br.ReadUInt32();
+                _ = br.ReadUInt32(); // photos (0 in map.bin)
+                _ = br.ReadUInt32(); // icons
+                _ = br.ReadUInt32(); // heats
+
+                var tiles = new Dictionary<uint, (uint, uint)>((int)Math.Min(tileCount, 100_000));
+                for (uint i = 0; i < tileCount; i++)
+                {
+                    var key = br.ReadUInt32();
+                    var offset = br.ReadUInt32();
+                    var length = br.ReadUInt32();
+                    tiles[key] = (offset, length);
+                }
+                return new MapTileArchive(fs, tiles);
+            }
+            catch
+            {
+                fs?.Dispose();
+                return null;
+            }
+        }
+
+        /// <summary>Returns the decoded 256x256 JPEG tile, or a solid Color when len == 0 / missing.</summary>
+        public (BitmapSource? Image, Color Flat) GetTile(int z, int x, int y)
+        {
+            var key = ((uint)z << 16) | ((uint)y << 8) | (uint)x;
+            lock (_gate)
+            {
+                if (_cache.TryGetValue(key, out var cached))
+                    return (cached, Color.FromRgb(0x2F, 0x90, 0xB0));
+
+                if (!_tiles.TryGetValue(key, out var entry))
+                    return (null, Color.FromRgb(0x2F, 0x90, 0xB0));
+
+                if (entry.Length == 0)
+                {
+                    var r = (byte)((entry.Offset >> 16) & 0xFF);
+                    var g = (byte)((entry.Offset >> 8) & 0xFF);
+                    var b = (byte)(entry.Offset & 0xFF);
+                    return (null, Color.FromRgb(r, g, b));
+                }
+
+                try
+                {
+                    var buf = new byte[entry.Length];
+                    _stream.Seek(entry.Offset, SeekOrigin.Begin);
+                    var read = 0;
+                    while (read < buf.Length)
+                    {
+                        var n = _stream.Read(buf, read, buf.Length - read);
+                        if (n <= 0) break;
+                        read += n;
+                    }
+                    using var ms = new MemoryStream(buf, 0, read, writable: false);
+                    var bmp = new BitmapImage();
+                    bmp.BeginInit();
+                    bmp.CacheOption = BitmapCacheOption.OnLoad;
+                    bmp.StreamSource = ms;
+                    bmp.EndInit();
+                    bmp.Freeze();
+
+                    if (_cache.Count >= MaxCachedTiles && _lru.First is { } oldest)
+                    {
+                        _cache.Remove(oldest.Value);
+                        _lru.RemoveFirst();
+                    }
+                    _cache[key] = bmp;
+                    _lru.AddLast(key);
+                    return (bmp, Color.FromRgb(0x2F, 0x90, 0xB0));
+                }
+                catch
+                {
+                    return (null, Color.FromRgb(0x2F, 0x90, 0xB0));
+                }
+            }
+        }
+
+        public void Dispose()
+        {
+            lock (_gate)
+            {
+                _cache.Clear();
+                _lru.Clear();
+                _stream.Dispose();
+            }
+        }
+    }
+
+    public static async Task DownloadAsync(
+        IProgress<(double Fraction, string Status)>? progress = null,
+        CancellationToken ct = default)
+    {
+        Directory.CreateDirectory(DataDir);
+        var totalExpected = RequiredFiles.Sum(f => f.ApproxBytes);
+        long completedBytes = 0;
+
+        using var http = new HttpClient(new GitHubRateLimitHandler()) { Timeout = TimeSpan.FromMinutes(10) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("AmericasLauncher");
+
+        foreach (var (remote, local, approx) in RequiredFiles)
+        {
+            var dest = Path.Combine(DataDir, local);
+            var tmp = dest + ".download";
+            progress?.Report((Math.Clamp((double)completedBytes / totalExpected, 0, 0.99), $"Downloading {local}..."));
+
+            using var resp = await http.GetAsync(RawBase + remote, HttpCompletionOption.ResponseHeadersRead, ct);
+            resp.EnsureSuccessStatusCode();
+            var contentLen = resp.Content.Headers.ContentLength ?? approx;
+            long fileRead = 0;
+
+            await using (var src = await resp.Content.ReadAsStreamAsync(ct))
+            await using (var fs = File.Create(tmp))
+            {
+                var buf = new byte[64 * 1024];
+                int n;
+                while ((n = await src.ReadAsync(buf, ct)) > 0)
+                {
+                    await fs.WriteAsync(buf.AsMemory(0, n), ct);
+                    fileRead += n;
+                    var overall = Math.Clamp((double)(completedBytes + Math.Min(fileRead, contentLen)) / totalExpected, 0, 0.99);
+                    var mb = (completedBytes + fileRead) / (1024.0 * 1024.0);
+                    var totalMb = totalExpected / (1024.0 * 1024.0);
+                    progress?.Report((overall, $"Downloading {local} ({mb:0.0} / {totalMb:0.0} MB)..."));
+                }
+            }
+            File.Move(tmp, dest, overwrite: true);
+            completedBytes += approx;
+        }
+        progress?.Report((1.0, "Map data ready."));
+    }
+
+    public static void DeleteData()
+    {
+        if (Directory.Exists(DataDir))
+            Directory.Delete(DataDir, recursive: true);
+    }
+
+    public static HashSet<string> LoadCompleted()
+    {
+        try
+        {
+            if (File.Exists(ProgressPath))
+            {
+                var list = JsonSerializer.Deserialize<List<string>>(File.ReadAllText(ProgressPath));
+                if (list != null) return new HashSet<string>(list, StringComparer.OrdinalIgnoreCase);
+            }
+        }
+        catch { }
+        return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    }
+
+    public static void SaveCompleted(HashSet<string> completed)
+    {
+        try
+        {
+            Directory.CreateDirectory(DataDir);
+            File.WriteAllText(ProgressPath, JsonSerializer.Serialize(completed.OrderBy(x => x).ToList()));
+        }
+        catch { }
+    }
+
+    private static readonly Color[] GroupPalette =
+    [
+        Color.FromRgb(0xFF, 0xD6, 0x0A), // gold
+        Color.FromRgb(0x0A, 0x84, 0xFF), // blue
+        Color.FromRgb(0x30, 0xD1, 0x58), // green
+        Color.FromRgb(0xFF, 0x45, 0x3A), // red
+        Color.FromRgb(0xBF, 0x5A, 0xF2), // purple
+        Color.FromRgb(0xFF, 0x9F, 0x0A), // orange
+        Color.FromRgb(0x64, 0xD2, 0xFF), // cyan
+        Color.FromRgb(0xFF, 0x37, 0x5F), // pink
+        Color.FromRgb(0xAC, 0x8E, 0x68), // bronze
+        Color.FromRgb(0x5E, 0x5C, 0xE6), // indigo
+    ];
+
+    public static MapDatabase LoadDatabase(string? languageCode = null)
+    {
+        var namesFile = Path.Combine(DataDir,
+            string.Equals(languageCode, "tr", StringComparison.OrdinalIgnoreCase)
+            && File.Exists(Path.Combine(DataDir, "names-tr.txt"))
+                ? "names-tr.txt"
+                : "names-en.txt");
+
+        var names = new Dictionary<string, (string Name, string Desc)>(StringComparer.Ordinal);
+        if (File.Exists(namesFile))
+        {
+            foreach (var raw in File.ReadLines(namesFile, Encoding.UTF8))
+            {
+                var eq = raw.IndexOf('=');
+                if (eq <= 0) continue;
+                var key = raw[..eq].Trim();
+                var val = raw[(eq + 1)..];
+                var bar = val.IndexOf('|');
+                if (bar >= 0) names[key] = (val[..bar].Trim(), val[(bar + 1)..].Trim());
+                else names[key] = (val.Trim(), "");
+            }
+        }
+
+        var codes = new Dictionary<string, (string Code, string Clue)>(StringComparer.Ordinal);
+        var codesPath = Path.Combine(DataDir, "codes.txt");
+        if (File.Exists(codesPath))
+        {
+            foreach (var raw in File.ReadLines(codesPath, Encoding.UTF8))
+            {
+                if (raw.StartsWith('#') || string.IsNullOrWhiteSpace(raw)) continue;
+                var parts = raw.Split('|');
+                if (parts.Length >= 4)
+                    codes[parts[0].Trim()] = (parts[2].Trim(), parts[3].Trim());
+            }
+        }
+
+        var places = new List<MapPlace>(9000);
+        var layerCounts = new Dictionary<string, (string Group, int Icon, string Flags, int Count)>(StringComparer.Ordinal);
+        var currentGroup = "General";
+        var currentLayer = "Places";
+        var currentLayerFlags = "t";
+        var currentLayerIcon = 0;
+
+        var placesPath = Path.Combine(DataDir, "places.txt");
+        if (File.Exists(placesPath))
+        {
+            foreach (var raw in File.ReadLines(placesPath, Encoding.UTF8))
+            {
+                if (raw.StartsWith('#') || string.IsNullOrWhiteSpace(raw)) continue;
+                if (raw.StartsWith("G|", StringComparison.Ordinal))
+                {
+                    currentGroup = raw[2..].Trim();
+                    continue;
+                }
+                if (raw.StartsWith("L|", StringComparison.Ordinal))
+                {
+                    var parts = raw.Split('|');
+                    if (parts.Length >= 2)
+                    {
+                        currentLayer = parts[1].Trim();
+                        currentLayerIcon = parts.Length >= 3 && int.TryParse(parts[2], out var ic) ? ic : 0;
+                        currentLayerFlags = parts.Length >= 5 ? parts[4].Trim() : "t";
+                        if (!layerCounts.ContainsKey(currentLayer))
+                            layerCounts[currentLayer] = (currentGroup, currentLayerIcon, currentLayerFlags, 0);
+                    }
+                    continue;
+                }
+                if (!raw.StartsWith("P|", StringComparison.Ordinal)) continue;
+                var p = raw.Split('|');
+                if (p.Length < 4) continue;
+                var key = p[1].Trim();
+                if (!float.TryParse(p[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var x)) continue;
+                if (!float.TryParse(p[3], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var y)) continue;
+                var icon = p.Length >= 5 && int.TryParse(p[4], out var pi) ? pi : currentLayerIcon;
+                var z = p.Length >= 10 && float.TryParse(p[9], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var pz) ? pz : 0f;
+
+                var (name, desc) = names.TryGetValue(key, out var nm) ? nm : (key.Replace('_', ' '), "");
+                var (code, clue) = codes.TryGetValue(key, out var cd) ? cd : (null, null);
+
+                places.Add(new MapPlace(key, currentGroup, currentLayer, currentLayerFlags, x, y, z, icon, name, desc, code, clue));
+                (string Group, int Icon, string Flags, int Count) lc = layerCounts.TryGetValue(currentLayer, out var existing) ? existing : (currentGroup, currentLayerIcon, currentLayerFlags, 0);
+                layerCounts[currentLayer] = (lc.Group, lc.Icon, lc.Flags, lc.Count + 1);
+            }
+        }
+
+        var layerColors = new Dictionary<string, Color>(StringComparer.Ordinal);
+        var layers = new List<MapLayer>();
+        var colorIdx = 0;
+        foreach (var kv in layerCounts.OrderBy(k => k.Value.Group).ThenByDescending(k => k.Value.Count))
+        {
+            var color = GroupPalette[colorIdx++ % GroupPalette.Length];
+            layerColors[kv.Key] = color;
+            layers.Add(new MapLayer(kv.Value.Group, kv.Key, kv.Value.Icon, kv.Value.Flags, color, kv.Value.Count));
+        }
+
+        return new MapDatabase
+        {
+            Places = places,
+            Layers = layers,
+            LayerColors = layerColors,
+            Completed = LoadCompleted(),
+        };
+    }
+}
