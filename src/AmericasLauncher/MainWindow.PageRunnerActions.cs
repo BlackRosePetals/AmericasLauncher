@@ -57,6 +57,7 @@ public partial class MainWindow
             [RunnerIds.Coroq] = window => window.CoroqActions(),
             [RunnerIds.WingVIn] = window => window.WingVInActions(),
             [RunnerIds.Suspect] = window => window.SuspectActions(),
+            [RunnerIds.SuspectClassic] = window => window.SuspectClassicActions(),
         };
 
     internal static IEnumerable<string> DedicatedReleaseIds => DedicatedReleaseFactories.Keys;
@@ -180,7 +181,7 @@ public partial class MainWindow
     private void BeginPageRunnerInstall(RunnerProfile profile)
     {
         // Suspect downloads releases without needing a game path. Play still validates it.
-        if (profile.Id != RunnerIds.Suspect && !RequireGamePaths()) return;
+        if (profile.Id is not (RunnerIds.Suspect or RunnerIds.SuspectClassic) && !RequireGamePaths()) return;
         // On first install the main button is visible. Later installs use the action
         // bar. A shortcut can select a card and request installation before WPF has
         // positioned either button. Wait for layout and recheck the selected card.

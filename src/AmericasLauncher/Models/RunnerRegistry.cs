@@ -69,6 +69,9 @@ internal sealed class RunnerRegistry
         new(RunnerIds.Suspect, RunnerPage.LaunchGame, [DedicatedRelease],
             launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true),
             capabilities: DirectRuntime | NvidiaProfile),
+        new(RunnerIds.SuspectClassic, RunnerPage.OtherRunners, [DedicatedRelease],
+            launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true),
+            capabilities: DirectRuntime | NvidiaProfile),
 
         CnfEntry(CnfRunner.Original, RunnerPage.OtherRunners),
         CnfEntry(CnfRunner.Gimzzy, RunnerPage.OtherRunners)
@@ -283,7 +286,12 @@ internal sealed class RunnerRegistry
         AddDefault(new RunnerProfile
         {
             Id = RunnerIds.Suspect, Author = "  by DKSus17", IsNew = true, GitUrl = "https://github.com/DKSus17/Suspect",
-            Notes = "Single card for Suspect Classic (3.x, NVIDIA) and Suspect Native (NVIDIA, AMD, Intel). Switch engines and install from the Install menu."
+            Notes = "Suspect Native (NVIDIA, AMD, Intel). Installs directly into %LOCALAPPDATA%\\Suspect\\native with its own settings and shaders. For the older Classic 3.x build, see Suspect Classic under Other runners."
+        });
+        AddDefault(new RunnerProfile
+        {
+            Id = RunnerIds.SuspectClassic, Author = "  by DKSus17", IsNew = true, GitUrl = "https://github.com/DKSus17/Suspect",
+            Notes = "Suspect Classic (3.x, NVIDIA only). Installs directly into %LOCALAPPDATA%\\Suspect\\classic, separate from Suspect (Native)."
         });
         AddDefault(new RunnerProfile
         {

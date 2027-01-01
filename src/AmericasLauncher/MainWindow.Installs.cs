@@ -81,6 +81,7 @@ public partial class MainWindow
         if (definition.Id == RunnerIds.Tequila) return TequilaSpot();
         if (definition.Id == RunnerIds.WingVIn) return WingVInSpot();
         if (definition.Id == RunnerIds.Suspect) return SuspectSpot();
+        if (definition.Id == RunnerIds.SuspectClassic) return SuspectClassicSpot();
         if (definition.ExistingInstallation.Kind == ExistingInstallationKind.Folder)
         {
             var page = GetPageRunnerActions(profile);

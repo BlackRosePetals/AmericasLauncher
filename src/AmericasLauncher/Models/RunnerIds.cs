@@ -22,6 +22,7 @@ internal static class RunnerIds
     public const string Coroq = "coroq";
     public const string WingVIn = "wingvin";
     public const string Suspect = "suspect";
+    public const string SuspectClassic = "suspect-classic";
     public const string Lmb = "lmb";
     public const string CnfOriginal = "cnf-original";
     public const string CnfCommunity = "cnf-community";

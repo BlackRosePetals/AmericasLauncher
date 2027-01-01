@@ -204,7 +204,8 @@ public partial class MainWindow
         new("layer", "keep_graphics_pipelines", "Keep graphics pipelines", "Keep compiled graphics pipelines between starts.", ["default", "off", "on"], "default", true),
     ];
 
-    private void SuspectGameSettings_Click(object sender, RoutedEventArgs e) => ShowSuspectGameSettings();
+    private void SuspectGameSettings_Click(object sender, RoutedEventArgs e) =>
+        ShowSuspectGameSettings(SelectedProfile?.Definition.Id != RunnerIds.SuspectClassic);
 
     /// <summary>Where Suspect Classic reads and writes its data. Launch Options win over the PC's variables, as they do when it starts.</summary>
     private string SuspectClassicDataDir()
@@ -227,9 +228,9 @@ public partial class MainWindow
         return alt;
     }
 
-    private void ShowSuspectGameSettings()
+    private void ShowSuspectGameSettings(bool? forceNative = null)
     {
-        var native = SuspectIsNative;
+        var native = forceNative ?? SuspectIsNative;
         var edition = native ? "Native" : "Classic";
         var path = SuspectSettingsPath(native);
 

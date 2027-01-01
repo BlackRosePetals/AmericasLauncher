@@ -63,6 +63,7 @@ public partial class MainWindow
             RunnerIds.Coroq => _coroqSend,
             RunnerIds.WingVIn => _wingVinSend,
             RunnerIds.Suspect => _suspectSend,
+            RunnerIds.SuspectClassic => _suspectClassicSend,
             // Configure locks the CNF card. During play the user can browse other cards.
             _ when SessionCnf(key) is { } cnf => cnf == (_cnfPlaying ?? CnfActive) ? _cnfSend : null,
             _ => _launchProfile?.Id == key ? _sendLogInput : null

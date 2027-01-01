@@ -10,57 +10,65 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// Suspect on Launch Game (single card for both Classic 3.x and Native engines).
-/// Both engines install side by side under %LOCALAPPDATA%\Suspect\classic and \native, sharing \mods.
+/// Separate Launch Game cards for Suspect (Native) and Suspect Classic (Other runners).
+/// Both engines install side by side under %LOCALAPPDATA%\Suspect\native and \classic, sharing \mods.
 /// </summary>
 public partial class MainWindow
 {
     private void SuspectLog(string message) => _runnerLogs.Get(RunnerIds.Suspect).Write(message);
+    private void SuspectClassicLog(string message) => _runnerLogs.Get(RunnerIds.SuspectClassic).Write(message);
 
-    private bool _suspectBusy;
-    private bool _suspectRunning;
-    private CancellationTokenSource? _suspectCts;
-    private Action<string>? _suspectSend;
-    private string _suspectStatus = "";
+    private bool _suspectBusy, _suspectClassicBusy;
+    private bool _suspectRunning, _suspectClassicRunning;
+    private CancellationTokenSource? _suspectCts, _suspectClassicCts;
+    private Action<string>? _suspectSend, _suspectClassicSend;
+    private string _suspectStatus = "", _suspectClassicStatus = "";
     private Popup? _suspectInstallMenu;
 
-    private static bool SuspectIsNative => SuspectPackage.LoadState().Native;
+    private static bool SuspectIsNative => true;
 
-    private PageRunnerActions SuspectActions() => new(
-        IsInstalled: () => SuspectPackage.IsInstalled(SuspectIsNative),
-        IsBusy: () => _suspectBusy,
-        IsRunning: () => _suspectRunning,
-        GetExecutablePath: () => SuspectPackage.ExePathFor(SuspectIsNative) ?? SuspectPackage.DirFor(SuspectIsNative),
-        GetVersionTag: () =>
-        {
-            var native = SuspectIsNative;
-            var tag = SuspectPackage.InstalledTagFor(native);
-            var label = native ? "Native" : "Classic";
-            return string.IsNullOrWhiteSpace(tag) ? label : $"{label} {tag}";
-        },
-        CheckInstalledVersionAsync: CheckSuspectChannelAsync,
-        ShowStatus: _ =>
-        {
-            var label = SuspectIsNative ? "Native" : "Classic";
-            RunnerColorLegendText.Text = string.IsNullOrWhiteSpace(_suspectStatus)
-                ? $"Selected engine: Suspect {label} (switch in Install menu)."
-                : _suspectStatus;
-        },
-        Install: ShowSuspectInstallMenu,
-        CheckForUpdatesAsync: CheckSuspectAsync,
-        Play: SuspectPlay_Click,
-        OpenSettings: _ => ShowGameSettings(),
-        Stop: SuspectStop_Click,
-        ReleasesUrl: SuspectPackage.ReleasesPage)
+    private PageRunnerActions SuspectActions() => BuildSuspectActions(native: true);
+    private PageRunnerActions SuspectClassicActions() => BuildSuspectActions(native: false);
+
+    private PageRunnerActions BuildSuspectActions(bool native)
     {
-        PlayLabel = "▶  Launch Game",
-        InstallToolTip = "Choose Suspect Native or Suspect Classic (3.x), then Install Stable or Select Version.",
-    };
+        var label = native ? "Native" : "Classic";
+        var id = native ? RunnerIds.Suspect : RunnerIds.SuspectClassic;
+        return new PageRunnerActions(
+            IsInstalled: () => SuspectPackage.IsInstalled(native),
+            IsBusy: () => native ? _suspectBusy : _suspectClassicBusy,
+            IsRunning: () => native ? _suspectRunning : _suspectClassicRunning,
+            GetExecutablePath: () => SuspectPackage.ExePathFor(native) ?? SuspectPackage.DirFor(native),
+            GetVersionTag: () =>
+            {
+                var tag = SuspectPackage.InstalledTagFor(native);
+                return string.IsNullOrWhiteSpace(tag) ? label : $"{label} {tag}";
+            },
+            CheckInstalledVersionAsync: _ => CheckSuspectChannelAsync(native),
+            ShowStatus: _ =>
+            {
+                var cur = native ? _suspectStatus : _suspectClassicStatus;
+                RunnerColorLegendText.Text = string.IsNullOrWhiteSpace(cur)
+                    ? (native
+                        ? "Suspect Native (NVIDIA, AMD, Intel)."
+                        : "Suspect Classic (3.x, NVIDIA only).")
+                    : cur;
+            },
+            Install: () => ShowSuspectInstallMenu(native),
+            CheckForUpdatesAsync: () => CheckSuspectAsync(native),
+            Play: (s, e) => SuspectPlay_Click(native),
+            OpenSettings: _ => ShowSuspectGameSettings(native),
+            Stop: (s, e) => SuspectStop(native),
+            ReleasesUrl: SuspectPackage.ReleasesPage)
+        {
+            PlayLabel = "▶  Launch Game",
+            InstallToolTip = $"Install Stable or Select Version for Suspect {label}.",
+        };
+    }
 
-    private static async Task<UpdateStatus> CheckSuspectChannelAsync(string installedTag)
+    private static async Task<UpdateStatus> CheckSuspectChannelAsync(bool native)
     {
         var state = SuspectPackage.LoadState();
-        var native = state.Native;
         if (!SuspectPackage.IsInstalled(native)) return UpdateStatus.NotInstalled;
         var channel = native ? state.NativeChannel : state.ClassicChannel;
         var tag = native ? state.NativeTag ?? "" : state.ClassicTag ?? "";
@@ -72,77 +80,70 @@ public partial class MainWindow
             : UpdateStatus.UpToDate;
     }
 
-    private async Task CheckSuspectAsync()
+    private async Task CheckSuspectAsync(bool native)
     {
-        var state = SuspectPackage.LoadState();
-        var native = state.Native;
         var label = native ? "Native" : "Classic";
+        var id = native ? RunnerIds.Suspect : RunnerIds.SuspectClassic;
+        void Log(string m) { if (native) SuspectLog(m); else SuspectClassicLog(m); }
+        void SetStatus(string m) { if (native) _suspectStatus = m; else _suspectClassicStatus = m; }
+        void SetBusy(bool b) { if (native) _suspectBusy = b; else _suspectClassicBusy = b; }
+
         if (!SuspectPackage.IsInstalled(native))
         {
-            _suspectStatus = $"Suspect {label} is not installed. Click Install.";
-            SuspectLog(_suspectStatus);
+            var msg = $"Suspect {label} is not installed. Click Install.";
+            SetStatus(msg);
+            Log(msg);
             UpdatePageRunnerUi();
             return;
         }
-        _suspectBusy = true;
-        _suspectStatus = $"Checking Suspect {label} for updates...";
+        SetBusy(true);
+        SetStatus($"Checking Suspect {label} for updates...");
         UpdatePageRunnerUi();
         try
         {
+            var state = SuspectPackage.LoadState();
             var tag = native ? state.NativeTag ?? "" : state.ClassicTag ?? "";
-            var status = await CheckSuspectChannelAsync(tag);
-            if (_runnerRegistry.FindProfile(RunnerIds.Suspect) is { } profile)
+            var status = await CheckSuspectChannelAsync(native);
+            if (_runnerRegistry.FindProfile(id) is { } profile)
                 SetPageUpdate(profile, status == UpdateStatus.UpdateAvailable);
-            _suspectStatus = status switch
+            var text = status switch
             {
                 UpdateStatus.UpdateAvailable => $"A newer Suspect {label} release is available. Use Install to update.",
                 UpdateStatus.UpToDate => $"Suspect {label} is up to date ({tag}).",
                 _ => "Could not check for updates right now."
             };
-            SuspectLog(_suspectStatus);
+            SetStatus(text);
+            Log(text);
         }
         catch (Exception ex)
         {
-            _suspectStatus = "Could not check for updates: " + ex.Message;
-            SuspectLog(_suspectStatus);
+            var err = "Could not check for updates: " + ex.Message;
+            SetStatus(err);
+            Log(err);
         }
         finally
         {
-            _suspectBusy = false;
+            SetBusy(false);
             UpdatePageRunnerUi();
         }
     }
 
-    private void ShowSuspectInstallMenu()
+    private void ShowSuspectInstallMenu(bool native)
     {
-        if (_suspectBusy || _suspectRunning) return;
-        var state = SuspectPackage.LoadState();
-        var native = state.Native;
+        if (native ? (_suspectBusy || _suspectRunning) : (_suspectClassicBusy || _suspectClassicRunning)) return;
+        var label = native ? "Native" : "Classic 3.x";
 
-        var useClassic = new Button
-        {
-            Content = (native ? "    " : "✓  ") + "Use Suspect Classic (3.x)",
-            Style = (Style)FindResource("MenuItemButton"),
-            ToolTip = "Switch this card to Suspect Classic (NVIDIA only)."
-        };
-        var useNative = new Button
-        {
-            Content = (native ? "✓  " : "    ") + "Use Suspect Native",
-            Style = (Style)FindResource("MenuItemButton"),
-            ToolTip = "Switch this card to Suspect Native (NVIDIA, AMD, Intel)."
-        };
-        var sep = new Separator { Margin = new Thickness(6, 4, 6, 4) };
         var stable = new Button
         {
-            Content = $"Install Stable ({(native ? "Native" : "Classic 3.x")})",
+            Content = $"Install Stable ({label})",
             Style = (Style)FindResource("MenuItemButton"),
-            ToolTip = "Downloads the newest stable release for the selected engine."
+            ToolTip = $"Downloads the newest stable Suspect {label} release."
         };
         var select = new Button
         {
-            Content = $"Select Version ({(native ? "Native" : "Classic 3.x")})",
+            Content = $"Select Version ({label})",
             Style = (Style)FindResource("MenuItemButton"),
-            ToolTip = "Pick any release for the selected engine."
+            ToolTip = $"Pick any Suspect {label} release."
         };
 
         var menu = new Popup
@@ -154,20 +155,10 @@ public partial class MainWindow
             Child = new Border
             {
                 Style = (Style)FindResource("MenuSurface"),
-                Child = new StackPanel { MinWidth = 240, Children = { useClassic, useNative, sep, stable, select } },
+                Child = new StackPanel { MinWidth = 220, Children = { stable, select } },
             },
         };
 
-        useClassic.Click += (_, _) =>
-        {
-            menu.IsOpen = false;
-            SwitchSuspectEngine(native: false);
-        };
-        useNative.Click += (_, _) =>
-        {
-            menu.IsOpen = false;
-            SwitchSuspectEngine(native: true);
-        };
         stable.Click += (_, _) =>
         {
             menu.IsOpen = false;
@@ -182,24 +173,17 @@ public partial class MainWindow
         menu.IsOpen = true;
     }
 
-    private void SwitchSuspectEngine(bool native)
-    {
-        var state = SuspectPackage.LoadState();
-        if (state.Native == native) return;
-        state.Native = native;
-        SuspectPackage.SaveState(state);
-        _suspectStatus = "";
-        SuspectLog($"Switched to Suspect {(native ? "Native" : "Classic")}.");
-        SyncPageRunnerStates();
-        UpdatePageRunnerUi();
-    }
-
     private async Task SuspectSelectVersionAsync(bool native)
     {
-        if (_suspectBusy || _suspectRunning) return;
+        if (native ? (_suspectBusy || _suspectRunning) : (_suspectClassicBusy || _suspectClassicRunning)) return;
         List<SuspectPackage.Release> releases;
         try { releases = await SuspectPackage.GetReleasesAsync(native); }
-        catch (Exception ex) { SuspectLog("ERROR: Could not load releases: " + ex.Message); return; }
+        catch (Exception ex)
+        {
+            if (native) SuspectLog("ERROR: Could not load releases: " + ex.Message);
+            else SuspectClassicLog("ERROR: Could not load releases: " + ex.Message);
+            return;
+        }
         var tag = PickSuspectRelease(native, releases);
         if (tag != null) await SuspectInstallAsync(native, stable: false, pickedTag: tag);
     }
@@ -208,7 +192,8 @@ public partial class MainWindow
     {
         if (releases.Count == 0)
         {
-            SuspectLog($"No Suspect {(native ? "Native" : "Classic 3.x")} releases were found.");
+            var msg = $"No Suspect {(native ? "Native" : "Classic 3.x")} releases were found.";
+            if (native) SuspectLog(msg); else SuspectClassicLog(msg);
             return null;
         }
         string? picked = null;
@@ -251,11 +236,16 @@ public partial class MainWindow
 
     private async Task SuspectInstallAsync(bool native, bool stable, string? pickedTag)
     {
-        if (!SuspectPackage.IsInstalled(native) && !ConfirmFirstInstallLocation(RunnerIds.Suspect)) return;
+        var id = native ? RunnerIds.Suspect : RunnerIds.SuspectClassic;
         var label = native ? "Native" : "Classic";
-        _suspectBusy = true;
+        void Log(string m) { if (native) SuspectLog(m); else SuspectClassicLog(m); }
+        void SetStatus(string m) { if (native) _suspectStatus = m; else _suspectClassicStatus = m; }
+        void SetBusy(bool b) { if (native) _suspectBusy = b; else _suspectClassicBusy = b; }
+
+        if (!SuspectPackage.IsInstalled(native) && !ConfirmFirstInstallLocation(id)) return;
+        SetBusy(true);
         var wasInstalled = SuspectPackage.IsInstalled(native);
-        _suspectStatus = $"Preparing Suspect {label} installation...";
+        SetStatus($"Preparing Suspect {label} installation...");
         UpdatePageRunnerUi();
         try
         {
@@ -266,76 +256,82 @@ public partial class MainWindow
 
             await SuspectPackage.InstallAsync(chosen, msg => Dispatcher.BeginInvoke(() =>
             {
-                _suspectStatus = msg;
-                SuspectLog(msg);
+                SetStatus(msg);
+                Log(msg);
             }));
 
             var state = SuspectPackage.LoadState();
-            state.Native = native;
             if (native) state.NativeChannel = stable ? "stable" : "select";
             else state.ClassicChannel = stable ? "stable" : "select";
             SuspectPackage.SaveState(state);
 
-            _suspectStatus = $"Installed Suspect {label} {chosen.Tag}.";
-            SuspectLog($"Installed Suspect {label} {chosen.Tag} ({chosen.AssetName}) in {SuspectPackage.DirFor(native)}.");
+            SetStatus($"Installed Suspect {label} {chosen.Tag}.");
+            Log($"Installed Suspect {label} {chosen.Tag} ({chosen.AssetName}) in {SuspectPackage.DirFor(native)}.");
             SyncPageRunnerStates();
             RefreshLocationBars();
-            if (!wasInstalled && _runnerRegistry.FindProfile(RunnerIds.Suspect) is { } suspectProfile)
+            if (!wasInstalled && _runnerRegistry.FindProfile(id) is { } suspectProfile)
             {
-                Opened("runtime:suspect");
+                Opened(native ? "runtime:suspect" : "runtime:suspect-classic");
                 UpdateRuntimeButtonColor(suspectProfile);
                 _ = Dispatcher.BeginInvoke(() =>
                 {
                     ShowVodkaRuntimeDialog(suspectProfile);
-                    ShowSuspectGameSettings();
+                    ShowSuspectGameSettings(native);
                     var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
                     var dataDir = native ? Path.Combine(local, "suspect-native", "data") : SuspectClassicDataDir();
-                    OfferSaveCopyOnFirstInstall($"Suspect {label}", dataDir, SuspectLog);
+                    OfferSaveCopyOnFirstInstall($"Suspect {label}", dataDir, Log);
                 });
             }
         }
         catch (Exception ex)
         {
-            _suspectStatus = "Installation failed: " + ex.Message;
-            SuspectLog("ERROR: " + _suspectStatus);
+            var err = "Installation failed: " + ex.Message;
+            SetStatus(err);
+            Log("ERROR: " + err);
         }
         finally
         {
-            _suspectBusy = false;
+            SetBusy(false);
             UpdatePageRunnerUi();
         }
     }
 
-    private async void SuspectPlay_Click(object sender, RoutedEventArgs e)
+    private async void SuspectPlay_Click(bool native)
     {
-        var native = SuspectIsNative;
+        var id = native ? RunnerIds.Suspect : RunnerIds.SuspectClassic;
+        var builtIn = native ? BuiltInRunners.Suspect : BuiltInRunners.SuspectClassic;
+        void Log(string m) { if (native) SuspectLog(m); else SuspectClassicLog(m); }
+        void SetStatus(string m) { if (native) _suspectStatus = m; else _suspectClassicStatus = m; }
+
         var exe = SuspectPackage.ExePathFor(native);
-        if (exe == null || !File.Exists(exe) || _suspectRunning || _suspectBusy || BlockedByRunningGame()) return;
+        var isRunning = native ? _suspectRunning : _suspectClassicRunning;
+        var isBusy = native ? _suspectBusy : _suspectClassicBusy;
+        if (exe == null || !File.Exists(exe) || isRunning || isBusy || BlockedByRunningGame()) return;
         if (!RequireGamePaths()) return;
-        if (!BeginSharedPlay(BuiltInRunners.Suspect)) return;
+        if (!BeginSharedPlay(builtIn)) return;
 
         var gameExe = !string.IsNullOrWhiteSpace(_config.GameExe) && File.Exists(_config.GameExe)
             ? _config.GameExe
             : Path.Combine(_config.GameFolder, "game_scarlett_master.exe");
         var args = $"run \"{gameExe}\" --execute";
         var cts = new CancellationTokenSource();
-        _suspectCts = cts;
-        _suspectRunning = true;
-        _suspectStatus = "Running...";
+        if (native) { _suspectCts = cts; _suspectRunning = true; }
+        else { _suspectClassicCts = cts; _suspectClassicRunning = true; }
+        SetStatus("Running...");
         UpdatePageRunnerUi();
-        DiscordRpcService.SetBuild(BuiltInRunners.Suspect.Title);
-        PlayTimeStart(BuiltInRunners.Suspect);
-        SuspectLog($"> \"{exe}\" {args}");
+        DiscordRpcService.SetBuild(builtIn.Title);
+        PlayTimeStart(builtIn);
+        Log($"> \"{exe}\" {args}");
         HideRunProblem();
         var diagnosis = new RunDiagnosis(gameExe);
-        var source = _runnerLogs.Get(RunnerIds.Suspect);
+        var source = _runnerLogs.Get(id);
         void SetSuspectPrompt(string text) => Dispatcher.BeginInvoke(() => RunnerConsole.SetPromptFor(source, text));
         string? lastShown = null;
         try
         {
             void Line(string line)
             {
-                SuspectLog(line);
+                Log(line);
                 diagnosis.Watch(line);
                 lastShown = null;
                 SetSuspectPrompt("");
@@ -346,23 +342,21 @@ public partial class MainWindow
                 if (plain.Length == 0 || plain == lastShown) return;
                 lastShown = plain;
                 SetSuspectPrompt(plain);
-                _ = Dispatcher.BeginInvoke(() => RunnerConsole.FocusInputFor(RunnerIds.Suspect));
+                _ = Dispatcher.BeginInvoke(() => RunnerConsole.FocusInputFor(id));
             }
-            var launchOptions = _launchStore.Get(RunnerIds.Suspect);
+            var launchOptions = _launchStore.Get(id) ?? _launchStore.Get(RunnerIds.Suspect);
             var launchEnv = launchOptions?.Env is { Count: > 0 } saved
                 ? saved.ToDictionary(kv => kv.Key, kv => (string?)kv.Value, StringComparer.OrdinalIgnoreCase)
                 : null;
             var fullArgs = string.IsNullOrWhiteSpace(launchOptions?.ExtraArgs) ? args : $"{args} {launchOptions.ExtraArgs.Trim()}";
             var code = await ProcessRunner.RunInteractiveAsync(
                 exe, fullArgs, Path.GetDirectoryName(exe), Line,
-                send => { _suspectSend = send; },
+                send => { if (native) _suspectSend = send; else _suspectClassicSend = send; },
                 cts.Token,
                 environment: launchEnv,
                 partial: Partial);
-            SuspectLog($"{Path.GetFileName(exe)} exited with code {code}.");
+            Log($"{Path.GetFileName(exe)} exited with code {code}.");
 
-            // Suspect Native spawns suspect-native.exe (a Darner Native fork) as the real game process.
-            // Track it so running state, Stop button, Discord RPC, and PlayTime cover the full game session.
             if (native && !cts.IsCancellationRequested)
             {
                 var baseDir = Path.GetDirectoryName(exe) ?? SuspectPackage.DirFor(true);
@@ -378,45 +372,48 @@ public partial class MainWindow
                 }
                 if (foundChild)
                 {
-                    SuspectLog("Tracking suspect-native.exe...");
+                    Log("Tracking suspect-native.exe...");
                     while (!cts.IsCancellationRequested && HasSuspectNativeProcess(baseDir))
                         await Task.Delay(500, cts.Token);
-                    SuspectLog("suspect-native.exe exited.");
+                    Log("suspect-native.exe exited.");
                 }
             }
 
-            ShowRunProblem(diagnosis.Finish(code), SuspectLog);
+            ShowRunProblem(diagnosis.Finish(code), Log);
         }
         catch (OperationCanceledException)
         {
             if (native) KillSuspectNativeProcesses(Path.GetDirectoryName(exe) ?? SuspectPackage.DirFor(true));
-            SuspectLog("Stopped.");
+            Log("Stopped.");
         }
         catch (Exception ex)
         {
-            SuspectLog("ERROR: " + ex.Message);
+            Log("ERROR: " + ex.Message);
         }
         finally
         {
-            _suspectSend = null;
-            _suspectCts = null;
+            if (native) { _suspectSend = null; _suspectCts = null; _suspectRunning = false; }
+            else { _suspectClassicSend = null; _suspectClassicCts = null; _suspectClassicRunning = false; }
             cts.Dispose();
-            _suspectRunning = false;
-            _suspectStatus = "";
+            SetStatus("");
             SetSuspectPrompt("");
             UpdatePageRunnerUi();
             DiscordRpcService.ClearBuild();
-            if (PlayTimeStop(RunnerIds.Suspect) is { } played) SuspectLog(played);
+            if (PlayTimeStop(id) is { } played) Log(played);
         }
     }
 
-    private void SuspectStop_Click(object sender, RoutedEventArgs e) => SuspectStop();
-
-    private void SuspectStop()
+    private void SuspectStop(bool native)
     {
-        _suspectCts?.Cancel();
-        if (SuspectIsNative)
+        if (native)
+        {
+            _suspectCts?.Cancel();
             KillSuspectNativeProcesses(SuspectPackage.DirFor(true));
+        }
+        else
+        {
+            _suspectClassicCts?.Cancel();
+        }
     }
 
     private static bool HasSuspectNativeProcess(string baseDir)
@@ -471,8 +468,13 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>The "Installed in" bar: the active Suspect edition's folder, with Open only.</summary>
+    /// <summary>The "Installed in" bar for Suspect (Native).</summary>
     private Spot SuspectSpot() => new(RunnerIds.Suspect, "Suspect",
-        SuspectPackage.DirFor(SuspectIsNative),
-        SuspectPackage.ExePathFor(SuspectIsNative) != null ? SpotState.Installed : SpotState.NotInstalled, null, null, []);
+        SuspectPackage.DirFor(true),
+        SuspectPackage.ExePathFor(true) != null ? SpotState.Installed : SpotState.NotInstalled, null, null, []);
+
+    /// <summary>The "Installed in" bar for Suspect Classic.</summary>
+    private Spot SuspectClassicSpot() => new(RunnerIds.SuspectClassic, "Suspect Classic",
+        SuspectPackage.DirFor(false),
+        SuspectPackage.ExePathFor(false) != null ? SpotState.Installed : SpotState.NotInstalled, null, null, []);
 }
