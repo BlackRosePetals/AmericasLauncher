@@ -264,6 +264,53 @@ public static class LocalMapService
         catch { }
     }
 
+    /// <summary>Exports completed place keys to a user-selected JSON file.</summary>
+    public static void ExportCompleted(string destinationPath, HashSet<string> completed)
+    {
+        File.WriteAllText(destinationPath, JsonSerializer.Serialize(completed.OrderBy(x => x).ToList(), new JsonSerializerOptions { WriteIndented = true }));
+    }
+
+    /// <summary>Imports completed place keys from a launcher progress JSON or Local-Interactive's [[...]] text file.</summary>
+    public static int ImportCompleted(string sourcePath, HashSet<string> completed, IReadOnlySet<string> validKeys)
+    {
+        var text = File.ReadAllText(sourcePath, Encoding.UTF8);
+        var added = 0;
+
+        // Try JSON array first.
+        var trimmed = text.TrimStart();
+        if (trimmed.StartsWith('['))
+        {
+            try
+            {
+                var list = JsonSerializer.Deserialize<List<string>>(text);
+                if (list != null)
+                {
+                    foreach (var k in list)
+                    {
+                        var key = k.Trim();
+                        if (key.Length > 0 && (validKeys.Count == 0 || validKeys.Contains(key)) && completed.Add(key))
+                            added++;
+                    }
+                    SaveCompleted(completed);
+                    return added;
+                }
+            }
+            catch { }
+        }
+
+        // Otherwise parse Local-Interactive's plain-text / [[ticks.txt]] format line by line.
+        foreach (var raw in text.Split('\n'))
+        {
+            var line = raw.Trim();
+            if (line.Length == 0 || line.StartsWith(';') || line.StartsWith('#') || line.StartsWith("[[")) continue;
+            var token = line.Split(['=', '|', ',', '\t', ' '], 2)[0].Trim();
+            if (token.Length > 0 && validKeys.Contains(token) && completed.Add(token))
+                added++;
+        }
+        SaveCompleted(completed);
+        return added;
+    }
+
     private static readonly Color[] GroupPalette =
     [
         Color.FromRgb(0xFF, 0xD6, 0x0A), // gold
@@ -278,13 +325,46 @@ public static class LocalMapService
         Color.FromRgb(0x5E, 0x5C, 0xE6), // indigo
     ];
 
+    private static string ResolveNamesFileName(string? languageCode) => (languageCode ?? "en").Trim().ToLowerInvariant() switch
+    {
+        "de" => "names-de.txt",
+        "es" => "names-es.txt",
+        "fr" => "names-fr.txt",
+        "it" => "names-it.txt",
+        "ja" => "names-ja.txt",
+        "ko" => "names-ko.txt",
+        "pl" => "names-pl.txt",
+        "pt" => "names-pt.txt",
+        "ru" => "names-ru.txt",
+        "tr" => "names-tr.txt",
+        "uk" => "names-uk.txt",
+        "zh" or "zh-hans" or "zh-cn" => "names-zh-hans.txt",
+        "zh-hant" or "zh-tw" => "names-zh-hant.txt",
+        _ => "names-en.txt",
+    };
+
+    /// <summary>Ensures the localized names file for the current launcher language is present (best-effort).</summary>
+    public static async Task EnsureLanguageFileAsync(string? languageCode, CancellationToken ct = default)
+    {
+        var fileName = ResolveNamesFileName(languageCode);
+        var dest = Path.Combine(DataDir, fileName);
+        if (File.Exists(dest) || fileName == "names-en.txt") return;
+        try
+        {
+            Directory.CreateDirectory(DataDir);
+            using var http = new HttpClient(new GitHubRateLimitHandler()) { Timeout = TimeSpan.FromMinutes(2) };
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("AmericasLauncher");
+            var data = await http.GetByteArrayAsync(RawBase + fileName, ct);
+            await File.WriteAllBytesAsync(dest, data, ct);
+        }
+        catch { }
+    }
+
     public static MapDatabase LoadDatabase(string? languageCode = null)
     {
+        var preferred = ResolveNamesFileName(languageCode);
         var namesFile = Path.Combine(DataDir,
-            string.Equals(languageCode, "tr", StringComparison.OrdinalIgnoreCase)
-            && File.Exists(Path.Combine(DataDir, "names-tr.txt"))
-                ? "names-tr.txt"
-                : "names-en.txt");
+            File.Exists(Path.Combine(DataDir, preferred)) ? preferred : "names-en.txt");
 
         var names = new Dictionary<string, (string Name, string Desc)>(StringComparer.Ordinal);
         if (File.Exists(namesFile))

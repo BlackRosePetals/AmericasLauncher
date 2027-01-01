@@ -48,14 +48,15 @@ public partial class MainWindow
         MapsInstallPanel.Visibility = Visibility.Collapsed;
         MapsContentGrid.Visibility = Visibility.Visible;
         if (!_mapInitialized)
-            LoadMapsData();
+            _ = LoadMapsDataAsync();
     }
 
-    private void LoadMapsData()
+    private async Task LoadMapsDataAsync()
     {
         _mapInitialized = true;
         try
         {
+            await LocalMapService.EnsureLanguageFileAsync(_config.Language);
             _mapArchive?.Dispose();
             _mapArchive = LocalMapService.MapTileArchive.Open(LocalMapService.MapBinPath);
             _mapDb = LocalMapService.LoadDatabase(_config.Language);
@@ -158,15 +159,22 @@ public partial class MainWindow
 
     private void MapsSelectAllLayers_Click(object sender, RoutedEventArgs e)
     {
-        if (_mapDb == null) return;
-        foreach (var cb in MapsLayersPanel.Children.OfType<CheckBox>())
+        foreach (var cb in EnumerateMapLayerCheckBoxes())
             cb.IsChecked = true;
     }
 
     private void MapsSelectNoLayers_Click(object sender, RoutedEventArgs e)
     {
-        foreach (var cb in MapsLayersPanel.Children.OfType<CheckBox>())
+        foreach (var cb in EnumerateMapLayerCheckBoxes())
             cb.IsChecked = false;
+    }
+
+    private IEnumerable<CheckBox> EnumerateMapLayerCheckBoxes()
+    {
+        foreach (var exp in MapsLayersPanel.Children.OfType<Expander>())
+            if (exp.Content is StackPanel inner)
+                foreach (var cb in inner.Children.OfType<CheckBox>())
+                    yield return cb;
     }
 
     private void BuildMapLayerFilters()
@@ -174,39 +182,59 @@ public partial class MainWindow
         MapsLayersPanel.Children.Clear();
         if (_mapDb == null) return;
 
-        foreach (var layer in _mapDb.Layers)
+        foreach (var grp in _mapDb.Layers.GroupBy(l => l.Group).OrderBy(g => g.Key))
         {
-            var row = new StackPanel { Orientation = Orientation.Horizontal };
-            row.Children.Add(new Border
+            var inner = new StackPanel { Margin = new Thickness(4, 2, 0, 4) };
+            foreach (var layer in grp)
             {
-                Width = 9,
-                Height = 9,
-                CornerRadius = new CornerRadius(5),
-                Background = new SolidColorBrush(layer.Accent),
-                Margin = new Thickness(0, 0, 7, 0),
-                VerticalAlignment = VerticalAlignment.Center,
-            });
-            row.Children.Add(new TextBlock
-            {
-                Text = $"{layer.Name} ({layer.Count})",
-                FontSize = 11.5,
-                Foreground = ThemeBrushes.Get("Text.Body"),
-                TextTrimming = TextTrimming.CharacterEllipsis,
-                MaxWidth = 175,
-                VerticalAlignment = VerticalAlignment.Center,
-            });
+                var row = new StackPanel { Orientation = Orientation.Horizontal };
+                row.Children.Add(new Border
+                {
+                    Width = 9,
+                    Height = 9,
+                    CornerRadius = new CornerRadius(5),
+                    Background = new SolidColorBrush(layer.Accent),
+                    Margin = new Thickness(0, 0, 7, 0),
+                    VerticalAlignment = VerticalAlignment.Center,
+                });
+                row.Children.Add(new TextBlock
+                {
+                    Text = $"{layer.Name} ({layer.Count})",
+                    FontSize = 11.5,
+                    Foreground = ThemeBrushes.Get("Text.Body"),
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    MaxWidth = 158,
+                    VerticalAlignment = VerticalAlignment.Center,
+                });
 
-            var cb = new CheckBox
+                var cb = new CheckBox
+                {
+                    Content = row,
+                    IsChecked = true,
+                    Tag = layer.Name,
+                    Margin = new Thickness(0, 0, 0, 4),
+                    ToolTip = $"{layer.Group} — {layer.Name}",
+                };
+                cb.Checked += (_, _) => { _mapEnabledLayers.Add(layer.Name); ApplyMapFilters(); };
+                cb.Unchecked += (_, _) => { _mapEnabledLayers.Remove(layer.Name); ApplyMapFilters(); };
+                inner.Children.Add(cb);
+            }
+
+            var groupHeader = new TextBlock
             {
-                Content = row,
-                IsChecked = true,
-                Tag = layer.Name,
-                Margin = new Thickness(0, 0, 0, 5),
-                ToolTip = $"{layer.Group} — {layer.Name}",
+                Text = $"{grp.Key} ({grp.Sum(l => l.Count)})",
+                FontSize = 11.5,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = ThemeBrushes.Get("Text.Secondary"),
             };
-            cb.Checked += (_, _) => { _mapEnabledLayers.Add(layer.Name); ApplyMapFilters(); };
-            cb.Unchecked += (_, _) => { _mapEnabledLayers.Remove(layer.Name); ApplyMapFilters(); };
-            MapsLayersPanel.Children.Add(cb);
+            var exp = new Expander
+            {
+                Header = groupHeader,
+                Content = inner,
+                IsExpanded = true,
+                Margin = new Thickness(0, 0, 0, 6),
+            };
+            MapsLayersPanel.Children.Add(exp);
         }
     }
 
@@ -228,6 +256,120 @@ public partial class MainWindow
         _mapCanvas.SetPlaces(_mapVisiblePlaces, _mapSelectedPlace?.Key);
         if (MapsCountText != null)
             MapsCountText.Text = $"{_mapVisiblePlaces.Count:N0} shown";
+
+        // Update search results jump list when user types a query.
+        if (MapsSearchResultsPanel != null && MapsSearchResultsHost != null)
+        {
+            MapsSearchResultsPanel.Children.Clear();
+            if (query.Length >= 2 && _mapVisiblePlaces.Count > 0)
+            {
+                foreach (var place in _mapVisiblePlaces.Take(30))
+                {
+                    var btn = new Button
+                    {
+                        Style = (Style)FindResource("MenuItemButton"),
+                        HorizontalContentAlignment = HorizontalAlignment.Left,
+                        Padding = new Thickness(8, 5, 8, 5),
+                        Content = new StackPanel
+                        {
+                            Children =
+                            {
+                                new TextBlock { Text = place.Name, FontSize = 11.5, FontWeight = FontWeights.Medium, Foreground = ThemeBrushes.Get("Text.Body"), TextTrimming = TextTrimming.CharacterEllipsis },
+                                new TextBlock { Text = $"{place.Group} · {place.Layer}", FontSize = 10, Foreground = ThemeBrushes.Get("Text.Muted"), TextTrimming = TextTrimming.CharacterEllipsis },
+                            },
+                        },
+                    };
+                    var captured = place;
+                    btn.Click += (_, _) =>
+                    {
+                        _mapCanvas.FocusPlace(captured);
+                        OnMapPlaceSelected(captured);
+                        MapsSearchResultsHost.Visibility = Visibility.Collapsed;
+                    };
+                    MapsSearchResultsPanel.Children.Add(btn);
+                }
+                MapsSearchResultsHost.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                MapsSearchResultsHost.Visibility = Visibility.Collapsed;
+            }
+        }
+    }
+
+    private void MapsCopyCoords_Click(object sender, RoutedEventArgs e)
+    {
+        if (_mapSelectedPlace == null) return;
+        try
+        {
+            Clipboard.SetText($"{_mapSelectedPlace.X:0.0}, {_mapSelectedPlace.Y:0.0}, {_mapSelectedPlace.Z:0.0}");
+            MapsDetailCoords.Text = $"Copied: {_mapSelectedPlace.X:0.0}, {_mapSelectedPlace.Y:0.0}, {_mapSelectedPlace.Z:0.0}";
+        }
+        catch { }
+    }
+
+    private void MapsNextIncomplete_Click(object sender, RoutedEventArgs e)
+    {
+        if (_mapDb == null || _mapSelectedPlace == null || _mapCanvas == null) return;
+        var sameLayer = _mapDb.Places
+            .Where(p => p.Layer == _mapSelectedPlace.Layer && !_mapDb.Completed.Contains(p.Key) && p.Key != _mapSelectedPlace.Key)
+            .ToList();
+        if (sameLayer.Count == 0)
+        {
+            LocBox.Show($"All locations in {_mapSelectedPlace.Layer} are completed!", "Maps", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        var next = sameLayer
+            .OrderBy(p => Math.Pow(p.X - _mapSelectedPlace.X, 2) + Math.Pow(p.Y - _mapSelectedPlace.Y, 2))
+            .First();
+        _mapCanvas.FocusPlace(next);
+        OnMapPlaceSelected(next);
+    }
+
+    private void MapsExportProgress_Click(object sender, RoutedEventArgs e)
+    {
+        if (_mapDb == null) return;
+        var dlg = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Export Map Progress",
+            Filter = "JSON files (*.json)|*.json",
+            FileName = "leonida-map-progress.json",
+        };
+        if (dlg.ShowDialog() != true) return;
+        try
+        {
+            LocalMapService.ExportCompleted(dlg.FileName, _mapDb.Completed);
+            LocBox.Show($"Exported {_mapDb.Completed.Count:N0} completed places.", "Maps", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex) { LocBox.Show("Export failed: " + ex.Message, "Maps", MessageBoxButton.OK, MessageBoxImage.Warning); }
+    }
+
+    private void MapsImportProgress_Click(object sender, RoutedEventArgs e)
+    {
+        if (_mapDb == null) return;
+        var dlg = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Import Map Progress",
+            Filter = "Progress files (*.json;*.txt;*.ini)|*.json;*.txt;*.ini|All files (*.*)|*.*",
+        };
+        if (dlg.ShowDialog() != true) return;
+        try
+        {
+            var valid = _mapDb.Places.Select(p => p.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var added = LocalMapService.ImportCompleted(dlg.FileName, _mapDb.Completed, valid);
+            UpdateMapProgress();
+            ApplyMapFilters();
+            LocBox.Show($"Imported {added:N0} new completed places.", "Maps", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex) { LocBox.Show("Import failed: " + ex.Message, "Maps", MessageBoxButton.OK, MessageBoxImage.Warning); }
+    }
+
+    private void MapsOpenModPage_Click(object sender, RoutedEventArgs e)
+    {
+        ModsNavButton.IsChecked = true;
+        ModsInstallerTab.IsChecked = true;
+        ModGroupAllTab.IsChecked = true;
+        ModPickLocalInteractive.IsChecked = true;
     }
 
     private void OnMapPlaceSelected(LocalMapService.MapPlace? place)
@@ -352,6 +494,16 @@ public partial class MainWindow
         public void ZoomBy(double factor)
         {
             _metresPerPixel = Math.Clamp(_metresPerPixel / factor, 0.35, 64.0);
+            InvalidateVisual();
+        }
+
+        public void FocusPlace(LocalMapService.MapPlace place)
+        {
+            _centerX = place.X;
+            _centerY = place.Y;
+            _selectedKey = place.Key;
+            if (_metresPerPixel > 4.0) _metresPerPixel = 4.0;
+            ClampCenter();
             InvalidateVisual();
         }
 
