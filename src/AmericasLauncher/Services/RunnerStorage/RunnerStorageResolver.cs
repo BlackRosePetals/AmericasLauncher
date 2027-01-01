@@ -15,7 +15,7 @@ internal sealed class RunnerStorageResolver(AppConfig config, string? dataHome =
     {
         var legacy = runner switch
         {
-            CnfRunner.Original => Path.Combine(DataHome, "CNF-Larp"),
+            CnfRunner.Original => Local("cnf"),
             CnfRunner.Community => Path.Combine(DataHome, "CNF-Larp-Community"),
             CnfRunner.Amd => Path.Combine(DataHome, "CNF-Larp-AMD"),
             CnfRunner.Gimzzy => Local("gimzzylarp"),
