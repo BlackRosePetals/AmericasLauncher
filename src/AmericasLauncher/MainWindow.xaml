@@ -3126,7 +3126,9 @@
                                         <StackPanel Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12">
                                             <Button Content="+" Width="32" Height="32" Padding="0" FontSize="17" FontWeight="Bold" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Foreground="White" Background="#CC191822" BorderBrush="#3D325A" BorderThickness="1" Cursor="Hand" Margin="0,0,0,4" Click="MapsZoomIn_Click" ToolTip="Zoom in"/>
                                             <Button Content="−" Width="32" Height="32" Padding="0" FontSize="17" FontWeight="Bold" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Foreground="White" Background="#CC191822" BorderBrush="#3D325A" BorderThickness="1" Cursor="Hand" Margin="0,0,0,4" Click="MapsZoomOut_Click" ToolTip="Zoom out"/>
-                                            <Button Content="&#xE72C;" FontFamily="{DynamicResource Font.Icon}" Width="32" Height="32" Padding="0" FontSize="13" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Foreground="White" Background="#CC191822" BorderBrush="#3D325A" BorderThickness="1" Cursor="Hand" Click="MapsResetView_Click" ToolTip="Reset view"/>
+                                            <Button Width="32" Height="32" Padding="0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Foreground="White" Background="#CC191822" BorderBrush="#3D325A" BorderThickness="1" Cursor="Hand" Click="MapsResetView_Click" ToolTip="Reset view">
+                                                <TextBlock Text="&#xE72C;" FontFamily="{DynamicResource Font.Icon}" FontSize="13" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Button>
                                         </StackPanel>
 
                                         <!-- Attribution pill (top-right so bottom card has full width) -->
@@ -3173,9 +3175,11 @@
                                                                 <TextBlock Text="Enlarge photo" VerticalAlignment="Center"/>
                                                             </StackPanel>
                                                         </Button>
-                                                        <Button Content="&#xE711;" FontFamily="{DynamicResource Font.Icon}" FontSize="10" Width="26" Height="26" Padding="0"
+                                                        <Button Width="26" Height="26" Padding="0"
                                                                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Background="#262335" Foreground="#D4D0E3"
-                                                                BorderBrush="#3D325A" BorderThickness="1" Cursor="Hand" Click="MapsDetailClose_Click" ToolTip="Close"/>
+                                                                BorderBrush="#3D325A" BorderThickness="1" Cursor="Hand" Click="MapsDetailClose_Click" ToolTip="Close">
+                                                            <TextBlock Text="&#xE711;" FontFamily="{DynamicResource Font.Icon}" FontSize="10" Foreground="#D4D0E3" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Button>
                                                     </StackPanel>
                                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,6">
                                                         <Button Content="Copy coords" Padding="9,4" FontSize="11" Margin="0,0,6,0"
