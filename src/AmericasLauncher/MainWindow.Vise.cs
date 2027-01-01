@@ -85,6 +85,25 @@ public partial class MainWindow
 
     private static string? ViseRunnerDir(ViseTarget t) => ViseRunnerInstalled(t) ? Path.GetDirectoryName(t.ExePath!) : null;
 
+    /// <summary>
+    /// Install-VISE.ps1 redirects Darner's <c>native\</c> folder back to the root <c>darner.exe</c>
+    /// folder unless <c>native\xinput1_4.dll</c> already exists (issue #1378). Return whichever
+    /// folder actually contains <c>vise_core.dll</c>.
+    /// </summary>
+    private static string? DarnerInstalledViseDir(string dir)
+    {
+        if (File.Exists(Path.Combine(dir, "vise_core.dll"))) return dir;
+        if (string.Equals(Path.GetFileName(dir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)), "native", StringComparison.OrdinalIgnoreCase))
+        {
+            var root = Path.GetDirectoryName(dir);
+            if (!string.IsNullOrWhiteSpace(root)
+                && File.Exists(Path.Combine(root, "darner.exe"))
+                && File.Exists(Path.Combine(root, "vise_core.dll")))
+                return root;
+        }
+        return null;
+    }
+
     private static bool IsWingVInDir(string dir)
     {
         if (string.IsNullOrWhiteSpace(dir)) return false;
@@ -125,7 +144,9 @@ public partial class MainWindow
         {
             if (t.Runner.Id == RunnerIds.WingVIn) continue;
             var dir = ViseRunnerDir(t);
-            if (dir != null && ViseInstalledVersion(dir) != null) rows.Add((t, dir));
+            if (dir == null) continue;
+            var effectiveDir = t.Runner.Id == RunnerIds.Darner ? (DarnerInstalledViseDir(dir) ?? dir) : dir;
+            if (ViseInstalledVersion(effectiveDir) != null) rows.Add((t, effectiveDir));
         }
         return rows;
     }
@@ -379,8 +400,16 @@ public partial class MainWindow
                 {
                     var dir = ViseRunnerDir(t)!;
                     var code = await ViseRunScriptAsync(script, new[] { "/install", dir }, "vise-install");
-                    _runnerLogs.Get(t.Runner.Id).Write($"[VISE] install into {dir}: exit {code}");
-                    results.Add($"{t.DisplayName}: {ViseCodeText(code)}");
+                    var actualDir = t.Runner.Id == RunnerIds.Darner ? (DarnerInstalledViseDir(dir) ?? dir) : dir;
+                    var verified = code == 0 && File.Exists(Path.Combine(actualDir, "vise_core.dll"));
+                    _runnerLogs.Get(t.Runner.Id).Write($"[VISE] install into {dir} (found in {actualDir}): exit {code}, verified={verified}");
+                    results.Add(code == 0 && !verified
+                        ? $"{t.DisplayName}: finished, but vise_core.dll was not found in {dir}"
+                        : $"{t.DisplayName}: {ViseCodeText(code)}");
+
+                    if (verified && t.Runner.Id == RunnerIds.Darner
+                        && !string.Equals(actualDir, dir, StringComparison.OrdinalIgnoreCase))
+                        notes.Add($"VISE's installer placed vise_core.dll in the root Darner folder ({actualDir}) instead of {dir}. Americas Launcher now detects it automatically.");
 
                     if (code == 0 && t.Runner.Id == RunnerIds.Lmb && LmbService.UsesNativeSetup
                         && File.Exists(Path.Combine(LmbService.BinDir, "vise_core.dll")))
