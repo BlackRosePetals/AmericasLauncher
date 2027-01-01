@@ -1730,7 +1730,7 @@
                                                            ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                                             </DockPanel>
                                             <TextBlock x:Name="CnfHeaderDescription" MaxWidth="540" MaxHeight="84" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left"
-                                                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="Install downloads the latest CNF release (.7z) into %LOCALAPPDATA%\cnf and configures your Game Executable from Settings. Play launches bin\cnf.exe directly via launch.cmd. Note: importing/changing saves may not always work yet — we are investigating this issue."
+                                                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="Install downloads the latest CNF release (.7z) into %LOCALAPPDATA%\cnf and configures your Game Executable from Settings. Play launches bin\cnf.exe directly via launch.cmd. After importing a save, open Load Game in-game and select it manually."
                                                        FontSize="{StaticResource Type.Small}" Foreground="{DynamicResource Text.BodyMuted}" TextWrapping="Wrap" LineHeight="18" Margin="0,4,0,0"/>
                                             <TextBlock x:Name="CnfOriginalNoSupportText" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,6,0,0"
                                                        FontSize="{StaticResource Type.Small}" FontWeight="Bold" Foreground="#FF5C5C"

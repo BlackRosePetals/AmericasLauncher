@@ -524,7 +524,7 @@ public partial class MainWindow
             CnfRunner.Community => "Install downloads the nvidia-FULL or amd-FULL release from git.larpcity.xyz/larpcity/larp/releases, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd.",
             CnfRunner.Amd => "Install downloads the zip release from git.gtahub.st/github/iceboerg00--larp-amd, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd.",
             CnfRunner.Gimzzy => "Gimzzy - Based from Larp",
-            _ => "Install downloads the latest CNF release (.7z) into %LOCALAPPDATA%\\cnf and configures your Game Executable from Settings. Play launches bin\\cnf.exe directly via launch.cmd. Note: importing/changing saves may not always work yet — we are investigating this issue.",
+            _ => "Install downloads the latest CNF release (.7z) into %LOCALAPPDATA%\\cnf and configures your Game Executable from Settings. Play launches bin\\cnf.exe directly via launch.cmd. After importing a save, open Load Game in-game and select it manually.",
         });
         if (_config.CnfSelected != RunnerRegistry.CnfId(runner))
         {
