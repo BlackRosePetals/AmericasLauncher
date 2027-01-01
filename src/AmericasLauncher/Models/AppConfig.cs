@@ -55,6 +55,9 @@ public sealed class AppConfig
     /// <summary>Runner ID of the last CNF panel opened, empty until a panel is selected.</summary>
     public string CnfSelected { get; set; } = "";
 
+    /// <summary>Runner ID last selected in the Maps page runner picker ("" = Local offline).</summary>
+    public string LastMapsRunner { get; set; } = "";
+
     /// <summary>Sidebar shown as an icon rail instead of the full menu.</summary>
     public bool SidebarCollapsed { get; set; }
     /// <summary>"New" tags the player has already opened (MainWindow.NewTags.cs).</summary>

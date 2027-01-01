@@ -18,7 +18,7 @@ namespace AmericasLauncher;
 /// </summary>
 public partial class MainWindow
 {
-    private enum BatchModKind { ViseAsi, ViseZip, DllFile, DllZip }
+    private enum BatchModKind { ViseAsi, ViseLuau, ViseZip, ViseNestedZip, DllFile, DllZip }
 
     private sealed record BatchModSpec(
         string Key,
@@ -27,11 +27,12 @@ public partial class MainWindow
         BatchModKind Kind,
         string TargetFile,
         Func<string, bool> AssetMatch,
+        string? ForgejoHost = null,
         bool PreferAnyRelease = false)
     {
-        public string RepoUrl => $"https://github.com/{Repo}";
-        public string LatestApi => $"https://api.github.com/repos/{Repo}/releases/latest";
-        public string ReleasesApi => $"https://api.github.com/repos/{Repo}/releases?per_page=10";
+        public string RepoUrl => ForgejoHost != null ? $"https://{ForgejoHost}/{Repo}" : $"https://github.com/{Repo}";
+        public string LatestApi => ForgejoHost != null ? $"https://{ForgejoHost}/api/v1/repos/{Repo}/releases/latest" : $"https://api.github.com/repos/{Repo}/releases/latest";
+        public string ReleasesApi => ForgejoHost != null ? $"https://{ForgejoHost}/api/v1/repos/{Repo}/releases?limit=10" : $"https://api.github.com/repos/{Repo}/releases?per_page=10";
     }
 
     private readonly Dictionary<string, string?> _batchLatestTag = new(StringComparer.Ordinal);
@@ -59,6 +60,30 @@ public partial class MainWindow
             n => n.Equals("BetterSettings.asi", StringComparison.OrdinalIgnoreCase)),
         new("realistictrunks", "Realistic Trunks", "Tokochev23/realistic-trunks", BatchModKind.ViseAsi, "RealisticTrunks.asi",
             n => n.Equals("RealisticTrunks.asi", StringComparison.OrdinalIgnoreCase)),
+        new("rydeme", "RydeME Partner", "diskondire/RydeME-Partner", BatchModKind.ViseZip, "rdyeme_partner.luau",
+            n => n.StartsWith("RydeMe", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)),
+        new("animalrescue", "Animal Rescue VI", "gtracerr/Animal-Rescue-VI", BatchModKind.ViseLuau, "animal_clinic.luau",
+            n => n.Equals("animal_clinic.luau", StringComparison.OrdinalIgnoreCase), ForgejoHost: "git.gtahub.st"),
+        new("mtvi", "MTVI (Wheel Mod)", "MART1NVNNNN/MTVI", BatchModKind.ViseZip, "MTVI.asi",
+            n => n.StartsWith("MTVI", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)),
+        new("opencarry", "Open Carry", "inerthel-agi/open-carry", BatchModKind.ViseAsi, "open_carry.asi",
+            n => n.Equals("open_carry.asi", StringComparison.OrdinalIgnoreCase)),
+        new("overkillvi", "Overkill VI", "WinterMeat/OverkillVI", BatchModKind.ViseZip, "overkill.asi",
+            n => n.StartsWith("OverkillVI", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)),
+        new("eatme", "EatMe", "Vausito/eatme", BatchModKind.ViseZip, "eatme_screen.asi",
+            n => n.StartsWith("EatMe", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)),
+        new("bettervehiclecam", "Better Vehicle Cam", "dtrack2/better-vehicle-cam", BatchModKind.ViseZip, "BetterVehicleCam.asi",
+            n => n.StartsWith("BetterVehicleCam", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)),
+        new("betterexhaustflames", "Better Exhaust Flames", "dtrack2/better-exhaust-flames", BatchModKind.ViseZip, "BetterExhaustFlames.asi",
+            n => n.StartsWith("BetterExhaustFlames", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)),
+        new("motorsportmod", "Motorsport Mod", "voidlab5/motorsport_mod", BatchModKind.ViseZip, "larp-motorsport.asi",
+            n => n.StartsWith("motorsport-mod", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)),
+        new("norelationship", "No Relationship", "noburuboer/gta6-no-relationship", BatchModKind.ViseZip, "no_relationship.luau",
+            n => n.StartsWith("NoRelationship-", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) && !n.Contains("EasySetup", StringComparison.OrdinalIgnoreCase)),
+        new("disablecriminalprofile", "Disable Criminal Profile", "Aciseus/Disable-Criminal-Profile", BatchModKind.ViseNestedZip, "DisableCriminalProfile.asi",
+            n => n.Contains("Disable", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)),
+        new("autoloot", "Auto Loot", "AllTooSloppy/auto-loot", BatchModKind.ViseZip, "AutoLoot.asi",
+            n => n.StartsWith("AutoLoot", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase), ForgejoHost: "git.gtahub.st"),
     ];
 
     private static BatchModSpec GetBatchMod(string key) =>
@@ -124,10 +149,22 @@ public partial class MainWindow
         "taxileonida" => (TaxiLeonidaStatusText, TaxiLeonidaLogText, TaxiLeonidaInstallButton, TaxiLeonidaCheckButton, TaxiLeonidaDeleteButton),
         "bettersettingsvi" => (BetterSettingsViStatusText, BetterSettingsViLogText, BetterSettingsViInstallButton, BetterSettingsViCheckButton, BetterSettingsViDeleteButton),
         "realistictrunks" => (RealisticTrunksStatusText, RealisticTrunksLogText, RealisticTrunksInstallButton, RealisticTrunksCheckButton, RealisticTrunksDeleteButton),
+        "rydeme" => (RydeMeStatusText, RydeMeLogText, RydeMeInstallButton, RydeMeCheckButton, RydeMeDeleteButton),
+        "animalrescue" => (AnimalRescueStatusText, AnimalRescueLogText, AnimalRescueInstallButton, AnimalRescueCheckButton, AnimalRescueDeleteButton),
+        "mtvi" => (MtviStatusText, MtviLogText, MtviInstallButton, MtviCheckButton, MtviDeleteButton),
+        "opencarry" => (OpenCarryStatusText, OpenCarryLogText, OpenCarryInstallButton, OpenCarryCheckButton, OpenCarryDeleteButton),
+        "overkillvi" => (OverkillViStatusText, OverkillViLogText, OverkillViInstallButton, OverkillViCheckButton, OverkillViDeleteButton),
+        "eatme" => (EatMeStatusText, EatMeLogText, EatMeInstallButton, EatMeCheckButton, EatMeDeleteButton),
+        "bettervehiclecam" => (BetterVehicleCamStatusText, BetterVehicleCamLogText, BetterVehicleCamInstallButton, BetterVehicleCamCheckButton, BetterVehicleCamDeleteButton),
+        "betterexhaustflames" => (BetterExhaustFlamesStatusText, BetterExhaustFlamesLogText, BetterExhaustFlamesInstallButton, BetterExhaustFlamesCheckButton, BetterExhaustFlamesDeleteButton),
+        "motorsportmod" => (MotorsportModStatusText, MotorsportModLogText, MotorsportModInstallButton, MotorsportModCheckButton, MotorsportModDeleteButton),
+        "norelationship" => (NoRelationshipStatusText, NoRelationshipLogText, NoRelationshipInstallButton, NoRelationshipCheckButton, NoRelationshipDeleteButton),
+        "disablecriminalprofile" => (DisableCriminalProfileStatusText, DisableCriminalProfileLogText, DisableCriminalProfileInstallButton, DisableCriminalProfileCheckButton, DisableCriminalProfileDeleteButton),
+        "autoloot" => (AutoLootStatusText, AutoLootLogText, AutoLootInstallButton, AutoLootCheckButton, AutoLootDeleteButton),
         _ => (null, null, null, null, null),
     };
 
-    private bool IsViseBatchMod(BatchModSpec spec) => spec.Kind is BatchModKind.ViseAsi or BatchModKind.ViseZip;
+    private bool IsViseBatchMod(BatchModSpec spec) => spec.Kind is BatchModKind.ViseAsi or BatchModKind.ViseLuau or BatchModKind.ViseZip or BatchModKind.ViseNestedZip;
 
     private static string BatchViseTargetKey(ViseTarget t) => t.Label switch
     {
@@ -162,9 +199,12 @@ public partial class MainWindow
         {
             foreach (var (key, name, dir) in BatchViseTargets())
             {
-                var hasFile = spec.Kind == BatchModKind.ViseAsi
-                    ? File.Exists(Path.Combine(dir, "plugins", spec.TargetFile))
-                    : LoadBatchManifest(spec.Key, key).Any(File.Exists);
+                var hasFile = spec.Kind switch
+                {
+                    BatchModKind.ViseAsi or BatchModKind.ViseNestedZip => File.Exists(Path.Combine(dir, "plugins", spec.TargetFile)),
+                    BatchModKind.ViseLuau => File.Exists(Path.Combine(dir, "scripts", spec.TargetFile)),
+                    _ => LoadBatchManifest(spec.Key, key).Any(File.Exists),
+                };
                 if (hasFile || rec.ContainsKey(key))
                     list.Add((key, name, dir));
             }
@@ -412,6 +452,13 @@ public partial class MainWindow
                     File.Copy(tmpFile, dest, overwrite: true);
                     written.Add(dest);
                 }
+                else if (spec.Kind == BatchModKind.ViseLuau)
+                {
+                    var dest = Path.Combine(target.Dir, "scripts", spec.TargetFile);
+                    Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+                    File.Copy(tmpFile, dest, overwrite: true);
+                    written.Add(dest);
+                }
                 else if (spec.Kind == BatchModKind.DllFile)
                 {
                     var dest = Path.Combine(target.Dir, spec.TargetFile);
@@ -422,6 +469,24 @@ public partial class MainWindow
                 else if (spec.Kind == BatchModKind.ViseZip)
                 {
                     ExtractViseZip(tmpFile, target.Dir, written);
+                }
+                else if (spec.Kind == BatchModKind.ViseNestedZip)
+                {
+                    var innerZip = Path.Combine(tmpDir, "inner-" + Guid.NewGuid().ToString("N") + ".zip");
+                    try
+                    {
+                        using (var outer = ZipFile.OpenRead(tmpFile))
+                        {
+                            var z = outer.Entries.FirstOrDefault(en => en.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase));
+                            if (z == null) throw new InvalidDataException("Outer zip has no inner zip.");
+                            z.ExtractToFile(innerZip, overwrite: true);
+                        }
+                        ExtractViseZip(innerZip, target.Dir, written);
+                    }
+                    finally
+                    {
+                        try { if (File.Exists(innerZip)) File.Delete(innerZip); } catch { }
+                    }
                 }
                 else if (spec.Kind == BatchModKind.DllZip)
                 {
@@ -457,19 +522,28 @@ public partial class MainWindow
             var norm = entry.FullName.Replace('\\', '/').TrimStart('/');
             var parts = norm.Split('/', StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length == 0) continue;
+            if (parts.Any(p => p.Equals("Linux", StringComparison.OrdinalIgnoreCase)
+                            || p.Equals("docs", StringComparison.OrdinalIgnoreCase)
+                            || p.Equals("src", StringComparison.OrdinalIgnoreCase)))
+                continue;
 
             // Find plugins/ or scripts/ root segment if wrapped in a version folder.
             var idx = Array.FindIndex(parts, p =>
                 p.Equals("plugins", StringComparison.OrdinalIgnoreCase)
                 || p.Equals("scripts", StringComparison.OrdinalIgnoreCase)
                 || p.Equals("packages", StringComparison.OrdinalIgnoreCase));
+            var filesIdx = Array.FindIndex(parts, p => p.Equals("files", StringComparison.OrdinalIgnoreCase));
 
             string relPath;
             if (idx >= 0)
                 relPath = Path.Combine(parts[idx..]);
-            else if (entry.Name.EndsWith(".asi", StringComparison.OrdinalIgnoreCase))
+            else if (filesIdx >= 0 && filesIdx + 1 < parts.Length)
+                relPath = Path.Combine(new[] { "plugins" }.Concat(parts[(filesIdx + 1)..]).ToArray());
+            else if (entry.Name.EndsWith(".asi", StringComparison.OrdinalIgnoreCase)
+                     || entry.Name.EndsWith(".ini", StringComparison.OrdinalIgnoreCase))
                 relPath = Path.Combine("plugins", entry.Name);
-            else if (entry.Name.EndsWith(".lua", StringComparison.OrdinalIgnoreCase)
+            else if (entry.Name.EndsWith(".luau", StringComparison.OrdinalIgnoreCase)
+                     || entry.Name.EndsWith(".lua", StringComparison.OrdinalIgnoreCase)
                      || entry.Name.EndsWith(".py", StringComparison.OrdinalIgnoreCase)
                      || entry.Name.EndsWith(".js", StringComparison.OrdinalIgnoreCase))
                 relPath = Path.Combine("scripts", entry.Name);
@@ -517,9 +591,14 @@ public partial class MainWindow
         foreach (var entry in installed)
         {
             DeleteBatchManifestFiles(spec.Key, entry.Id);
-            if (spec.Kind == BatchModKind.ViseAsi)
+            if (spec.Kind is BatchModKind.ViseAsi or BatchModKind.ViseNestedZip)
             {
                 var p = Path.Combine(entry.Dir, "plugins", spec.TargetFile);
+                try { if (File.Exists(p)) File.Delete(p); } catch { }
+            }
+            else if (spec.Kind == BatchModKind.ViseLuau)
+            {
+                var p = Path.Combine(entry.Dir, "scripts", spec.TargetFile);
                 try { if (File.Exists(p)) File.Delete(p); } catch { }
             }
             else if (spec.Kind == BatchModKind.DllFile)
@@ -578,4 +657,64 @@ public partial class MainWindow
     private async void RealisticTrunksCheck_Click(object sender, RoutedEventArgs e) => await CheckBatchModAsync("realistictrunks");
     private void RealisticTrunksDelete_Click(object sender, RoutedEventArgs e) => DeleteBatchMod("realistictrunks");
     private void RealisticTrunksGitHub_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(GetBatchMod("realistictrunks").RepoUrl);
+
+    private async void RydeMeInstall_Click(object sender, RoutedEventArgs e) => await InstallBatchModAsync("rydeme");
+    private async void RydeMeCheck_Click(object sender, RoutedEventArgs e) => await CheckBatchModAsync("rydeme");
+    private void RydeMeDelete_Click(object sender, RoutedEventArgs e) => DeleteBatchMod("rydeme");
+    private void RydeMeGitHub_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(GetBatchMod("rydeme").RepoUrl);
+
+    private async void AnimalRescueInstall_Click(object sender, RoutedEventArgs e) => await InstallBatchModAsync("animalrescue");
+    private async void AnimalRescueCheck_Click(object sender, RoutedEventArgs e) => await CheckBatchModAsync("animalrescue");
+    private void AnimalRescueDelete_Click(object sender, RoutedEventArgs e) => DeleteBatchMod("animalrescue");
+    private void AnimalRescueGitHub_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(GetBatchMod("animalrescue").RepoUrl);
+
+    private async void MtviInstall_Click(object sender, RoutedEventArgs e) => await InstallBatchModAsync("mtvi");
+    private async void MtviCheck_Click(object sender, RoutedEventArgs e) => await CheckBatchModAsync("mtvi");
+    private void MtviDelete_Click(object sender, RoutedEventArgs e) => DeleteBatchMod("mtvi");
+    private void MtviGitHub_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(GetBatchMod("mtvi").RepoUrl);
+
+    private async void OpenCarryInstall_Click(object sender, RoutedEventArgs e) => await InstallBatchModAsync("opencarry");
+    private async void OpenCarryCheck_Click(object sender, RoutedEventArgs e) => await CheckBatchModAsync("opencarry");
+    private void OpenCarryDelete_Click(object sender, RoutedEventArgs e) => DeleteBatchMod("opencarry");
+    private void OpenCarryGitHub_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(GetBatchMod("opencarry").RepoUrl);
+
+    private async void OverkillViInstall_Click(object sender, RoutedEventArgs e) => await InstallBatchModAsync("overkillvi");
+    private async void OverkillViCheck_Click(object sender, RoutedEventArgs e) => await CheckBatchModAsync("overkillvi");
+    private void OverkillViDelete_Click(object sender, RoutedEventArgs e) => DeleteBatchMod("overkillvi");
+    private void OverkillViGitHub_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(GetBatchMod("overkillvi").RepoUrl);
+
+    private async void EatMeInstall_Click(object sender, RoutedEventArgs e) => await InstallBatchModAsync("eatme");
+    private async void EatMeCheck_Click(object sender, RoutedEventArgs e) => await CheckBatchModAsync("eatme");
+    private void EatMeDelete_Click(object sender, RoutedEventArgs e) => DeleteBatchMod("eatme");
+    private void EatMeGitHub_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(GetBatchMod("eatme").RepoUrl);
+
+    private async void BetterVehicleCamInstall_Click(object sender, RoutedEventArgs e) => await InstallBatchModAsync("bettervehiclecam");
+    private async void BetterVehicleCamCheck_Click(object sender, RoutedEventArgs e) => await CheckBatchModAsync("bettervehiclecam");
+    private void BetterVehicleCamDelete_Click(object sender, RoutedEventArgs e) => DeleteBatchMod("bettervehiclecam");
+    private void BetterVehicleCamGitHub_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(GetBatchMod("bettervehiclecam").RepoUrl);
+
+    private async void BetterExhaustFlamesInstall_Click(object sender, RoutedEventArgs e) => await InstallBatchModAsync("betterexhaustflames");
+    private async void BetterExhaustFlamesCheck_Click(object sender, RoutedEventArgs e) => await CheckBatchModAsync("betterexhaustflames");
+    private void BetterExhaustFlamesDelete_Click(object sender, RoutedEventArgs e) => DeleteBatchMod("betterexhaustflames");
+    private void BetterExhaustFlamesGitHub_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(GetBatchMod("betterexhaustflames").RepoUrl);
+
+    private async void MotorsportModInstall_Click(object sender, RoutedEventArgs e) => await InstallBatchModAsync("motorsportmod");
+    private async void MotorsportModCheck_Click(object sender, RoutedEventArgs e) => await CheckBatchModAsync("motorsportmod");
+    private void MotorsportModDelete_Click(object sender, RoutedEventArgs e) => DeleteBatchMod("motorsportmod");
+    private void MotorsportModGitHub_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(GetBatchMod("motorsportmod").RepoUrl);
+
+    private async void NoRelationshipInstall_Click(object sender, RoutedEventArgs e) => await InstallBatchModAsync("norelationship");
+    private async void NoRelationshipCheck_Click(object sender, RoutedEventArgs e) => await CheckBatchModAsync("norelationship");
+    private void NoRelationshipDelete_Click(object sender, RoutedEventArgs e) => DeleteBatchMod("norelationship");
+    private void NoRelationshipGitHub_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(GetBatchMod("norelationship").RepoUrl);
+
+    private async void DisableCriminalProfileInstall_Click(object sender, RoutedEventArgs e) => await InstallBatchModAsync("disablecriminalprofile");
+    private async void DisableCriminalProfileCheck_Click(object sender, RoutedEventArgs e) => await CheckBatchModAsync("disablecriminalprofile");
+    private void DisableCriminalProfileDelete_Click(object sender, RoutedEventArgs e) => DeleteBatchMod("disablecriminalprofile");
+    private void DisableCriminalProfileGitHub_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(GetBatchMod("disablecriminalprofile").RepoUrl);
+
+    private async void AutoLootInstall_Click(object sender, RoutedEventArgs e) => await InstallBatchModAsync("autoloot");
+    private async void AutoLootCheck_Click(object sender, RoutedEventArgs e) => await CheckBatchModAsync("autoloot");
+    private void AutoLootDelete_Click(object sender, RoutedEventArgs e) => DeleteBatchMod("autoloot");
+    private void AutoLootGitHub_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(GetBatchMod("autoloot").RepoUrl);
 }

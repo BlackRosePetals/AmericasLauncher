@@ -45,7 +45,7 @@ public partial class MainWindow
     };
 
     private List<string> WorldSmithInstalledRunners() =>
-        new[] { RunnerIds.Darner, "victory", RunnerIds.Bogdy, RunnerIds.Vodka, RunnerIds.VodkaRdna, RunnerIds.VodkaContinued, RunnerIds.CnfCommunity, RunnerIds.Lmb, RunnerIds.CnfAmd, RunnerIds.Tequila, RunnerIds.WingVIn, RunnerIds.Suspect }
+        CarSutraRunnerIds.Append("victory")
             .Where(k => _config.WorldSmithInstalled.ContainsKey(k)).ToList();
 
     private void RefreshWorldSmithPanel()
@@ -173,32 +173,25 @@ public partial class MainWindow
 
     private List<string>? WorldSmithAskRunners(List<string> preselected)
     {
-        CheckBox RunnerBox(BuiltInRunner runner) => new()
-        {
-            Content = runner.Title,
-            IsChecked = preselected.Contains(runner.Id) && WorldSmithRunnerReady(runner.Id),
-            IsEnabled = WorldSmithRunnerReady(runner.Id),
-            Margin = new Thickness(0, 0, 0, 8),
-            FontSize = 13,
-            Foreground = ThemeBrushes.Get("Text.Primary")
-        };
-        var darnerBox = RunnerBox(BuiltInRunners.Darner);
-        var bogdyBox = RunnerBox(BuiltInRunners.Bogdy);
-        var vodkaBox = RunnerBox(BuiltInRunners.Vodka);
-        var vodkaRdnaBox = RunnerBox(BuiltInRunners.VodkaRdna);
-        var vodkaContinuedBox = RunnerBox(BuiltInRunners.VodkaContinued);
-        var tequilaBox = RunnerBox(BuiltInRunners.Tequila);
-        var wingVinBox = RunnerBox(BuiltInRunners.WingVIn);
-        var communityBox = RunnerBox(BuiltInRunners.CnfCommunity);
-        var lmbBox = RunnerBox(BuiltInRunners.Lmb);
-        var amdBox = RunnerBox(BuiltInRunners.CnfAmd);
+        var boxes = CarSutraRunnerIds.Select(id => (
+            Id: id,
+            Box: new CheckBox
+            {
+                Content = WorldSmithRunnerName(id),
+                IsChecked = preselected.Contains(id) && WorldSmithRunnerReady(id),
+                IsEnabled = WorldSmithRunnerReady(id),
+                Margin = new Thickness(0, 0, 0, 8),
+                FontSize = 13,
+                Foreground = ThemeBrushes.Get("Text.Primary")
+            })).ToList();
+
         var ok = new Button { Content = "Install", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
-        var win = NewDialog("World Smith Trainer VI", 460, 580);
+        var win = NewDialog("World Smith Trainer VI", 460, 170 + boxes.Count * 36);
         var picked = false;
         ok.Click += (_, _) =>
         {
-            if (darnerBox.IsChecked != true && bogdyBox.IsChecked != true && vodkaBox.IsChecked != true && vodkaRdnaBox.IsChecked != true && vodkaContinuedBox.IsChecked != true && tequilaBox.IsChecked != true && wingVinBox.IsChecked != true && communityBox.IsChecked != true && lmbBox.IsChecked != true && amdBox.IsChecked != true)
+            if (boxes.All(x => x.Box.IsChecked != true))
             {
                 LocBox.Show(win, "Choose at least one runner.", "World Smith Trainer VI", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
@@ -206,38 +199,16 @@ public partial class MainWindow
             picked = true;
             win.Close();
         };
-        win.Content = DialogLayout(new UIElement[]
-        {
-            Txt("Install worldsmith.dll into:", 14, "Text.Heading"),
-            darnerBox,
-            bogdyBox,
-            vodkaBox,
-            vodkaRdnaBox,
-            vodkaContinuedBox,
-            communityBox,
-            lmbBox,
-            amdBox,
-            tequilaBox,
-            wingVinBox
-        }, ok, cancel);
+
+        var body = new List<UIElement> { Txt("Install worldsmith.dll into:", 14, "Text.Heading") };
+        body.AddRange(boxes.Select(x => (UIElement)x.Box));
+        win.Content = DialogLayout(body, ok, cancel);
         win.ShowDialog();
         if (!picked) return null;
 
-        var chosen = new List<string>();
-        if (darnerBox.IsChecked == true) chosen.Add(RunnerIds.Darner);
-        if (bogdyBox.IsChecked == true) chosen.Add(RunnerIds.Bogdy);
-        if (vodkaBox.IsChecked == true) chosen.Add(RunnerIds.Vodka);
-        if (vodkaRdnaBox.IsChecked == true) chosen.Add(RunnerIds.VodkaRdna);
-        if (vodkaContinuedBox.IsChecked == true) chosen.Add(RunnerIds.VodkaContinued);
-        if (tequilaBox.IsChecked == true) chosen.Add(RunnerIds.Tequila);
-        if (wingVinBox.IsChecked == true)
-        {
-            chosen.Add(RunnerIds.WingVIn);
+        var chosen = boxes.Where(x => x.Box.IsChecked == true).Select(x => x.Id).ToList();
+        if (chosen.Contains(RunnerIds.WingVIn))
             WarnWingVInModSupport(title: "World Smith Trainer VI");
-        }
-        if (communityBox.IsChecked == true) chosen.Add(RunnerIds.CnfCommunity);
-        if (lmbBox.IsChecked == true) chosen.Add(RunnerIds.Lmb);
-        if (amdBox.IsChecked == true) chosen.Add(RunnerIds.CnfAmd);
         return chosen;
     }
 

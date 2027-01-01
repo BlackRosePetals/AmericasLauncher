@@ -345,6 +345,8 @@ public partial class MainWindow
         else if (key == RunnerIds.Tequila) TequilaStop();
         else if (key == RunnerIds.Coroq) CoroqStop();
         else if (key == RunnerIds.WingVIn) WingVInStop();
+        else if (key == RunnerIds.Suspect) SuspectStop(true);
+        else if (key == RunnerIds.SuspectClassic) SuspectStop(false);
         else if (SessionCnf(key) != null) CnfStop_Click(sender, e);
         else StopGame();
     }

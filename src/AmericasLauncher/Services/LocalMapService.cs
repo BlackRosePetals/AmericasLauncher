@@ -15,20 +15,21 @@ namespace AmericasLauncher.Services;
 public static class LocalMapService
 {
     public const string RepoUrl = "https://github.com/Kindeeer/Local-Interactive";
-    private const string RawBase = "https://raw.githubusercontent.com/Kindeeer/Local-Interactive/main/crates/larp-achievements/src/map/";
+    public const string DataReleaseTag = "v7.0.0";
+    private const string RawBase = $"https://raw.githubusercontent.com/Kindeeer/Local-Interactive/{DataReleaseTag}/crates/larp-achievements/src/map/";
 
     public const float WorldEdge = 16384.0f;
     public const float WorldSpan = WorldEdge * 2.0f;
     public const int TileSize = 256;
-    public const int MaxZoomLevel = 4;
+    public const int MaxZoomLevel = 5;
 
     private static readonly (string Remote, string Local, long ApproxBytes)[] RequiredFiles =
     [
-        ("places.txt", "places.txt", 556_436),
+        ("places.txt", "places.txt", 624_793),
         ("codes.txt", "codes.txt", 17_762),
-        ("names-en.txt", "names-en.txt", 801_696),
-        ("names-tr.txt", "names-tr.txt", 918_815),
-        ("map.bin", "map.bin", 17_023_624),
+        ("names-en.txt", "names-en.txt", 915_609),
+        ("names-tr.txt", "names-tr.txt", 1_039_839),
+        ("map.bin", "map.bin", 17_050_496),
     ];
 
     public static string DataDir => Path.Combine(
@@ -36,11 +37,28 @@ public static class LocalMapService
         "AmericasLauncher", "maps");
 
     private static string ProgressPath => Path.Combine(DataDir, "progress.json");
+
+    /// <summary>
+    /// Returns the isolated progress file path for the given runner ID.
+    /// Empty/null represents "Local (offline)" and uses progress-local.json so it never shares
+    /// data with any runner or legacy merged progress.json files.
+    /// </summary>
+    private static string GetProgressPath(string? runnerId)
+    {
+        if (string.IsNullOrWhiteSpace(runnerId))
+            return Path.Combine(DataDir, "progress-local.json");
+        var safe = new string(runnerId.Trim().ToLowerInvariant()
+            .Select(c => char.IsLetterOrDigit(c) || c is '-' or '_' ? c : '_').ToArray());
+        return Path.Combine(DataDir, $"progress-{safe}.json");
+    }
+
     public static string MapBinPath => Path.Combine(DataDir, "map.bin");
 
     public static bool IsInstalled =>
         RequiredFiles.All(f => File.Exists(Path.Combine(DataDir, f.Local))) && File.Exists(PhotoPackPath);
 
+    // Note: v6.0.0/v7.0.0 local_achievements.pak stores raw AV1 OBU frames, which WPF BitmapImage
+    // cannot decode natively. Keep the v5.0.0 JPEG pack for built-in offline photo rendering.
     public const string PhotoPackUrl = "https://github.com/Kindeeer/Local-Interactive/releases/download/v5.0.0/local_achievements.pak";
     public static string PhotoPackPath => Path.Combine(DataDir, "local_achievements.pak");
     public static bool HasPhotoPack => File.Exists(PhotoPackPath);
@@ -76,6 +94,7 @@ public static class LocalMapService
         public required List<MapLayer> Layers { get; init; }
         public required Dictionary<string, Color> LayerColors { get; init; }
         public required HashSet<string> Completed { get; init; }
+        public Dictionary<string, string> KeyAliases { get; init; } = new(StringComparer.OrdinalIgnoreCase);
     }
 
     public sealed class MapTileArchive : IDisposable
@@ -87,7 +106,7 @@ public static class LocalMapService
         private readonly Dictionary<int, BitmapSource?> _iconCache = new();
         private readonly LinkedList<uint> _lru = new();
         private readonly object _gate = new();
-        private const int MaxCachedTiles = 256;
+        private const int MaxCachedTiles = 512;
 
         public int TileCount => _tiles.Count;
         public int IconCount => _icons.Count;
@@ -531,17 +550,25 @@ public static class LocalMapService
     }
 
     /// <summary>
-    /// Reads completed place keys from a runner's Local-Interactive progress file
-    /// (mods\Local-interactives\local_achievements.txt or legacy local-achievements\ticks.txt).
-    /// Returns the number of matching keys found.
+    /// Reads completed place keys from a runner's Local-Interactive progress file:
+    /// prefers v7.0.0+ mods\Local-interactives\progress.txt ("key\tgame" or "key\town"),
+    /// falling back to local_achievements.txt or legacy ticks.txt.
+    /// Returns the number of newly added matching keys.
     /// </summary>
-    public static int ReadFromRunnerModsFolder(string modsDir, HashSet<string> target, IReadOnlySet<string> validKeys, out string? foundFile)
+    public static int ReadFromRunnerModsFolder(
+        string modsDir,
+        HashSet<string> target,
+        IReadOnlySet<string> validKeys,
+        out string? foundFile,
+        IReadOnlyDictionary<string, string>? aliases = null)
     {
         foundFile = null;
         if (string.IsNullOrWhiteSpace(modsDir) || !Directory.Exists(modsDir)) return 0;
 
         string[] candidates =
         [
+            Path.Combine(modsDir, "Local-interactives", "progress.txt"),
+            Path.Combine(modsDir, "local-achievements", "progress.txt"),
             Path.Combine(modsDir, "Local-interactives", "local_achievements.txt"),
             Path.Combine(modsDir, "local-achievements", "local_achievements.txt"),
             Path.Combine(modsDir, "local-achievements", "ticks.txt"),
@@ -552,7 +579,36 @@ public static class LocalMapService
 
         foundFile = file;
         var text = File.ReadAllText(file, Encoding.UTF8);
-        return ParseLocalInteractiveTicks(text, target, validKeys);
+        return Path.GetFileName(file).Equals("progress.txt", StringComparison.OrdinalIgnoreCase)
+            ? ParseProgressTxt(text, target, validKeys, aliases)
+            : ParseLocalInteractiveTicks(text, target, validKeys, aliases);
+    }
+
+    /// <summary>
+    /// Parses Local-Interactive v7.0.0+ progress.txt where each line is "&lt;key&gt;\t&lt;game|own&gt;".
+    /// </summary>
+    private static int ParseProgressTxt(
+        string text,
+        HashSet<string> target,
+        IReadOnlySet<string> validKeys,
+        IReadOnlyDictionary<string, string>? aliases = null)
+    {
+        var added = 0;
+        foreach (var raw in text.Split('\n'))
+        {
+            var line = raw.Trim();
+            if (line.Length == 0 || line.StartsWith('#') || line.StartsWith(';')) continue;
+            var tab = line.IndexOf('\t');
+            var key = (tab >= 0 ? line[..tab] : line).Trim();
+            if (key.StartsWith("@place/", StringComparison.OrdinalIgnoreCase))
+                key = key[7..];
+            if (key.Length == 0) continue;
+            if (aliases != null && aliases.TryGetValue(key, out var mapped))
+                key = mapped;
+            if ((validKeys.Count == 0 || validKeys.Contains(key)) && target.Add(key))
+                added++;
+        }
+        return added;
     }
 
     /// <summary>
@@ -560,7 +616,11 @@ public static class LocalMapService
     /// (specifically its [[checklist.txt]] section where keys are prefixed with "@place/")
     /// or a legacy plain ticks.txt file.
     /// </summary>
-    private static int ParseLocalInteractiveTicks(string text, HashSet<string> target, IReadOnlySet<string> validKeys)
+    private static int ParseLocalInteractiveTicks(
+        string text,
+        HashSet<string> target,
+        IReadOnlySet<string> validKeys,
+        IReadOnlyDictionary<string, string>? aliases = null)
     {
         var added = 0;
         var hasSections = text.Contains("[[", StringComparison.Ordinal);
@@ -572,7 +632,8 @@ public static class LocalMapService
             if (line.Length == 0 || line.StartsWith(';') || line.StartsWith('#')) continue;
             if (line.StartsWith("[[", StringComparison.Ordinal) && line.EndsWith("]]", StringComparison.Ordinal))
             {
-                inChecklist = string.Equals(line, "[[checklist.txt]]", StringComparison.OrdinalIgnoreCase);
+                inChecklist = string.Equals(line, "[[progress.txt]]", StringComparison.OrdinalIgnoreCase)
+                              || string.Equals(line, "[[checklist.txt]]", StringComparison.OrdinalIgnoreCase);
                 continue;
             }
             if (!inChecklist) continue;
@@ -582,6 +643,8 @@ public static class LocalMapService
             var token = cols[0].Trim();
             if (token.StartsWith("@place/", StringComparison.OrdinalIgnoreCase))
                 token = token[7..];
+            if (aliases != null && aliases.TryGetValue(token, out var mapped))
+                token = mapped;
 
             if (cols.Length >= 2 && int.TryParse(cols[1], out var count) && count <= 0)
                 continue;
@@ -592,13 +655,14 @@ public static class LocalMapService
         return added;
     }
 
-    public static HashSet<string> LoadCompleted()
+    public static HashSet<string> LoadCompleted(string? runnerId = null)
     {
         try
         {
-            if (File.Exists(ProgressPath))
+            var path = GetProgressPath(runnerId);
+            if (File.Exists(path))
             {
-                var list = JsonSerializer.Deserialize<List<string>>(File.ReadAllText(ProgressPath));
+                var list = JsonSerializer.Deserialize<List<string>>(File.ReadAllText(path));
                 if (list != null) return new HashSet<string>(list, StringComparer.OrdinalIgnoreCase);
             }
         }
@@ -606,12 +670,12 @@ public static class LocalMapService
         return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     }
 
-    public static void SaveCompleted(HashSet<string> completed)
+    public static void SaveCompleted(HashSet<string> completed, string? runnerId = null)
     {
         try
         {
             Directory.CreateDirectory(DataDir);
-            File.WriteAllText(ProgressPath, JsonSerializer.Serialize(completed.OrderBy(x => x).ToList()));
+            File.WriteAllText(GetProgressPath(runnerId), JsonSerializer.Serialize(completed.OrderBy(x => x).ToList()));
         }
         catch { }
     }
@@ -623,7 +687,7 @@ public static class LocalMapService
     }
 
     /// <summary>Imports completed place keys from a launcher progress JSON or Local-Interactive's [[...]] text file.</summary>
-    public static int ImportCompleted(string sourcePath, HashSet<string> completed, IReadOnlySet<string> validKeys)
+    public static int ImportCompleted(string sourcePath, HashSet<string> completed, IReadOnlySet<string> validKeys, string? runnerId = null)
     {
         var text = File.ReadAllText(sourcePath, Encoding.UTF8);
         var added = 0;
@@ -643,16 +707,18 @@ public static class LocalMapService
                         if (key.Length > 0 && (validKeys.Count == 0 || validKeys.Contains(key)) && completed.Add(key))
                             added++;
                     }
-                    SaveCompleted(completed);
+                    SaveCompleted(completed, runnerId);
                     return added;
                 }
             }
             catch { }
         }
 
-        // Otherwise parse Local-Interactive's local_achievements.txt ([[checklist.txt]]) or legacy ticks.txt.
-        var added2 = ParseLocalInteractiveTicks(text, completed, validKeys);
-        SaveCompleted(completed);
+        // Otherwise parse Local-Interactive's progress.txt, local_achievements.txt ([[checklist.txt]]), or legacy ticks.txt.
+        var added2 = Path.GetFileName(sourcePath).Equals("progress.txt", StringComparison.OrdinalIgnoreCase)
+            ? ParseProgressTxt(text, completed, validKeys)
+            : ParseLocalInteractiveTicks(text, completed, validKeys);
+        SaveCompleted(completed, runnerId);
         return added2;
     }
 
@@ -769,7 +835,8 @@ public static class LocalMapService
             }
         }
 
-        var places = new List<MapPlace>(9000);
+        var places = new List<MapPlace>(11_000);
+        var keyAliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var layerCounts = new Dictionary<string, (string Group, int Icon, string Flags, int Count)>(StringComparer.Ordinal);
         var currentGroup = "General";
         var currentLayer = "Places";
@@ -782,6 +849,18 @@ public static class LocalMapService
             foreach (var raw in File.ReadLines(placesPath, Encoding.UTF8))
             {
                 if (raw.StartsWith('#') || string.IsNullOrWhiteSpace(raw)) continue;
+                if (raw.StartsWith("W|", StringComparison.Ordinal))
+                {
+                    var w = raw.Split('|');
+                    if (w.Length >= 3)
+                    {
+                        var oldKey = w[1].Trim();
+                        var newKey = w[2].Trim();
+                        if (oldKey.Length > 0 && newKey.Length > 0)
+                            keyAliases[oldKey] = newKey;
+                    }
+                    continue;
+                }
                 if (raw.StartsWith("G|", StringComparison.Ordinal))
                 {
                     currentGroup = raw[2..].Trim();
@@ -842,6 +921,7 @@ public static class LocalMapService
             Layers = layers,
             LayerColors = layerColors,
             Completed = LoadCompleted(),
+            KeyAliases = keyAliases,
         };
     }
 }

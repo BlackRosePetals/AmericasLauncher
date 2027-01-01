@@ -443,11 +443,155 @@ public partial class MainWindow
             },
         };
 
+        var dlcDllPath = Path.Combine(binDir, "AVRT.dll");
+        var dlcStatus = Txt(
+            File.Exists(dlcDllPath) ? $"Installed: {dlcDllPath}" : "Not installed.",
+            12, File.Exists(dlcDllPath) ? "Status.Success" : "Text.Muted");
+        dlcStatus.TextWrapping = TextWrapping.Wrap;
+
+        var dlcInstallBtn = new Button
+        {
+            Content = File.Exists(dlcDllPath) ? "Update DLC Pack" : "Install DLC Pack",
+            Style = (Style)FindResource("PatriotBlueButton"),
+            Padding = new Thickness(16, 8, 16, 8),
+            Margin = new Thickness(0, 0, 8, 0),
+        };
+        var dlcRemoveBtn = new Button
+        {
+            Content = "Remove",
+            Style = (Style)FindResource("SecondaryButton"),
+            Padding = new Thickness(14, 8, 14, 8),
+            IsEnabled = File.Exists(dlcDllPath),
+        };
+
+        void RefreshDlcRow()
+        {
+            var exists = File.Exists(dlcDllPath);
+            dlcStatus.Text = exists ? $"Installed: {dlcDllPath}" : "Not installed.";
+            dlcStatus.SetResourceReference(TextBlock.ForegroundProperty, exists ? "Status.Success" : "Text.Muted");
+            dlcInstallBtn.Content = exists ? "Update DLC Pack" : "Install DLC Pack";
+            dlcRemoveBtn.IsEnabled = exists;
+        }
+
+        dlcInstallBtn.Click += async (_, _) =>
+        {
+            dlcInstallBtn.IsEnabled = false;
+            dlcRemoveBtn.IsEnabled = false;
+            dlcStatus.Text = "Fetching latest DLC Pack release...";
+            dlcStatus.SetResourceReference(TextBlock.ForegroundProperty, "Text.Secondary");
+            try
+            {
+                using var req = new System.Net.Http.HttpRequestMessage(
+                    System.Net.Http.HttpMethod.Get,
+                    "https://api.github.com/repos/LinkLinLink/cnf-owned-addon/releases/latest");
+                req.Headers.UserAgent.ParseAdd("AmericasLauncher");
+                using var resp = await VodkaSource.Http.SendAsync(req);
+                resp.EnsureSuccessStatusCode();
+                using var doc = System.Text.Json.JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+                var tag = JsonText(doc.RootElement, "tag_name");
+                string? zipUrl = null;
+                if (doc.RootElement.TryGetProperty("assets", out var assets) && assets.ValueKind == System.Text.Json.JsonValueKind.Array)
+                {
+                    foreach (var a in assets.EnumerateArray())
+                    {
+                        var n = JsonText(a, "name");
+                        if (n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+                        {
+                            zipUrl = JsonText(a, "browser_download_url");
+                            break;
+                        }
+                    }
+                }
+                if (string.IsNullOrWhiteSpace(zipUrl))
+                    throw new InvalidDataException("Latest cnf-owned-addon release has no zip asset.");
+
+                dlcStatus.Text = $"Downloading DLC Pack {tag}...";
+                var tmpZip = Path.Combine(Path.GetTempPath(), "cnf-dlc-" + Guid.NewGuid().ToString("N") + ".zip");
+                try
+                {
+                    using (var dl = await VodkaSource.Http.GetAsync(zipUrl))
+                    {
+                        dl.EnsureSuccessStatusCode();
+                        await using var fs = File.Create(tmpZip);
+                        await dl.Content.CopyToAsync(fs);
+                    }
+                    dlcStatus.Text = "Extracting AVRT.dll...";
+                    Directory.CreateDirectory(binDir);
+                    using var zip = System.IO.Compression.ZipFile.OpenRead(tmpZip);
+                    var entry = zip.Entries.FirstOrDefault(en =>
+                                    en.Name.Equals("AVRT.dll", StringComparison.OrdinalIgnoreCase));
+                    if (entry == null)
+                        throw new InvalidDataException("The zip has no AVRT.dll.");
+                    using var src = entry.Open();
+                    await using var dst = File.Create(dlcDllPath);
+                    await src.CopyToAsync(dst);
+                }
+                finally
+                {
+                    try { if (File.Exists(tmpZip)) File.Delete(tmpZip); } catch { }
+                }
+                RefreshDlcRow();
+                dlcStatus.Text = $"Installed DLC Pack {tag} as bin\\AVRT.dll.";
+                _runnerLogs.WriterFor(RunnerIds.CnfOriginal)($"Installed DLC Pack (cnf-owned-addon {tag}) to {dlcDllPath}.");
+            }
+            catch (Exception ex)
+            {
+                dlcStatus.Text = "Install failed: " + ex.Message;
+                dlcStatus.SetResourceReference(TextBlock.ForegroundProperty, "Status.DangerMuted");
+            }
+            finally
+            {
+                dlcInstallBtn.IsEnabled = true;
+                dlcRemoveBtn.IsEnabled = File.Exists(dlcDllPath);
+            }
+        };
+
+        dlcRemoveBtn.Click += (_, _) =>
+        {
+            if (LocBox.Show($"Remove {dlcDllPath}?", "DLC: Ultimate Edition / Vice City Pack", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                return;
+            try
+            {
+                if (File.Exists(dlcDllPath)) File.Delete(dlcDllPath);
+                RefreshDlcRow();
+                _runnerLogs.WriterFor(RunnerIds.CnfOriginal)($"Removed DLC Pack ({dlcDllPath}).");
+            }
+            catch (Exception ex)
+            {
+                dlcStatus.Text = "Could not remove: " + ex.Message;
+                dlcStatus.SetResourceReference(TextBlock.ForegroundProperty, "Status.DangerMuted");
+            }
+        };
+
+        var dlcCard = new Border
+        {
+            Background = ThemeBrushes.Get("Surface.Inset"),
+            CornerRadius = new CornerRadius(10),
+            Padding = new Thickness(14, 12, 14, 12),
+            Margin = new Thickness(0, 0, 0, 12),
+            Child = new StackPanel
+            {
+                Children =
+                {
+                    new TextBlock { Text = "DLC: Ultimate Edition/Vice City Pack (AVRT.dll)", FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = ThemeBrushes.Get("Text.Heading") },
+                    new TextBlock { Text = "Unlocks Ultimate Edition & Vice City Pack add-ons via bin\\AVRT.dll next to cnf.exe (CNF 2.0 ee424ca0e9).", FontSize = 11.5, Foreground = ThemeBrushes.Get("Text.Secondary"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 6) },
+                    dlcStatus,
+                    new StackPanel
+                    {
+                        Orientation = Orientation.Horizontal,
+                        Margin = new Thickness(0, 10, 0, 0),
+                        Children = { dlcInstallBtn, dlcRemoveBtn },
+                    },
+                },
+            },
+        };
+
         win.Content = DialogLayout(
             new UIElement[]
             {
                 Txt("Original CNF Runtime", 15, "Text.Heading"),
                 card,
+                dlcCard,
             },
             closeBtn);
         win.ShowDialog();

@@ -28,6 +28,8 @@ public partial class MainWindow
     private int _mapStatusTab; // 0 = All, 1 = Missing, 2 = Found
     private bool _mapChecklistOnly;
     private bool _mapSuppressRunnerChange;
+    private bool _mapSuppressDoneChange;
+    private string _mapSelectedRunnerId = "";
     private CancellationTokenSource? _mapCts;
 
     private void OnMapsPageOpened()
@@ -68,7 +70,7 @@ public partial class MainWindow
         _mapSuppressRunnerChange = true;
         try
         {
-            var prevId = (MapsRunnerComboBox.SelectedItem as MapsRunnerOption)?.Id;
+            var prevId = (MapsRunnerComboBox.SelectedItem as MapsRunnerOption)?.Id ?? _config.LastMapsRunner ?? "";
             MapsRunnerComboBox.Items.Clear();
             MapsRunnerComboBox.Items.Add(new MapsRunnerOption("", "Local (offline)", null));
 
@@ -78,7 +80,9 @@ public partial class MainWindow
                 var modsDir = WorldSmithModsFolder(id);
                 if (string.IsNullOrWhiteSpace(modsDir)) continue;
                 var hasMod = installedWithMod.Contains(id)
+                             || File.Exists(Path.Combine(modsDir, "Local-interactives", "progress.txt"))
                              || File.Exists(Path.Combine(modsDir, "Local-interactives", "local_achievements.txt"))
+                             || File.Exists(Path.Combine(modsDir, "local-achievements", "progress.txt"))
                              || File.Exists(Path.Combine(modsDir, "local-achievements", "local_achievements.txt"))
                              || File.Exists(Path.Combine(modsDir, "local-achievements", "ticks.txt"));
                 if (!hasMod) continue;
@@ -86,8 +90,10 @@ public partial class MainWindow
             }
 
             var toSelect = MapsRunnerComboBox.Items.Cast<MapsRunnerOption>()
-                .FirstOrDefault(o => o.Id == prevId) ?? MapsRunnerComboBox.Items[0];
+                .FirstOrDefault(o => string.Equals(o.Id, prevId, StringComparison.OrdinalIgnoreCase))
+                ?? MapsRunnerComboBox.Items.Cast<MapsRunnerOption>().First();
             MapsRunnerComboBox.SelectedItem = toSelect;
+            _mapSelectedRunnerId = toSelect.Id;
         }
         finally
         {
@@ -95,9 +101,25 @@ public partial class MainWindow
         }
     }
 
+    private void MapsRefreshRunner_Click(object sender, RoutedEventArgs e)
+    {
+        if (_mapDb == null) return;
+        RefreshMapsRunnerPicker();
+        SyncMapProgressFromSelectedRunner();
+    }
+
     private void MapsRunnerComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_mapSuppressRunnerChange || _mapDb == null) return;
+        if (MapsRunnerComboBox.SelectedItem is MapsRunnerOption opt)
+        {
+            _mapSelectedRunnerId = opt.Id;
+            if (!string.Equals(_config.LastMapsRunner, opt.Id, StringComparison.Ordinal))
+            {
+                _config.LastMapsRunner = opt.Id;
+                _configService.Save(_config);
+            }
+        }
         SyncMapProgressFromSelectedRunner();
     }
 
@@ -105,30 +127,54 @@ public partial class MainWindow
     {
         if (_mapDb == null || MapsRunnerComboBox == null) return;
         var opt = MapsRunnerComboBox.SelectedItem as MapsRunnerOption;
-        if (opt == null || string.IsNullOrEmpty(opt.Id) || string.IsNullOrWhiteSpace(opt.ModsDir))
+        var runnerId = opt?.Id ?? "";
+        _mapSelectedRunnerId = runnerId;
+
+        // Isolate progress per runner: reload strictly this runner's saved set before syncing.
+        _mapDb.Completed.Clear();
+        foreach (var key in LocalMapService.LoadCompleted(runnerId))
+            _mapDb.Completed.Add(key);
+
+        if (opt == null || string.IsNullOrEmpty(runnerId) || string.IsNullOrWhiteSpace(opt.ModsDir))
         {
             if (MapsHeaderSubtitle != null)
-                MapsHeaderSubtitle.Text = "Collectibles, places, animals and vehicles. Nothing is sent anywhere.";
+                MapsHeaderSubtitle.Text = "Local (offline) progress. Nothing is sent anywhere.";
+            BuildMapLayerFilters();
+            UpdateMapProgress();
+            ApplyMapFilters();
+            if (_mapSelectedPlace != null)
+            {
+                _mapSuppressDoneChange = true;
+                try { MapsDetailDoneCheck.IsChecked = _mapDb.Completed.Contains(_mapSelectedPlace.Key); }
+                finally { _mapSuppressDoneChange = false; }
+            }
             return;
         }
 
         var valid = _mapDb.Places.Select(p => p.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var added = LocalMapService.ReadFromRunnerModsFolder(opt.ModsDir, _mapDb.Completed, valid, out var foundFile);
+        var added = LocalMapService.ReadFromRunnerModsFolder(opt.ModsDir, _mapDb.Completed, valid, out var foundFile, _mapDb.KeyAliases);
         if (foundFile != null)
         {
-            if (added > 0) LocalMapService.SaveCompleted(_mapDb.Completed);
+            var fileName = Path.GetFileName(foundFile);
+            if (added > 0) LocalMapService.SaveCompleted(_mapDb.Completed, runnerId);
             if (MapsHeaderSubtitle != null)
                 MapsHeaderSubtitle.Text = added > 0
-                    ? $"Synced {added:N0} new places from {opt.Label} (local_achievements.txt)."
-                    : $"Connected to {opt.Label} — progress is already up to date.";
-            BuildMapLayerFilters();
-            UpdateMapProgress();
-            ApplyMapFilters();
+                    ? $"Synced {added:N0} new places from {opt.Label} ({fileName})."
+                    : $"Connected to {opt.Label} ({fileName}) — progress is already up to date.";
         }
         else
         {
             if (MapsHeaderSubtitle != null)
                 MapsHeaderSubtitle.Text = $"No Local-Interactive progress file found for {opt.Label} (raw game saves cannot be decoded directly).";
+        }
+        BuildMapLayerFilters();
+        UpdateMapProgress();
+        ApplyMapFilters();
+        if (_mapSelectedPlace != null)
+        {
+            _mapSuppressDoneChange = true;
+            try { MapsDetailDoneCheck.IsChecked = _mapDb.Completed.Contains(_mapSelectedPlace.Key); }
+            finally { _mapSuppressDoneChange = false; }
         }
     }
 
@@ -645,7 +691,7 @@ public partial class MainWindow
         try
         {
             var valid = _mapDb.Places.Select(p => p.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var added = LocalMapService.ImportCompleted(dlg.FileName, _mapDb.Completed, valid);
+            var added = LocalMapService.ImportCompleted(dlg.FileName, _mapDb.Completed, valid, _mapSelectedRunnerId);
             UpdateMapProgress();
             ApplyMapFilters();
             LocBox.Show($"Imported {added:N0} new completed places.", "Maps", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -685,7 +731,9 @@ public partial class MainWindow
             MapsDetailCodeBox.Visibility = Visibility.Collapsed;
         }
 
-        MapsDetailDoneCheck.IsChecked = _mapDb?.Completed.Contains(place.Key) == true;
+        _mapSuppressDoneChange = true;
+        try { MapsDetailDoneCheck.IsChecked = _mapDb?.Completed.Contains(place.Key) == true; }
+        finally { _mapSuppressDoneChange = false; }
 
         _mapSelectedPhoto = _mapPhotos != null && place.PhotoIndices.Length > 0
             ? _mapPhotos.GetPhoto(place.PhotoIndices[0])
@@ -728,11 +776,11 @@ public partial class MainWindow
 
     private void MapsDetailDone_Changed(object sender, RoutedEventArgs e)
     {
-        if (_mapDb == null || _mapSelectedPlace == null) return;
+        if (_mapSuppressDoneChange || _mapDb == null || _mapSelectedPlace == null) return;
         var isDone = MapsDetailDoneCheck.IsChecked == true;
         if (isDone) _mapDb.Completed.Add(_mapSelectedPlace.Key);
         else _mapDb.Completed.Remove(_mapSelectedPlace.Key);
-        LocalMapService.SaveCompleted(_mapDb.Completed);
+        LocalMapService.SaveCompleted(_mapDb.Completed, _mapSelectedRunnerId);
         UpdateMapProgress();
         if (MapsHideCompletedCheck?.IsChecked == true) ApplyMapFilters();
         else _mapCanvas?.InvalidateVisual();
@@ -789,6 +837,7 @@ public partial class MainWindow
         public LeonidaMapCanvas()
         {
             Cursor = Cursors.Hand;
+            RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.HighQuality);
             MouseWheel += OnWheel;
             MouseLeftButtonDown += OnDown;
             MouseMove += OnMove;
@@ -937,14 +986,15 @@ public partial class MainWindow
 
             dc.DrawRectangle(OceanBrush, null, new Rect(0, 0, w, h));
 
-            // Pick best tile zoom level (z = 0..4) matching current metresPerPixel.
+            // Pick best tile zoom level (z = 0..5) matching current metresPerPixel.
+            // Prefer equal or higher resolution tiles so the map stays sharp when zoomed in.
             if (_archive != null)
             {
                 var z = 0;
                 for (var lvl = 0; lvl <= LocalMapService.MaxZoomLevel; lvl++)
                 {
                     var mpp = 32.0 / (1 << lvl);
-                    if (mpp <= _metresPerPixel * 1.15) { z = lvl; break; }
+                    if (mpp <= _metresPerPixel) { z = lvl; break; }
                     z = lvl;
                 }
                 var tileMpp = 32.0 / (1 << z);
@@ -969,7 +1019,9 @@ public partial class MainWindow
                         var wy = LocalMapService.WorldEdge - ty * tileWorld;
                         var p0 = WorldToScreen(wx, wy);
                         var p1 = WorldToScreen(wx + tileWorld, wy - tileWorld);
-                        var rect = new Rect(p0.X, p0.Y, Math.Ceiling(p1.X - p0.X) + 0.5, Math.Ceiling(p1.Y - p0.Y) + 0.5);
+                        var x0 = Math.Floor(p0.X);
+                        var y0 = Math.Floor(p0.Y);
+                        var rect = new Rect(x0, y0, Math.Ceiling(p1.X) - x0, Math.Ceiling(p1.Y) - y0);
 
                         var (img, flat) = _archive.GetTile(z, tx, ty);
                         if (img != null)

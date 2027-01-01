@@ -50,6 +50,7 @@
     <EmbeddedResource Include="assets\covers\cover.*" LogicalName="covers/%(Filename)%(Extension)" />
     <EmbeddedResource Include="assets\vodka-continued.png" LogicalName="logos/vodka-continued.png" />
     <EmbeddedResource Include="assets\coroq.png" LogicalName="logos/coroq.png" />
+    <EmbeddedResource Include="assets\wingvin.png" LogicalName="logos/wingvin.png" />
     <Resource Include="assets\logo.png" />
     <Resource Include="assets\background.jpg" />
     <Resource Include="assets\americas-logo.ico" />

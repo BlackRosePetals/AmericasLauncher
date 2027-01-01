@@ -122,8 +122,8 @@ public partial class MainWindow
     {
         ModmeeInstallMenu.IsOpen = false;
         if (_modmeeBusy) return;
-        var target = ModmeeAskRunner("Install Modmee Character Editor", (r, dir) => File.Exists(Path.Combine(dir, r.ExeName)),
-            "No runner with its game exe was found. Install a runner first.");
+        var target = ModmeeAskRunner("Install Modmee Character Editor", (_, dir) => ViseInstalledVersion(dir) != null,
+            "No runner with VISE installed was found. Install VISE first.");
         if (target is not { } picked) return;
 
         _modmeeBusy = true;
@@ -153,8 +153,8 @@ public partial class MainWindow
     {
         ModmeeInstallMenu.IsOpen = false;
         if (_modmeeBusy) return;
-        var target = ModmeeAskRunner("Install Modmee Character Editor (Old)", (r, dir) => File.Exists(Path.Combine(dir, r.ExeName)),
-            "No runner with its game exe was found. Install a runner first.");
+        var target = ModmeeAskRunner("Install Modmee Character Editor (Old)", (_, dir) => ViseInstalledVersion(dir) != null,
+            "No runner with VISE installed was found. Install VISE first.");
         if (target is not { } picked) return;
 
         _modmeeBusy = true;
