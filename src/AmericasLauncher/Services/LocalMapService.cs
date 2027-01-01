@@ -540,13 +540,41 @@ public static class LocalMapService
         if (file == null) return 0;
 
         foundFile = file;
-        var added = 0;
         var text = File.ReadAllText(file, Encoding.UTF8);
+        return ParseLocalInteractiveTicks(text, target, validKeys);
+    }
+
+    /// <summary>
+    /// Parses completed place keys from a Local-Interactive v6+ local_achievements.txt
+    /// (specifically its [[checklist.txt]] section where keys are prefixed with "@place/")
+    /// or a legacy plain ticks.txt file.
+    /// </summary>
+    private static int ParseLocalInteractiveTicks(string text, HashSet<string> target, IReadOnlySet<string> validKeys)
+    {
+        var added = 0;
+        var hasSections = text.Contains("[[", StringComparison.Ordinal);
+        var inChecklist = !hasSections;
+
         foreach (var raw in text.Split('\n'))
         {
             var line = raw.Trim();
-            if (line.Length == 0 || line.StartsWith(';') || line.StartsWith('#') || line.StartsWith('[')) continue;
-            var token = line.Split(['=', '|', ',', '\t', ' '], 2)[0].Trim();
+            if (line.Length == 0 || line.StartsWith(';') || line.StartsWith('#')) continue;
+            if (line.StartsWith("[[", StringComparison.Ordinal) && line.EndsWith("]]", StringComparison.Ordinal))
+            {
+                inChecklist = string.Equals(line, "[[checklist.txt]]", StringComparison.OrdinalIgnoreCase);
+                continue;
+            }
+            if (!inChecklist) continue;
+
+            var cols = line.Split(['\t', '|', ',', ' '], StringSplitOptions.RemoveEmptyEntries);
+            if (cols.Length == 0) continue;
+            var token = cols[0].Trim();
+            if (token.StartsWith("@place/", StringComparison.OrdinalIgnoreCase))
+                token = token[7..];
+
+            if (cols.Length >= 2 && int.TryParse(cols[1], out var count) && count <= 0)
+                continue;
+
             if (token.Length > 0 && validKeys.Contains(token) && target.Add(token))
                 added++;
         }
@@ -611,17 +639,10 @@ public static class LocalMapService
             catch { }
         }
 
-        // Otherwise parse Local-Interactive's plain-text / [[ticks.txt]] format line by line.
-        foreach (var raw in text.Split('\n'))
-        {
-            var line = raw.Trim();
-            if (line.Length == 0 || line.StartsWith(';') || line.StartsWith('#') || line.StartsWith("[[")) continue;
-            var token = line.Split(['=', '|', ',', '\t', ' '], 2)[0].Trim();
-            if (token.Length > 0 && validKeys.Contains(token) && completed.Add(token))
-                added++;
-        }
+        // Otherwise parse Local-Interactive's local_achievements.txt ([[checklist.txt]]) or legacy ticks.txt.
+        var added2 = ParseLocalInteractiveTicks(text, completed, validKeys);
         SaveCompleted(completed);
-        return added;
+        return added2;
     }
 
     private static readonly Color[] GroupPalette =
