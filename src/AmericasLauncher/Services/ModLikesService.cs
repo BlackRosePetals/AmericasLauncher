@@ -14,7 +14,7 @@ public static partial class ModLikesService
 {
     /// <summary>
     /// Worker endpoint used ONLY for POST /like mutations (~99% lower Worker usage).
-    /// Read counts come from the static likes.json snapshot updated every 15 minutes
+    /// Read counts come from the static likes.json snapshot updated every 5 minutes
     /// by GitHub Actions on the mod-likes-data branch (unlimited free CDN requests).
     /// </summary>
     public const string Endpoint = "https://americas-launcher-mod-likes.djleavle.workers.dev";
