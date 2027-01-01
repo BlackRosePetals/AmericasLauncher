@@ -36,6 +36,7 @@ internal sealed class RunnerRegistry
     // which page checks it for updates. Both lists open the same CNF panel.
     private static readonly RunnerDefinition[] ListedDefinitions =
     [
+        CnfEntry(CnfRunner.Original, RunnerPage.LaunchGame),
         new(RunnerIds.Vodka, RunnerPage.OtherRunners, [GitHubRelease],
             launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true),
             capabilities: VodkaFamilyCapabilities | ProPreset | SharedQuickSetup | FirstLaunchNotice | FirstInstallPresets,
@@ -73,7 +74,6 @@ internal sealed class RunnerRegistry
             launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true),
             capabilities: DirectRuntime | NvidiaProfile),
 
-        CnfEntry(CnfRunner.Original, RunnerPage.OtherRunners),
         CnfEntry(CnfRunner.Gimzzy, RunnerPage.OtherRunners)
     ];
 

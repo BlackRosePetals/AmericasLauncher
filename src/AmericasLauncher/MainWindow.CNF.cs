@@ -209,6 +209,8 @@ public partial class MainWindow
         CnfUninstallButton.Visibility = installed && _storage.CanRemoveFromCard(CnfRemoval(CnfActive))
             ? Visibility.Visible : Visibility.Collapsed;
         CnfUninstallButton.IsEnabled = !_cnfBusy && !_cnfRunning && !_cnfConfiguring;
+        if (CnfConsoleSwitch != null)
+            CnfConsoleSwitch.Visibility = CnfActive == CnfRunner.Original ? Visibility.Collapsed : Visibility.Visible;
         if (CnfOriginalWarningText != null) CnfOriginalWarningText.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
         CnfPlayButton.IsEnabled = installed && !_cnfBusy && !_cnfRunning;
         ApplyCnfFirstLaunchName();
