@@ -86,6 +86,8 @@ public partial class MainWindow
         ("TrueKeys", ModPickTrueKeys, TrueKeysStatusText),
         ("Menyoo", ModPickMenyoo, MenyooRunnersText),
         ("VISE", ModPickVise, ViseStatusText),
+        ("ViceHook", ModPickViceHook, ViceHookStatusText),
+        ("Fight Club VI", ModPickFightClub, FightClubStatusText),
         ("Custom Radio with Vise Mod", ModPickRadio, RadioRunnersText),
         ("ModMee", ModPickModmee, ModmeeRunnersText),
         ("Variable Weather", ModPickVarIable, VarIableRunnersText),
