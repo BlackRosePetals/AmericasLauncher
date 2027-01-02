@@ -398,6 +398,17 @@ public partial class MainWindow
                         Log($"MFG Unlocker path: {mfgDll}");
                     }
                 }
+
+                // Auto-enable openNR route when the RTX 20/30/40 openNR build is installed beside suspect-native.exe.
+                if (!envDict.TryGetValue("SUSPECT_DLSS_NR_ROUTE", out var existingNrRoute) || string.IsNullOrWhiteSpace(existingNrRoute))
+                {
+                    var openNrDll = Path.Combine(nativeDir, "native", "dlss-nr-compat", "nvngx_dlssnr.dll");
+                    if (File.Exists(openNrDll))
+                    {
+                        envDict["SUSPECT_DLSS_NR_ROUTE"] = "opennr";
+                        Log("DLSS 5 Neural Rendering route: opennr (auto-detected dlss-nr-compat\\nvngx_dlssnr.dll)");
+                    }
+                }
             }
 
             var launchEnv = envDict.Count > 0 ? envDict : null;

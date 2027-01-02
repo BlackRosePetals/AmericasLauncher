@@ -322,6 +322,7 @@ public partial class MainWindow
         var fgBackendBox = BuildSettingsCombo(["default", "streamline", "fsr", "xess", "mvfg"], Env("SUSPECT_NATIVE_FG_BACKEND"), "SUSPECT_NATIVE_FG_BACKEND");
         var scriptNullBox = BuildSettingsCombo(["default", "0", "1"], Env("SUSPECT_NATIVE_SCRIPT_NULL"), "SUSPECT_NATIVE_SCRIPT_NULL");
         var dlcOwnedEnvBox = BuildSettingsCombo(["default", "0", "1"], Env("SUSPECT_NATIVE_DLC_OWNED"), "SUSPECT_NATIVE_DLC_OWNED");
+        var dlssNrRouteBox = BuildSettingsCombo(["default", "driver", "opennr"], Env("SUSPECT_DLSS_NR_ROUTE"), "SUSPECT_DLSS_NR_ROUTE — use 'opennr' for RTX 20/30/40, 'driver' for RTX 50.");
         var savedProfile = _config.SuspectConsoleProfile;
         if (savedProfile is not ("no change" or "ps5-pro" or "series-x" or "series-s"))
             savedProfile = "no change";
@@ -349,6 +350,7 @@ public partial class MainWindow
             ("Overrides", BuildIniSettingRow("Frame gen backend (Native)", "SUSPECT_NATIVE_FG_BACKEND — streamline, fsr, xess, or mvfg.", fgBackendBox, "fg backend streamline fsr xess mvfg env", "Overrides")),
             ("Overrides", BuildIniSettingRow("Script null guard (Native)", "SUSPECT_NATIVE_SCRIPT_NULL — answer calls on missing script objects.", scriptNullBox, "script null crash guard env", "Overrides")),
             ("Overrides", BuildIniSettingRow("DLC owned flag (Native)", "SUSPECT_NATIVE_DLC_OWNED — force DLC entitlement flag.", dlcOwnedEnvBox, "dlc owned flag env", "Overrides")),
+            ("Overrides", BuildIniSettingRow("DLSS 5 Neural Rendering route (Native)", "SUSPECT_DLSS_NR_ROUTE — choose 'opennr' for RTX 20/30/40 (requires NVIDIA driver 610.88+) or 'driver' for RTX 50.", dlssNrRouteBox, "dlss 5 neural rendering opennr driver route env", "Overrides")),
         };
 
         var controls = new List<(IniSettingsSchema.SettingEntry Entry, ComboBox Box)>();
@@ -479,6 +481,7 @@ public partial class MainWindow
                     SetEnvOrRemove(env, "SUSPECT_NATIVE_FG_BACKEND", SelectedComboTag(fgBackendBox));
                     SetEnvOrRemove(env, "SUSPECT_NATIVE_SCRIPT_NULL", SelectedComboTag(scriptNullBox));
                     SetEnvOrRemove(env, "SUSPECT_NATIVE_DLC_OWNED", SelectedComboTag(dlcOwnedEnvBox));
+                    SetEnvOrRemove(env, "SUSPECT_DLSS_NR_ROUTE", SelectedComboTag(dlssNrRouteBox));
 
                     _launchStore.Set(RunnerIds.Suspect, new RunnerLaunchOptions { Env = env, ExtraArgs = options?.ExtraArgs ?? "" });
                     var launchErr = _launchStore.Save();
