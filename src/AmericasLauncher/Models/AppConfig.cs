@@ -58,6 +58,9 @@ public sealed class AppConfig
     /// <summary>Runner ID last selected in the Maps page runner picker ("" = Local offline).</summary>
     public string LastMapsRunner { get; set; } = "";
 
+    /// <summary>Last selected console profile preset in Suspect Game Settings ("no change", "ps5-pro", "series-x", "series-s").</summary>
+    public string SuspectConsoleProfile { get; set; } = "no change";
+
     /// <summary>Sidebar shown as an icon rail instead of the full menu.</summary>
     public bool SidebarCollapsed { get; set; }
     /// <summary>"New" tags the player has already opened (MainWindow.NewTags.cs).</summary>
@@ -248,6 +251,12 @@ public Dictionary<string, string> RunnerInstallFolders { get; set; } = new();
 
     /// <summary>Batch-added VISE plugin/script mods: modKey -> (runner ID -> installed release tag).</summary>
     public Dictionary<string, Dictionary<string, string>> ViseBatchInstalled { get; set; } = new();
+
+    /// <summary>GTO - Zombie Mod: runner key -> installed release tag.</summary>
+    public Dictionary<string, string> GtoZombieInstalled { get; set; } = new();
+
+    /// <summary>GTO-COOP: runner key -> installed release tag.</summary>
+    public Dictionary<string, string> GtoCoopInstalled { get; set; } = new();
 
     /// <summary>MK Trainer VI: runner ID -> installed release tag.</summary>
     public Dictionary<string, string> MkTrainerInstalled { get; set; } = new();

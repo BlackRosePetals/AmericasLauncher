@@ -188,7 +188,9 @@ public partial class MainWindow
     {
         var rows = DiscordPhoneInstalledRows();
         if (rows.Count == 0) return;
-        foreach (var (_, dir) in rows)
+        var chosen = AskModDeleteTargets("Discord Phone App", rows.Select(r => (r, r.T.DisplayName)).ToList());
+        if (chosen == null || chosen.Count == 0) return;
+        foreach (var (_, dir) in chosen)
         {
             var plugins = Path.Combine(dir, "plugins");
             if (Directory.Exists(plugins))

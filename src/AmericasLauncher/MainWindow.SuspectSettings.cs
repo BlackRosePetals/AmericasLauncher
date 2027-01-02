@@ -134,6 +134,67 @@ public partial class MainWindow
         ("shadow_particle_shadows", "untested", "on"),
     ];
 
+    private static readonly (string Key, string Section, string Value)[] SuspectSeriesXPreset =
+    [
+        ("upscaler_mode", "picture", "quality"),
+        ("ray_reconstruction", "picture", "default"),
+        ("rr_raw", "picture", "default"),
+        ("frame_generation", "picture", "off"),
+        ("reflex", "picture", "default"),
+        ("ray_tracing", "picture", "hardware"),
+        ("rt_directional_shadows", "untested", "default"),
+        ("rt_lod_light_shadows", "untested", "default"),
+        ("rt_dynamic_shadows", "untested", "default"),
+        ("bvh_quality", "untested", "default"),
+        ("global_illumination_quality", "untested", "default"),
+        ("reflection_quality", "untested", "default"),
+        ("mirror_quality", "untested", "default"),
+        ("directional_shadow_quality", "untested", "default"),
+        ("local_shadow_quality", "untested", "default"),
+        ("shadow_soft_shadows", "untested", "default"),
+        ("directional_screen_space_shadow_quality", "untested", "default"),
+        ("shadow_alpha_shadow_quality", "untested", "default"),
+        ("shadow_alpha_tinted_shadows", "untested", "default"),
+        ("shadow_grass_shadows", "untested", "default"),
+        ("shadow_long_shadows", "untested", "default"),
+        ("shadow_particle_shadows", "untested", "default"),
+    ];
+
+    private static readonly (string Key, string Section, string Value)[] SuspectSeriesSPreset =
+    [
+        ("upscaler_mode", "picture", "performance"),
+        ("ray_reconstruction", "picture", "off"),
+        ("rr_raw", "picture", "off"),
+        ("frame_generation", "picture", "off"),
+        ("reflex", "picture", "default"),
+        ("ray_tracing", "picture", "off"),
+        ("rt_directional_shadows", "untested", "off"),
+        ("rt_lod_light_shadows", "untested", "off"),
+        ("rt_dynamic_shadows", "untested", "off"),
+        ("bvh_quality", "untested", "low"),
+        ("global_illumination_quality", "untested", "low"),
+        ("reflection_quality", "untested", "low"),
+        ("mirror_quality", "untested", "low"),
+        ("directional_shadow_quality", "untested", "low"),
+        ("local_shadow_quality", "untested", "low"),
+        ("shadow_soft_shadows", "untested", "low"),
+        ("directional_screen_space_shadow_quality", "untested", "off"),
+        ("shadow_alpha_shadow_quality", "untested", "low"),
+        ("shadow_alpha_tinted_shadows", "untested", "off"),
+        ("shadow_grass_shadows", "untested", "off"),
+        ("shadow_long_shadows", "untested", "off"),
+        ("shadow_particle_shadows", "untested", "off"),
+    ];
+
+    private static (string Key, string Section, string Value)[]? SuspectPresetFor(string? profile) =>
+        (profile ?? "").Trim().ToLowerInvariant() switch
+        {
+            "ps5-pro" => SuspectPs5ProPreset,
+            "series-x" => SuspectSeriesXPreset,
+            "series-s" => SuspectSeriesSPreset,
+            _ => null,
+        };
+
     // Built-in core defaults if settings.ini doesn't exist yet (updated for Suspect 3.3.0).
     private static readonly IniSettingsSchema.SettingEntry[] SuspectBuiltinEntries =
     [
@@ -261,7 +322,10 @@ public partial class MainWindow
         var fgBackendBox = BuildSettingsCombo(["default", "streamline", "fsr", "xess", "mvfg"], Env("SUSPECT_NATIVE_FG_BACKEND"), "SUSPECT_NATIVE_FG_BACKEND");
         var scriptNullBox = BuildSettingsCombo(["default", "0", "1"], Env("SUSPECT_NATIVE_SCRIPT_NULL"), "SUSPECT_NATIVE_SCRIPT_NULL");
         var dlcOwnedEnvBox = BuildSettingsCombo(["default", "0", "1"], Env("SUSPECT_NATIVE_DLC_OWNED"), "SUSPECT_NATIVE_DLC_OWNED");
-        var consoleProfileBox = BuildSettingsCombo(["no change", "ps5-pro", "series-x", "series-s"], "no change", "Apply Suspect 3.3.0 console graphics preset on Save.");
+        var savedProfile = _config.SuspectConsoleProfile;
+        if (savedProfile is not ("no change" or "ps5-pro" or "series-x" or "series-s"))
+            savedProfile = "no change";
+        var consoleProfileBox = BuildSettingsCombo(["no change", "ps5-pro", "series-x", "series-s"], savedProfile, "Select PS5 Pro, Series X, or Series S to preview and apply Suspect 3.3.0's graphics preset.");
 
         var displayItems = new List<(string Group, SettingsControlRow Row)>
         {
@@ -327,6 +391,20 @@ public partial class MainWindow
             }
         }
 
+        consoleProfileBox.SelectionChanged += (_, _) =>
+        {
+            if (SuspectPresetFor(SelectedComboTag(consoleProfileBox)) is not { } preset) return;
+            var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var (k, _, v) in preset) map[k] = v;
+            foreach (var (entry, box) in controls)
+            {
+                if (!map.TryGetValue(entry.Key, out var targetVal)) continue;
+                var match = box.Items.OfType<ComboBoxItem>()
+                    .FirstOrDefault(it => string.Equals(it.Tag as string, targetVal, StringComparison.OrdinalIgnoreCase));
+                if (match != null) box.SelectedItem = match;
+            }
+        };
+
         var sections = new List<SettingsSectionTab>
         {
             new("display", "Display & Upscaling", "Resolution, frame-rate cap, upscaler, frame generation, latency, and HUD.", "\uE7F4", SortByGroupOrder(displayItems, SuspectDisplayGroupOrder)),
@@ -361,26 +439,18 @@ public partial class MainWindow
                         }
                     }
 
-                    // Apply Suspect 3.3.0 console profile preset if chosen.
+                    // Apply and remember Suspect 3.3.0 console profile preset if chosen.
                     var chosenProfile = SelectedComboTag(consoleProfileBox);
-                    if (string.Equals(chosenProfile, "ps5-pro", StringComparison.OrdinalIgnoreCase))
+                    if (SuspectPresetFor(chosenProfile) is { } preset)
                     {
-                        foreach (var (k, sec, val) in SuspectPs5ProPreset)
+                        foreach (var (k, sec, val) in preset)
                         {
                             updates[k] = val;
                             keySections[k] = sec;
                         }
                     }
-                    else if (string.Equals(chosenProfile, "series-x", StringComparison.OrdinalIgnoreCase))
-                    {
-                        updates["ray_tracing"] = "hardware";
-                        keySections["ray_tracing"] = "picture";
-                    }
-                    else if (string.Equals(chosenProfile, "series-s", StringComparison.OrdinalIgnoreCase))
-                    {
-                        updates["ray_tracing"] = "off";
-                        keySections["ray_tracing"] = "picture";
-                    }
+                    _config.SuspectConsoleProfile = chosenProfile;
+                    _configService.Save(_config);
 
                     if (updates.Count > 0)
                         IniSettingsSchema.WriteUpdates(path, updates, keySections);

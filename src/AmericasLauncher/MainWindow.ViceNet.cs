@@ -200,7 +200,9 @@ public partial class MainWindow
         if (_viceNetBusy || ModBusy()) return;
         var installed = ViceNetInstalledRows();
         if (installed.Count == 0) return;
-        foreach (var (_, exeDir) in installed)
+        var chosen = AskModDeleteTargets("ViceNET", installed.Select(r => (r, r.T.DisplayName)).ToList());
+        if (chosen == null || chosen.Count == 0) return;
+        foreach (var (_, exeDir) in chosen)
         {
             var modsDir = ViceNetModsDir(exeDir);
             try { var marker = Path.Combine(modsDir, ViceNetMarker); if (File.Exists(marker)) File.Delete(marker); } catch { }

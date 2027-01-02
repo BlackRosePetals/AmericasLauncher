@@ -204,7 +204,11 @@ public partial class MainWindow
     private void LoronsoDelete(LoronsoMod mod, Action refresh)
     {
         if (mod.Busy || ModBusy()) return;
-        foreach (var (_, exeDir) in LoronsoInstalledRows(mod))
+        var rows = LoronsoInstalledRows(mod);
+        if (rows.Count == 0) return;
+        var chosen = AskModDeleteTargets(mod.Caption, rows.Select(r => (r, r.T.DisplayName)).ToList());
+        if (chosen == null || chosen.Count == 0) return;
+        foreach (var (_, exeDir) in chosen)
         {
             try { var asi = Path.Combine(exeDir, "plugins", mod.AsiFile); if (File.Exists(asi)) File.Delete(asi); } catch { }
             if (mod.ExtraScript != null)

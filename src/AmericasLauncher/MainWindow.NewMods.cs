@@ -198,10 +198,10 @@ public partial class MainWindow
     {
         var keys = InstalledKeys(record);
         if (keys.Count == 0 || GameRunningFor(caption)) return;
-        if (LocBox.Show(question + " " + string.Join(", ", keys.Select(WorldSmithRunnerName)),
-                caption, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        var chosen = AskModDeleteTargets(caption, keys.Select(k => (k, WorldSmithRunnerName(k))).ToList(), question);
+        if (chosen == null || chosen.Count == 0) return;
         var errors = new List<string>();
-        foreach (var key in keys)
+        foreach (var key in chosen)
         {
             try
             {

@@ -164,11 +164,12 @@ public partial class MainWindow
             LocBox.Show("Close the game first, then remove AUXVI.", AuxViCaption, MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        if (LocBox.Show("Remove AUXVI from: " + string.Join(", ", rows.Select(r => r.T.Runner.Title))
-                + "? The plugin is deleted. Your AUXVI settings and logins, VISE and your saves are kept.",
-                AuxViCaption, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        var chosen = AskModDeleteTargets(AuxViCaption,
+            rows.Select(r => (r, r.T.DisplayName)).ToList(),
+            "The plugin is deleted. Your AUXVI settings and logins, VISE and your saves are kept.");
+        if (chosen == null || chosen.Count == 0) return;
         var errors = new List<string>();
-        foreach (var row in rows)
+        foreach (var row in chosen)
         {
             try
             {

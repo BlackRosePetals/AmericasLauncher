@@ -146,6 +146,7 @@ public partial class MainWindow
         RefreshTennisAnyone();
         RefreshLeonidaPatrol();
         RefreshGtoZombie();
+        RefreshGtoCoop();
         RefreshLeonidaOutfitters();
         RefreshBatchMods();
         RefreshLocalInteractive();

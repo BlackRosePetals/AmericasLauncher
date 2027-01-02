@@ -210,13 +210,11 @@ public partial class MainWindow
     {
         var installed = LocalInteractiveInstalledRunners();
         if (installed.Count == 0) return;
-        if (LocBox.Show(
-                $"Remove Local-Interactive DLL (and photo pack if present) from {string.Join(", ", installed.Select(WorldSmithRunnerName))}?\n\n" +
-                "Your progress in mods\\Local-interactives is kept.",
-                "Local-Interactive", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
-            return;
+        var chosen = AskModDeleteTargets("Local-Interactive", installed.Select(id => (id, WorldSmithRunnerName(id))).ToList(),
+            "Removes the DLL (and photo pack if present). Your progress in mods\\Local-interactives is kept.");
+        if (chosen == null || chosen.Count == 0) return;
 
-        foreach (var id in installed)
+        foreach (var id in chosen)
         {
             var modsDir = WorldSmithModsFolder(id);
             var dll = Path.Combine(modsDir, LocalInteractiveDll);

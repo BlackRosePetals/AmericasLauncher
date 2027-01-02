@@ -199,13 +199,12 @@ public partial class MainWindow
         if (_lxBusy) return;
         var installed = InstalledLeonidaManifests();
         if (installed.Count == 0) return;
-        var titles = installed.Select(manifest => BuiltInRunners.TitleFor(manifest.RunnerId));
-        if (LocBox.Show("Remove Leonida Exchange from: " + string.Join(", ", titles) +
-                "? Files it added are deleted and files it replaced are restored. Saves and LeonidaExchange.history are kept.",
-                "Leonida Exchange", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
-            return;
+        var chosen = AskModDeleteTargets("Leonida Exchange",
+            installed.Select(m => (m, BuiltInRunners.TitleFor(m.RunnerId))).ToList(),
+            "Files it added are deleted and files it replaced are restored. Saves and LeonidaExchange.history are kept.");
+        if (chosen == null || chosen.Count == 0) return;
         var errors = new List<string>();
-        foreach (var manifest in installed)
+        foreach (var manifest in chosen)
         {
             var name = BuiltInRunners.TitleFor(manifest.RunnerId);
             var target = ViseTargets().FirstOrDefault(r => r.Runner.Id == manifest.RunnerId);

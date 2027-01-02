@@ -173,17 +173,14 @@ public partial class MainWindow
         if (_radioBusy) return;
         var installed = RadioInstalledRows();
         if (installed.Count == 0) return;
+        var pickedInstalled = AskModDeleteTargets("Custom Radio with Vise Mod",
+            installed.Select(r => (r, r.T.Runner.Title)).ToList(),
+            "Your music and settings are kept. Close the game first.");
+        if (pickedInstalled == null || pickedInstalled.Count == 0) return;
+        installed = pickedInstalled;
         var rows = installed.Select(r => (r.T, r.T.Folder()!)).ToList();
         var plan = ViseRemovalPlan(rows);
         var viseKept = plan.Where(step => !step.Remove).ToList();
-        var text = "Remove Custom Radio with Vise Mod from: " + string.Join(", ", installed.Select(r => r.T.Runner.Title)) +
-            "? Your music and settings are kept.";
-        if (plan.Any(step => step.Remove))
-            text += " VISE is removed too from: " +
-                string.Join(", ", plan.Where(step => step.Remove).Select(step => step.T.Runner.Title)) + ".";
-        text += " Close the game first.";
-        if (LocBox.Show(text, "Custom Radio with Vise Mod", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
-            return;
 
         // Other mods still use VISE: ask in English, and Yes removes every VISE file in those runners.
         bool forceVise = false;

@@ -285,12 +285,13 @@ public partial class MainWindow
         }
         var targets = JfTargets().Where(t => JfPcNativeControlsService.DllInstalled(t.ModsFolder)).ToList();
         if (targets.Count == 0) return;
-        if (LocBox.Show(
-                "Remove JF PC Native Controls? Its DLL is deleted from each runner. Where the launcher changed a runner's env.ini, the original file is put back. Your key settings in native-input\\ are kept.",
-                "JF PC Native Controls", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        var chosen = AskModDeleteTargets("JF PC Native Controls",
+            targets.Select(t => (t, t.Runner.Title)).ToList(),
+            "Where the launcher changed a runner's env.ini, the original file is put back. Your key settings in native-input\\ are kept.");
+        if (chosen == null || chosen.Count == 0) return;
         try
         {
-            foreach (var t in targets)
+            foreach (var t in chosen)
             {
                 JfPcNativeControlsService.DeleteDll(t.ModsFolder);
                 var line = "native_input.dll removed";
@@ -301,7 +302,8 @@ public partial class MainWindow
                 }
                 _runnerLogs.Get(t.Runner.Id).Write("JF PC Native Controls: " + line);
             }
-            _config.JfPcInstalledTag = "";
+            if (chosen.Count == targets.Count)
+                _config.JfPcInstalledTag = "";
             _configService.Save(_config);
         }
         catch (Exception ex)

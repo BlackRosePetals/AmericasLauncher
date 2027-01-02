@@ -246,9 +246,7 @@ public partial class MainWindow
         delete.IsEnabled = !busy && installed.Count > 0;
 
         status.Text = installed.Count == 0
-            ? (IsViseBatchMod(spec) && BatchViseTargets().Count == 0
-                ? $"Requires VISE. Install VISE first, then click Install."
-                : "Not installed for any runner.")
+            ? "Not installed for any runner."
             : "Installed for: " + string.Join(", ", installed.Select(i =>
                 rec.TryGetValue(i.Id, out var t) && !string.IsNullOrWhiteSpace(t) ? $"{i.Name} ({t})" : i.Name));
 
@@ -577,18 +575,61 @@ public partial class MainWindow
         }
     }
 
+    private List<T>? AskModDeleteTargets<T>(string title, IReadOnlyList<(T Item, string Label)> rows, string? note = null)
+    {
+        if (rows.Count == 0) return null;
+        if (rows.Count == 1)
+        {
+            return LocBox.Show(
+                $"Remove {title} from {rows[0].Label}?" + (string.IsNullOrWhiteSpace(note) ? "" : $"\n\n{note}"),
+                title, MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes
+                ? [rows[0].Item]
+                : null;
+        }
+
+        var boxes = rows.Select(r => (r.Item, Box: new CheckBox
+        {
+            Content = r.Label,
+            IsChecked = true,
+            Margin = new Thickness(0, 0, 0, 8),
+            FontSize = 13,
+            Foreground = ThemeBrushes.Get("Text.Primary"),
+        })).ToList();
+
+        var ok = new Button { Content = "Remove", Style = (Style)FindResource("DangerButton"), Padding = new Thickness(18, 8, 18, 8), IsDefault = true };
+        var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(18, 8, 18, 8), IsCancel = true };
+        var win = NewDialog($"Remove {title}", 460, 220 + boxes.Count * 34);
+        var picked = false;
+        ok.Click += (_, _) =>
+        {
+            if (boxes.All(b => b.Box.IsChecked != true))
+            {
+                LocBox.Show(win, "Choose at least one runner.", title, MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            picked = true;
+            win.Close();
+        };
+        var body = new List<UIElement> { Txt($"Choose which runner(s) to remove {title} from:", 13.5, "Text.Heading") };
+        if (!string.IsNullOrWhiteSpace(note))
+            body.Add(new TextBlock { Text = note, FontSize = 11.5, Foreground = ThemeBrushes.Get("Text.Secondary"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) });
+        body.AddRange(boxes.Select(b => (UIElement)b.Box));
+        win.Content = DialogLayout(body, ok, cancel);
+        win.ShowDialog();
+        return picked ? boxes.Where(b => b.Box.IsChecked == true).Select(b => b.Item).ToList() : null;
+    }
+
     private void DeleteBatchMod(string key)
     {
         var spec = GetBatchMod(key);
         var installed = BatchInstalledEntries(spec);
         if (installed.Count == 0) return;
 
-        if (LocBox.Show($"Remove {spec.Title} from all installed runners ({string.Join(", ", installed.Select(i => i.Name))})?",
-                spec.Title, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
-            return;
+        var chosen = AskModDeleteTargets(spec.Title, installed.Select(i => (i, i.Name)).ToList());
+        if (chosen == null || chosen.Count == 0) return;
 
         var rec = BatchRecord(spec);
-        foreach (var entry in installed)
+        foreach (var entry in chosen)
         {
             DeleteBatchManifestFiles(spec.Key, entry.Id);
             if (spec.Kind is BatchModKind.ViseAsi or BatchModKind.ViseNestedZip)

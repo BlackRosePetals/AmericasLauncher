@@ -247,12 +247,13 @@ public partial class MainWindow
         if (_oberBusy) return;
         var rows = OberInstalledRows();
         if (rows.Count == 0) return;
-        var text = "Remove Ober Driver from: " + string.Join(", ", rows.Select(r => r.T.Runner.Title)) + "." + Environment.NewLine +
-                   "Other scripts, Vise Mod and your saves are kept.";
-        if (LocBox.Show(text, "Ober Driver", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        var chosen = AskModDeleteTargets("Ober Driver",
+            rows.Select(r => (r, r.T.DisplayName)).ToList(),
+            "Other scripts, Vise Mod and your saves are kept.");
+        if (chosen == null || chosen.Count == 0) return;
 
         var results = new List<string>();
-        foreach (var r in rows)
+        foreach (var r in chosen)
         {
             try
             {

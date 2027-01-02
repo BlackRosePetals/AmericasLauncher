@@ -189,7 +189,9 @@ public partial class MainWindow
     {
         var rows = TennisAnyoneInstalledRows();
         if (rows.Count == 0) return;
-        foreach (var (_, dir) in rows)
+        var chosen = AskModDeleteTargets("Tennis, Anyone?", rows.Select(r => (r, r.T.DisplayName)).ToList());
+        if (chosen == null || chosen.Count == 0) return;
+        foreach (var (_, dir) in chosen)
         {
             TryDeletePath(Path.Combine(dir, "scripts", "tennis_anyone.luau"));
             TryDeletePath(Path.Combine(dir, "scripts", "lib", "tennis_swings.luau"));

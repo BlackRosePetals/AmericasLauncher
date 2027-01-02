@@ -225,16 +225,19 @@ public partial class MainWindow
         }
         var targets = SkipInputsTargets().Where(t => SkipPlayerInputsService.DllInstalled(t.ModsFolder)).ToList();
         if (targets.Count == 0) return;
-        if (LocBox.Show("Remove Skip Player Inputs? Its DLL is deleted from each runner that has it. The start screen is back on the next start.",
-                SkipInputsCaption, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        var chosen = AskModDeleteTargets(SkipInputsCaption,
+            targets.Select(t => (t, t.Runner.Title)).ToList(),
+            "The start screen is back on the next start.");
+        if (chosen == null || chosen.Count == 0) return;
         try
         {
-            foreach (var t in targets)
+            foreach (var t in chosen)
             {
                 SkipPlayerInputsService.DeleteDll(t.ModsFolder);
                 _runnerLogs.Get(t.Runner.Id).Write($"Skip Player Inputs: {SkipPlayerInputsService.DllName} removed");
             }
-            _config.SkipInputsInstalledTag = "";
+            if (chosen.Count == targets.Count)
+                _config.SkipInputsInstalledTag = "";
             _configService.Save(_config);
         }
         catch (Exception ex)

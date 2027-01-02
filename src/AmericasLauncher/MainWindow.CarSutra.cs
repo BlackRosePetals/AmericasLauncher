@@ -125,11 +125,10 @@ public partial class MainWindow
         if (_carSutraBusy) return;
         var installed = CarSutraInstalledRunners();
         if (installed.Count == 0) return;
-        if (LocBox.Show("Delete carsutra.dll from: " + string.Join(", ", installed.Select(WorldSmithRunnerName)) + "? Other mods are not touched.",
-                "CarSutra: Mod Shop", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
-            return;
+        var chosen = AskModDeleteTargets("CarSutra: Mod Shop", installed.Select(k => (k, WorldSmithRunnerName(k))).ToList(), "Other mods are not touched.");
+        if (chosen == null || chosen.Count == 0) return;
         var errors = new List<string>();
-        foreach (var key in installed)
+        foreach (var key in chosen)
         {
             try
             {

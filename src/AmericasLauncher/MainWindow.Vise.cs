@@ -451,15 +451,24 @@ public partial class MainWindow
         var hasCoroq = CoroqViseInstalledVersion() != null;
         if (rows.Count == 0 && !hasCoroq) return;
 
-        var names = rows.Select(r => r.T.DisplayName).ToList();
-        if (hasCoroq) names.Add("Coroq (script hook)");
+        var options = rows.Select(r => (IsCoroq: false, Row: ((ViseTarget T, string Dir)?)r, Label: r.T.DisplayName)).ToList();
+        if (hasCoroq) options.Add((true, null, "Coroq (script hook)"));
+        var chosen = AskModDeleteTargets("Vise Mod",
+            options.Select(o => (o, o.Label)).ToList(),
+            "Settings you changed are kept.");
+        if (chosen == null || chosen.Count == 0) return;
+
+        rows = chosen.Where(c => !c.IsCoroq && c.Row.HasValue).Select(c => c.Row!.Value).ToList();
+        hasCoroq = chosen.Any(c => c.IsCoroq);
+
         var others = rows.Select(r => (r.T.DisplayName, Others: ViseOtherMods(r.Dir))).Where(o => o.Others.Count > 0).ToList();
-        var text = "Remove VISE from: " + string.Join(", ", names) + "." + Environment.NewLine +
-                   "Settings you changed are kept.";
         if (others.Count > 0)
-            text += Environment.NewLine + Environment.NewLine + "Other mods in these runners use VISE and may stop working:" +
-                    Environment.NewLine + string.Join(Environment.NewLine, others.Select(o => $"{o.DisplayName}: " + string.Join(", ", o.Others)));
-        if (LocBox.Show(text, "Vise Mod", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        {
+            var warn = "Other mods in these runners use VISE and may stop working:" +
+                       Environment.NewLine + string.Join(Environment.NewLine, others.Select(o => $"{o.DisplayName}: " + string.Join(", ", o.Others))) +
+                       Environment.NewLine + Environment.NewLine + "Continue removing VISE?";
+            if (LocBox.Show(warn, "Vise Mod", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        }
 
         _viseBusy = true;
         RefreshVisePanel();

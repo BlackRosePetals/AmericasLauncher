@@ -189,9 +189,9 @@ public partial class MainWindow
     {
         var rows = LeonidaPatrolInstalledRows();
         if (rows.Count == 0) return;
-        if (LocBox.Show($"Remove Leonida Patrol from {string.Join(", ", rows.Select(r => r.T.Runner.Title))}?",
-                "Leonida Patrol", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-        foreach (var (_, dir) in rows)
+        var chosen = AskModDeleteTargets("Leonida Patrol", rows.Select(r => (r, r.T.DisplayName)).ToList());
+        if (chosen == null || chosen.Count == 0) return;
+        foreach (var (_, dir) in chosen)
         {
             var script = Path.Combine(dir, "scripts", "leonida_patrol.luau");
             var assets = Path.Combine(dir, "scripts", "leonida_patrol");

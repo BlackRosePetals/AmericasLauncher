@@ -138,11 +138,12 @@ public partial class MainWindow
         if (_achBusy) return;
         var installed = AchievementsInstalledRunners();
         if (installed.Count == 0) return;
-        if (LocBox.Show("Delete Achievements.dll from: " + string.Join(", ", installed.Select(AchievementsRunnerName)) + "? Other mods are not touched. Your progress and settings are kept.",
-                "SumoNoir Achievements", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
-            return;
+        var chosen = AskModDeleteTargets("SumoNoir Achievements",
+            installed.Select(k => (k, AchievementsRunnerName(k))).ToList(),
+            "Other mods are not touched. Your progress and settings are kept.");
+        if (chosen == null || chosen.Count == 0) return;
         var errors = new List<string>();
-        foreach (var key in installed)
+        foreach (var key in chosen)
         {
             try
             {

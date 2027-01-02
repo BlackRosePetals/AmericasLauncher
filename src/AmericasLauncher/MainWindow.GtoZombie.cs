@@ -10,10 +10,11 @@ using AmericasLauncher.Services;
 namespace AmericasLauncher;
 
 /// <summary>
-/// GTO - Zombie Mod (gtomod/gtomod, Grand Theft Oxygen): a VISE zombie outbreak mod with 12 modes,
-/// 3 quests (16 missions), 7 evolved zombies, and 4 native plugins. Downloads the release ZIP directly
-/// and extracts only the mod files (scripts, plugins, assets) into each chosen runner's VISE folder
-/// without running install.cmd or downloading VISE automatically.
+/// GTO - Zombie Mod &amp; GTO-COOP (gtomod/gtomod, Grand Theft Oxygen):
+/// - First install downloads the Full ZIP (~390 MB).
+/// - Updating an existing installation downloads the Update ZIP (~48 MB).
+/// - GTO-COOP (Multiplayer) installs packages\gtomod_multi\ (~0.1 MB), requires both VISE
+///   and GTO - Zombie Mod, and automatically updates GTO - Zombie Mod to the matching release.
 /// </summary>
 public partial class MainWindow
 {
@@ -29,8 +30,11 @@ public partial class MainWindow
     ];
 
     private string? _gtoZombieLatestTag;
-    private string? _gtoZombieLatestUrl;
+    private string? _gtoZombieFullUrl;
+    private string? _gtoZombieUpdateUrl;
+    private string? _gtoCoopUrl;
     private bool _gtoZombieBusy;
+    private bool _gtoCoopBusy;
 
     private static bool GtoZombieIn(string exeDir) =>
         File.Exists(Path.Combine(exeDir, "packages", "grand_theft_oxygen", "scripts", "main.luau"))
@@ -39,13 +43,41 @@ public partial class MainWindow
         || File.Exists(Path.Combine(exeDir, "scripts", "grand_theft_oxygen", "main.luau"))
         || File.Exists(Path.Combine(exeDir, "plugins", "gto-bodies.asi"));
 
+    private static bool GtoCoopIn(string exeDir) =>
+        File.Exists(Path.Combine(exeDir, "packages", "gtomod_multi", "plugins", "gto-coop.asi"))
+        || File.Exists(Path.Combine(exeDir, "packages", "gtomod_multi", "scripts", "main.luau"))
+        || File.Exists(Path.Combine(exeDir, "packages", "gtomod_multi", "vise.mod.json"));
+
+    private string? EffectiveGtoRunnerDir(ViseTarget t)
+    {
+        var dir = ViseRunnerDir(t);
+        if (dir == null) return null;
+        return t.Runner.Id == RunnerIds.Darner ? (DarnerInstalledViseDir(dir) ?? dir) : dir;
+    }
+
+    private bool RunnerHasViseForGto(ViseTarget t, string dir) =>
+        t.Runner.Id == RunnerIds.WingVIn
+        || ViseInstalledVersion(dir) != null
+        || (t.Runner.Id == RunnerIds.Suspect && (ViseInstalledVersion(SuspectPackage.Root) != null || ViseInstalledVersion(SuspectPackage.ModsDir) != null));
+
     private List<(ViseTarget T, string Dir)> GtoZombieInstalledRows()
     {
         var rows = new List<(ViseTarget, string)>();
         foreach (var t in ViseTargets())
         {
-            if (ViseRunnerDir(t) is not { } dir) continue;
+            if (EffectiveGtoRunnerDir(t) is not { } dir) continue;
             if (GtoZombieIn(dir)) rows.Add((t, dir));
+        }
+        return rows;
+    }
+
+    private List<(ViseTarget T, string Dir)> GtoCoopInstalledRows()
+    {
+        var rows = new List<(ViseTarget, string)>();
+        foreach (var t in ViseTargets())
+        {
+            if (EffectiveGtoRunnerDir(t) is not { } dir) continue;
+            if (GtoCoopIn(dir)) rows.Add((t, dir));
         }
         return rows;
     }
@@ -56,15 +88,40 @@ public partial class MainWindow
         if (GtoZombieStatusText != null)
             GtoZombieStatusText.Text = rows.Count == 0
                 ? "Not installed for any runner."
-                : "Installed for: " + string.Join(", ", rows.Select(r => r.T.DisplayName));
+                : "Installed for: " + string.Join(", ", rows.Select(r =>
+                {
+                    var k = BatchViseTargetKey(r.T);
+                    return _config.GtoZombieInstalled.TryGetValue(k, out var tag) && !string.IsNullOrWhiteSpace(tag)
+                        ? $"{r.T.DisplayName} ({tag})"
+                        : r.T.DisplayName;
+                }));
         if (GtoZombieDeleteButton != null)
-            GtoZombieDeleteButton.IsEnabled = rows.Count > 0 && !_gtoZombieBusy;
+            GtoZombieDeleteButton.IsEnabled = rows.Count > 0 && !_gtoZombieBusy && !_gtoCoopBusy;
         if (GtoZombieInstallButton != null)
-            GtoZombieInstallButton.IsEnabled = !_gtoZombieBusy;
-        if (GtoZombieFullInstallButton != null)
-            GtoZombieFullInstallButton.IsEnabled = !_gtoZombieBusy;
+            GtoZombieInstallButton.IsEnabled = !_gtoZombieBusy && !_gtoCoopBusy;
         if (GtoZombieCheckButton != null)
-            GtoZombieCheckButton.IsEnabled = !_gtoZombieBusy;
+            GtoZombieCheckButton.IsEnabled = !_gtoZombieBusy && !_gtoCoopBusy;
+    }
+
+    private void RefreshGtoCoop()
+    {
+        if (GtoCoopStatusText == null) return;
+        var rows = GtoCoopInstalledRows();
+        GtoCoopStatusText.Text = rows.Count == 0
+            ? "Not installed for any runner."
+            : "Installed for: " + string.Join(", ", rows.Select(r =>
+            {
+                var k = BatchViseTargetKey(r.T);
+                return _config.GtoCoopInstalled.TryGetValue(k, out var tag) && !string.IsNullOrWhiteSpace(tag)
+                    ? $"{r.T.DisplayName} ({tag})"
+                    : r.T.DisplayName;
+            }));
+        if (GtoCoopDeleteButton != null)
+            GtoCoopDeleteButton.IsEnabled = rows.Count > 0 && !_gtoCoopBusy && !_gtoZombieBusy;
+        if (GtoCoopInstallButton != null)
+            GtoCoopInstallButton.IsEnabled = !_gtoCoopBusy && !_gtoZombieBusy;
+        if (GtoCoopCheckButton != null)
+            GtoCoopCheckButton.IsEnabled = !_gtoCoopBusy && !_gtoZombieBusy;
     }
 
     private async Task<bool> ResolveGtoZombieLatestAsync()
@@ -76,68 +133,120 @@ public partial class MainWindow
         using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
         var root = doc.RootElement;
         var tag = root.TryGetProperty("tag_name", out var t) ? t.GetString() : null;
-        string? url = null;
+        string? fullUrl = null;
+        string? updateUrl = null;
+        string? coopUrl = null;
+        string? fallbackUrl = null;
+
         if (root.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
         {
             foreach (var a in assets.EnumerateArray())
             {
                 var name = a.TryGetProperty("name", out var n) ? n.GetString() : null;
-                if (name != null
-                    && name.StartsWith("Grand-Theft-Oxygen-", StringComparison.OrdinalIgnoreCase)
-                    && name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+                var url = a.TryGetProperty("browser_download_url", out var u) ? u.GetString() : null;
+                if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(url)) continue;
+
+                if (name.Equals("GTO-COOP.zip", StringComparison.OrdinalIgnoreCase)
+                    || (name.Contains("COOP", StringComparison.OrdinalIgnoreCase) && name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)))
                 {
-                    url = a.TryGetProperty("browser_download_url", out var u) ? u.GetString() : null;
-                    break;
+                    coopUrl = url;
+                }
+                else if (name.StartsWith("Grand-Theft-Oxygen-", StringComparison.OrdinalIgnoreCase)
+                         && name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (name.Contains("Update", StringComparison.OrdinalIgnoreCase))
+                        updateUrl = url;
+                    else if (name.Contains("Full", StringComparison.OrdinalIgnoreCase))
+                        fullUrl = url;
+                    else
+                        fallbackUrl ??= url;
                 }
             }
         }
-        if (string.IsNullOrWhiteSpace(url)) return false;
+
+        fullUrl ??= fallbackUrl;
+        if (string.IsNullOrWhiteSpace(fullUrl) && string.IsNullOrWhiteSpace(updateUrl) && string.IsNullOrWhiteSpace(coopUrl))
+            return false;
+
         _gtoZombieLatestTag = tag;
-        _gtoZombieLatestUrl = url;
+        _gtoZombieFullUrl = fullUrl;
+        _gtoZombieUpdateUrl = updateUrl;
+        _gtoCoopUrl = coopUrl;
         return true;
     }
 
     private async void GtoZombieCheck_Click(object sender, RoutedEventArgs e)
     {
-        if (_gtoZombieBusy) return;
+        if (_gtoZombieBusy || _gtoCoopBusy) return;
         _gtoZombieBusy = true;
         RefreshGtoZombie();
+        RefreshGtoCoop();
         GtoZombieLogText.Text = "Checking GitHub for the latest release...";
         try
         {
             if (await ResolveGtoZombieLatestAsync())
-                GtoZombieLogText.Text = $"Latest release: {_gtoZombieLatestTag}";
+            {
+                var kinds = new List<string>();
+                if (_gtoZombieFullUrl != null) kinds.Add("Full");
+                if (_gtoZombieUpdateUrl != null) kinds.Add("Update");
+                if (_gtoCoopUrl != null) kinds.Add("COOP");
+                GtoZombieLogText.Text = $"Latest release: {_gtoZombieLatestTag} ({string.Join(", ", kinds)})";
+            }
             else
+            {
                 GtoZombieLogText.Text = "Could not find a release ZIP on GitHub.";
+            }
         }
         catch (Exception ex) { GtoZombieLogText.Text = "Check failed: " + ex.Message; }
-        finally { _gtoZombieBusy = false; RefreshGtoZombie(); }
+        finally { _gtoZombieBusy = false; RefreshGtoZombie(); RefreshGtoCoop(); }
     }
 
     private async void GtoZombieInstall_Click(object sender, RoutedEventArgs e) =>
-        await InstallGtoZombieAsync(includeCharacters: false);
+        await InstallGtoZombieAsync();
 
-    private async void GtoZombieFullInstall_Click(object sender, RoutedEventArgs e)
+    private static void ExtractGtoZipFolder(string zipPath, string marker, string destRoot)
     {
-        if (_gtoZombieBusy) return;
-        if (!RequireGamePaths()) return;
-        if (LocBox.Show(
-                "Install Full builds custom 3D characters, skins, and open wounds directly from your game files.\n\n" +
-                "This takes about 10 minutes per runner and requires extra disk space. " +
-                "It will NOT install or overwrite VISE.\n\nContinue?",
-                "GTO - Zombie Mod (Full Install)", MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes)
-            return;
-        await InstallGtoZombieAsync(includeCharacters: true);
+        Directory.CreateDirectory(destRoot);
+        var fullOut = Path.GetFullPath(destRoot) + Path.DirectorySeparatorChar;
+        var slashMarker = "/" + marker;
+        using var archive = ZipFile.OpenRead(zipPath);
+        foreach (var entry in archive.Entries)
+        {
+            if (string.IsNullOrEmpty(entry.Name)) continue;
+            var normalized = entry.FullName.Replace('\\', '/');
+            string? rel = null;
+            var idx = normalized.IndexOf(slashMarker, StringComparison.OrdinalIgnoreCase);
+            if (idx >= 0) rel = normalized[(idx + slashMarker.Length)..];
+            else if (normalized.StartsWith(marker, StringComparison.OrdinalIgnoreCase))
+                rel = normalized[marker.Length..];
+            if (string.IsNullOrEmpty(rel)) continue;
+
+            var dest = Path.GetFullPath(Path.Combine(destRoot, rel.Replace('/', Path.DirectorySeparatorChar)));
+            if (!dest.StartsWith(fullOut, StringComparison.OrdinalIgnoreCase)) continue;
+            Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+            entry.ExtractToFile(dest, overwrite: true);
+        }
     }
 
-    private async Task InstallGtoZombieAsync(bool includeCharacters)
+    private static void CopyDirectoryContents(string srcDir, string dstDir)
     {
-        if (_gtoZombieBusy) return;
+        Directory.CreateDirectory(dstDir);
+        foreach (var file in Directory.EnumerateFiles(srcDir, "*", SearchOption.AllDirectories))
+        {
+            var rel = Path.GetRelativePath(srcDir, file);
+            var dst = Path.Combine(dstDir, rel);
+            Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
+            File.Copy(file, dst, overwrite: true);
+        }
+    }
+
+    private async Task InstallGtoZombieAsync()
+    {
+        if (_gtoZombieBusy || _gtoCoopBusy) return;
         var installed = ViseTargets()
-            .Select(t => (T: t, Dir: ViseRunnerDir(t)))
+            .Select(t => (T: t, Dir: EffectiveGtoRunnerDir(t)))
             .Where(r => r.Dir != null)
-            .Select(r => (r.T, Dir: r.Dir!, Vise: ViseInstalledVersion(r.Dir!) != null
-                || (r.T.Runner.Id == RunnerIds.Suspect && (ViseInstalledVersion(SuspectPackage.Root) != null || ViseInstalledVersion(SuspectPackage.ModsDir) != null))))
+            .Select(r => (r.T, Dir: r.Dir!, Vise: RunnerHasViseForGto(r.T, r.Dir!), HasGto: GtoZombieIn(r.Dir!)))
             .ToList();
         if (!installed.Any(r => r.Vise))
         {
@@ -145,15 +254,19 @@ public partial class MainWindow
             return;
         }
 
-        var rows = installed.Select(r => (r.T, r.Dir, Box: new CheckBox
+        var rows = installed.Select(r => (r.T, r.Dir, r.HasGto, Box: new CheckBox
         {
-            Content = r.Vise ? r.T.DisplayName : $"{r.T.DisplayName} (VISE not installed)",
+            Content = !r.Vise
+                ? $"{r.T.DisplayName} (VISE not installed)"
+                : r.HasGto
+                    ? $"{r.T.DisplayName} (Update)"
+                    : $"{r.T.DisplayName} (Full install)",
             IsEnabled = r.Vise,
             Margin = new Thickness(0, 4, 0, 0),
         })).ToList();
         var pickedFlag = false;
-        var win = NewDialog("GTO - Zombie Mod", 420, 360);
-        var ok = new Button { Content = "Install", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 6, 18, 6), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
+        var win = NewDialog("GTO - Zombie Mod", 440, 380);
+        var ok = new Button { Content = "Install / Update", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 6, 18, 6), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
         var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(16, 6, 16, 6), IsCancel = true };
         ok.Click += (_, _) =>
         {
@@ -166,79 +279,74 @@ public partial class MainWindow
             win.Close();
         };
         var panel = new StackPanel();
-        panel.Children.Add(Txt("Install GTO - Zombie Mod into:", 14, "Text.Heading"));
+        panel.Children.Add(Txt("Install or update GTO - Zombie Mod:", 14, "Text.Heading"));
         foreach (var r in rows) panel.Children.Add(r.Box);
         win.Content = DialogLayout(new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, ok, cancel);
         win.ShowDialog();
-        var picked = pickedFlag ? rows.Where(r => r.Box.IsChecked == true).Select(r => (r.T, r.Dir)).ToList() : new List<(ViseTarget T, string Dir)>();
+        var picked = pickedFlag ? rows.Where(r => r.Box.IsChecked == true).Select(r => (r.T, r.Dir, r.HasGto)).ToList() : [];
         if (picked.Count == 0) return;
+
+        // Fresh installs automatically run the Full character/wound builder (takes ~10 min per runner).
+        // Updates use the small ~48 MB Update ZIP and skip the character rebuild.
+        var includeCharacters = picked.Any(p => !p.HasGto);
+        if (includeCharacters)
+        {
+            if (!RequireGamePaths()) return;
+            if (LocBox.Show(
+                    "First-time installation includes custom 3D zombie characters, skins, and open wounds built directly from your game files.\n\n" +
+                    "This downloads the Full ZIP (~390 MB), takes about 10 minutes per runner, and will NOT install or overwrite VISE.\n\nContinue?",
+                    "GTO - Zombie Mod", MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes)
+                return;
+        }
+
         if (picked.Any(p => p.T.Runner.Id == RunnerIds.WingVIn))
             WarnWingVInModSupport(title: "GTO - Zombie Mod");
 
         _gtoZombieBusy = true;
         RefreshGtoZombie();
+        RefreshGtoCoop();
         var tmp = Path.Combine(Path.GetTempPath(), $"americas-gto-zombie-{Guid.NewGuid():N}");
         try
         {
-            if (_gtoZombieLatestUrl == null && !await ResolveGtoZombieLatestAsync())
+            if (_gtoZombieLatestTag == null && !await ResolveGtoZombieLatestAsync())
             {
                 GtoZombieLogText.Text = "Could not find a release ZIP on GitHub.";
                 return;
             }
-            Directory.CreateDirectory(tmp);
-            var zipPath = Path.Combine(tmp, "gto-zombie.zip");
-            GtoZombieLogText.Text = $"Downloading {_gtoZombieLatestTag} (~390 MB)...";
-            await ReleaseDownload.DownloadAsync(VodkaSource.Http, _gtoZombieLatestUrl!, zipPath, null, CancellationToken.None);
 
-            // Extract grand_theft_oxygen/ (and for Full Install, setup/characters/ and setup/wounds/ ONLY — never setup/vise/ or install.cmd).
+            // Pick Update ZIP (~48 MB) when ALL selected runners already have GTO installed (and not Full Character build).
+            // Otherwise download Full ZIP (~390 MB) for fresh installs.
+            var allAlreadyInstalled = !includeCharacters && picked.All(p => p.HasGto);
+            var useUpdate = allAlreadyInstalled && !string.IsNullOrWhiteSpace(_gtoZombieUpdateUrl);
+            var downloadUrl = useUpdate ? _gtoZombieUpdateUrl! : (_gtoZombieFullUrl ?? _gtoZombieUpdateUrl);
+            if (string.IsNullOrWhiteSpace(downloadUrl))
+            {
+                GtoZombieLogText.Text = "Could not find a matching GTO release ZIP on GitHub.";
+                return;
+            }
+
+            Directory.CreateDirectory(tmp);
+            var zipPath = Path.Combine(tmp, useUpdate ? "gto-zombie-update.zip" : "gto-zombie-full.zip");
+            GtoZombieLogText.Text = useUpdate
+                ? $"Downloading update {_gtoZombieLatestTag} (~48 MB)..."
+                : $"Downloading full {_gtoZombieLatestTag} (~390 MB)...";
+            await ReleaseDownload.DownloadAsync(VodkaSource.Http, downloadUrl, zipPath, null, CancellationToken.None);
+
             GtoZombieLogText.Text = includeCharacters
                 ? "Extracting mod package and character/wound builders..."
                 : "Extracting mod scripts, plugins, and assets...";
             var gtoDir = Path.Combine(tmp, "grand_theft_oxygen");
             var setupCharsDir = Path.Combine(tmp, "setup", "characters");
             var setupWoundsDir = Path.Combine(tmp, "setup", "wounds");
-            Directory.CreateDirectory(gtoDir);
-            using (var archive = ZipFile.OpenRead(zipPath))
+            ExtractGtoZipFolder(zipPath, "grand_theft_oxygen/", gtoDir);
+            if (includeCharacters)
             {
-                foreach (var entry in archive.Entries)
-                {
-                    if (string.IsNullOrEmpty(entry.Name)) continue;
-                    var normalized = entry.FullName.Replace('\\', '/');
-
-                    string? destRoot = null;
-                    string? rel = null;
-                    foreach (var (marker, root) in includeCharacters
-                        ? new[]
-                        {
-                            ("grand_theft_oxygen/", gtoDir),
-                            ("setup/characters/", setupCharsDir),
-                            ("setup/wounds/", setupWoundsDir),
-                        }
-                        : new[]
-                        {
-                            ("grand_theft_oxygen/", gtoDir),
-                        })
-                    {
-                        var slashMarker = "/" + marker;
-                        var idx = normalized.IndexOf(slashMarker, StringComparison.OrdinalIgnoreCase);
-                        if (idx >= 0) { destRoot = root; rel = normalized[(idx + slashMarker.Length)..]; break; }
-                        if (normalized.StartsWith(marker, StringComparison.OrdinalIgnoreCase))
-                        { destRoot = root; rel = normalized[marker.Length..]; break; }
-                    }
-                    if (destRoot == null || string.IsNullOrEmpty(rel)) continue;
-
-                    Directory.CreateDirectory(destRoot);
-                    var fullOut = Path.GetFullPath(destRoot) + Path.DirectorySeparatorChar;
-                    var dest = Path.GetFullPath(Path.Combine(destRoot, rel.Replace('/', Path.DirectorySeparatorChar)));
-                    if (!dest.StartsWith(fullOut, StringComparison.OrdinalIgnoreCase)) continue;
-                    Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
-                    entry.ExtractToFile(dest, overwrite: true);
-                }
+                ExtractGtoZipFolder(zipPath, "setup/characters/", setupCharsDir);
+                ExtractGtoZipFolder(zipPath, "setup/wounds/", setupWoundsDir);
             }
 
-            foreach (var (_, dir) in picked)
+            foreach (var (target, dir, _) in picked)
             {
-                // Always install into packages\grand_theft_oxygen (keeping plugins\gto-*.asi inside the package itself).
                 var oldScriptsMod = Path.Combine(dir, "scripts", "grand_theft_oxygen");
                 var dstPackage = Path.Combine(dir, "packages", "grand_theft_oxygen");
                 if (Directory.Exists(oldScriptsMod))
@@ -250,15 +358,12 @@ public partial class MainWindow
                 }
                 if (Directory.Exists(dstPackage))
                     try { Directory.Delete(dstPackage, recursive: true); } catch { }
-                Directory.CreateDirectory(dstPackage);
-                foreach (var file in Directory.EnumerateFiles(gtoDir, "*", SearchOption.AllDirectories))
-                {
-                    var rel = Path.GetRelativePath(gtoDir, file);
-                    var dst = Path.Combine(dstPackage, rel);
-                    Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
-                    File.Copy(file, dst, overwrite: true);
-                }
+                CopyDirectoryContents(gtoDir, dstPackage);
+                if (!string.IsNullOrWhiteSpace(_gtoZombieLatestTag))
+                    _config.GtoZombieInstalled[BatchViseTargetKey(target)] = _gtoZombieLatestTag;
             }
+            _configService.Save(_config);
+
             var charNotes = new List<string>();
             if (includeCharacters)
             {
@@ -269,7 +374,24 @@ public partial class MainWindow
                 var woundsWork = Path.Combine(gtoNotes, "wounds");
                 Directory.CreateDirectory(gtoNotes);
 
-                foreach (var (target, dir) in picked)
+                async Task<int> RunGtoPythonVisibleAsync(string exe, string args, string workDir, Action<string> logFn)
+                {
+                    var psi = new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = exe,
+                        Arguments = args,
+                        WorkingDirectory = workDir,
+                        UseShellExecute = true,
+                        CreateNoWindow = false,
+                    };
+                    using var proc = System.Diagnostics.Process.Start(psi)
+                        ?? throw new InvalidOperationException($"Could not start {Path.GetFileName(exe)}.");
+                    logFn($"[GTO] Opened console window (PID {proc.Id}): {Path.GetFileName(exe)} {args}");
+                    await proc.WaitForExitAsync();
+                    return proc.ExitCode;
+                }
+
+                foreach (var (target, dir, _) in picked)
                 {
                     var log = _runnerLogs.Get(target.Runner.Id).Write;
                     if (!File.Exists(pythonExe) || !File.Exists(addCharsPy))
@@ -277,13 +399,13 @@ public partial class MainWindow
                         charNotes.Add($"{target.DisplayName}: custom character builder was missing from the archive.");
                         continue;
                     }
-                    GtoZombieLogText.Text = $"Building custom characters & skins for {target.DisplayName} (this can take ~10 min)...";
+                    GtoZombieLogText.Text = $"Building custom characters & skins for {target.DisplayName} (check the console window)...";
                     log($"[GTO] Running add_characters.py for {dir} (without touching VISE)...");
-                    var charExit = await ProcessRunner.RunAsync(
+                    var charExit = await RunGtoPythonVisibleAsync(
                         pythonExe,
-                        $"-X utf8 \"{addCharsPy}\" add --no-test --runner \"{dir}\"",
+                        $"-X utf8 -u \"{addCharsPy}\" add --no-test --runner \"{dir}\"",
                         setupCharsDir,
-                        line => log("[GTO] " + line));
+                        log);
                     if (charExit != 0)
                     {
                         charNotes.Add($"{target.DisplayName}: characters builder exited with code {charExit} (check runner log).");
@@ -292,14 +414,14 @@ public partial class MainWindow
 
                     if (File.Exists(buildGutsPy) && !string.IsNullOrWhiteSpace(_config.GameFolder) && Directory.Exists(_config.GameFolder))
                     {
-                        GtoZombieLogText.Text = $"Building open wounds for {target.DisplayName}...";
+                        GtoZombieLogText.Text = $"Building open wounds for {target.DisplayName} (check the console window)...";
                         Directory.CreateDirectory(woundsWork);
                         log("[GTO] Running build_guts.py...");
-                        var woundExit = await ProcessRunner.RunAsync(
+                        var woundExit = await RunGtoPythonVisibleAsync(
                             pythonExe,
-                            $"-X utf8 \"{buildGutsPy}\" update \"{_config.GameFolder}\" \"{setupCharsDir}\" \"{dir}\" \"{woundsWork}\"",
+                            $"-X utf8 -u \"{buildGutsPy}\" update \"{_config.GameFolder}\" \"{setupCharsDir}\" \"{dir}\" \"{woundsWork}\"",
                             setupWoundsDir,
-                            line => log("[GTO] " + line));
+                            log);
                         try { if (Directory.Exists(woundsWork)) Directory.Delete(woundsWork, recursive: true); } catch { }
                         if (woundExit != 0)
                             charNotes.Add($"{target.DisplayName}: wounds builder exited with code {woundExit} (characters were still installed).");
@@ -307,11 +429,12 @@ public partial class MainWindow
                 }
             }
 
+            var pkgKind = useUpdate ? "updated via Update ZIP" : "installed";
             GtoZombieLogText.Text = includeCharacters
                 ? (charNotes.Count == 0
                     ? $"Installed full {_gtoZombieLatestTag} (with custom characters) into {picked.Count} runner(s). Press HOME to start/stop, END for settings."
                     : $"Installed {_gtoZombieLatestTag} into {picked.Count} runner(s) with notes: {string.Join(" | ", charNotes)}")
-                : $"Installed {_gtoZombieLatestTag} into {picked.Count} runner(s). Press HOME to start/stop, END for settings.";
+                : $"GTO - Zombie Mod {_gtoZombieLatestTag} {pkgKind} in {picked.Count} runner(s). Press HOME to start/stop, END for settings.";
         }
         catch (Exception ex) { GtoZombieLogText.Text = "Install failed: " + ex.Message; }
         finally
@@ -319,6 +442,7 @@ public partial class MainWindow
             try { if (Directory.Exists(tmp)) Directory.Delete(tmp, recursive: true); } catch { }
             _gtoZombieBusy = false;
             RefreshGtoZombie();
+            RefreshGtoCoop();
         }
     }
 
@@ -326,9 +450,9 @@ public partial class MainWindow
     {
         var rows = GtoZombieInstalledRows();
         if (rows.Count == 0) return;
-        if (LocBox.Show($"Remove GTO - Zombie Mod from {string.Join(", ", rows.Select(r => r.T.DisplayName))}?",
-                "GTO - Zombie Mod", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-        foreach (var (_, dir) in rows)
+        var chosen = AskModDeleteTargets("GTO - Zombie Mod", rows.Select(r => (r, r.T.DisplayName)).ToList());
+        if (chosen == null || chosen.Count == 0) return;
+        foreach (var (t, dir) in chosen)
         {
             var pkgDir = Path.Combine(dir, "packages", "grand_theft_oxygen");
             try { if (Directory.Exists(pkgDir)) Directory.Delete(pkgDir, recursive: true); } catch { }
@@ -339,10 +463,195 @@ public partial class MainWindow
                 var p = Path.Combine(dir, "plugins", asi);
                 try { if (File.Exists(p)) File.Delete(p); } catch { }
             }
+            _config.GtoZombieInstalled.Remove(BatchViseTargetKey(t));
         }
+        _configService.Save(_config);
         GtoZombieLogText.Text = "Removed GTO - Zombie Mod from installed runners.";
         RefreshGtoZombie();
+        RefreshGtoCoop();
     }
 
     private void GtoZombieGitHub_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(GtoZombiePage);
+
+    // ---- GTO-COOP (Multiplayer) -----------------------------------------------------------------------------------
+
+    private async void GtoCoopCheck_Click(object sender, RoutedEventArgs e)
+    {
+        if (_gtoCoopBusy || _gtoZombieBusy) return;
+        _gtoCoopBusy = true;
+        RefreshGtoCoop();
+        RefreshGtoZombie();
+        GtoCoopLogText.Text = "Checking GitHub for the latest GTO-COOP release...";
+        try
+        {
+            if (await ResolveGtoZombieLatestAsync() && !string.IsNullOrWhiteSpace(_gtoCoopUrl))
+                GtoCoopLogText.Text = $"Latest release: {_gtoZombieLatestTag} (auto-syncs GTO - Zombie Mod)";
+            else
+                GtoCoopLogText.Text = "Could not find GTO-COOP.zip in the latest release.";
+        }
+        catch (Exception ex) { GtoCoopLogText.Text = "Check failed: " + ex.Message; }
+        finally { _gtoCoopBusy = false; RefreshGtoCoop(); RefreshGtoZombie(); }
+    }
+
+    private async void GtoCoopInstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (_gtoCoopBusy || _gtoZombieBusy) return;
+        var candidates = ViseTargets()
+            .Select(t => (T: t, Dir: EffectiveGtoRunnerDir(t)))
+            .Where(r => r.Dir != null)
+            .Select(r => (r.T, Dir: r.Dir!, Vise: RunnerHasViseForGto(r.T, r.Dir!), HasGto: GtoZombieIn(r.Dir!)))
+            .ToList();
+
+        if (!candidates.Any(r => r.Vise && r.HasGto))
+        {
+            LocBox.Show(
+                "GTO-COOP requires both VISE and GTO - Zombie Mod.\n\n" +
+                "Please install VISE and GTO - Zombie Mod first on at least one runner, then install GTO-COOP.",
+                "GTO-COOP", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var rows = candidates.Select(r => (r.T, r.Dir, Ready: r.Vise && r.HasGto, Box: new CheckBox
+        {
+            Content = !r.Vise
+                ? $"{r.T.DisplayName} (VISE not installed)"
+                : !r.HasGto
+                    ? $"{r.T.DisplayName} (Install GTO - Zombie Mod first)"
+                    : r.T.DisplayName,
+            IsEnabled = r.Vise && r.HasGto,
+            IsChecked = r.Vise && r.HasGto && GtoCoopIn(r.Dir),
+            Margin = new Thickness(0, 4, 0, 0),
+        })).ToList();
+
+        var pickedFlag = false;
+        var win = NewDialog("GTO-COOP", 460, 400);
+        var ok = new Button { Content = "Install / Update", Style = (Style)FindResource("PatriotBlueButton"), Padding = new Thickness(18, 6, 18, 6), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
+        var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("SecondaryButton"), Padding = new Thickness(16, 6, 16, 6), IsCancel = true };
+        ok.Click += (_, _) =>
+        {
+            if (rows.All(r => r.Box.IsChecked != true))
+            {
+                LocBox.Show(win, "Choose at least one runner.", "GTO-COOP", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            pickedFlag = true;
+            win.Close();
+        };
+        var panel = new StackPanel();
+        panel.Children.Add(Txt("Install or update GTO-COOP into:", 14, "Text.Heading"));
+        var note = new TextBlock
+        {
+            Text = "Requires VISE & GTO - Zombie Mod. If GTO - Zombie Mod is outdated, it will automatically update to match GTO-COOP.",
+            Foreground = ThemeBrushes.Get("Status.Warning"),
+            FontSize = 12,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 4, 0, 10),
+        };
+        panel.Children.Add(note);
+        foreach (var r in rows) panel.Children.Add(r.Box);
+        win.Content = DialogLayout(new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, ok, cancel);
+        win.ShowDialog();
+
+        var picked = pickedFlag ? rows.Where(r => r.Box.IsChecked == true).Select(r => (r.T, r.Dir)).ToList() : [];
+        if (picked.Count == 0) return;
+        if (picked.Any(p => p.T.Runner.Id == RunnerIds.WingVIn))
+            WarnWingVInModSupport(title: "GTO-COOP");
+
+        _gtoCoopBusy = true;
+        RefreshGtoCoop();
+        RefreshGtoZombie();
+        var tmp = Path.Combine(Path.GetTempPath(), $"americas-gto-coop-{Guid.NewGuid():N}");
+        try
+        {
+            GtoCoopLogText.Text = "Fetching latest gtomod release...";
+            if (!await ResolveGtoZombieLatestAsync() || string.IsNullOrWhiteSpace(_gtoCoopUrl))
+            {
+                GtoCoopLogText.Text = "Could not find GTO-COOP.zip in the latest release.";
+                return;
+            }
+
+            Directory.CreateDirectory(tmp);
+
+            // Auto-update GTO - Zombie Mod on any chosen runner whose version doesn't match _gtoZombieLatestTag.
+            var outdated = picked.Where(p =>
+            {
+                var k = BatchViseTargetKey(p.T);
+                return !_config.GtoZombieInstalled.TryGetValue(k, out var tag) || !SameTag(tag, _gtoZombieLatestTag ?? "");
+            }).ToList();
+
+            if (outdated.Count > 0)
+            {
+                var gtoUpdateUrl = _gtoZombieUpdateUrl ?? _gtoZombieFullUrl;
+                if (!string.IsNullOrWhiteSpace(gtoUpdateUrl))
+                {
+                    var isUpd = _gtoZombieUpdateUrl != null;
+                    GtoCoopLogText.Text = isUpd
+                        ? $"Updating GTO - Zombie Mod to {_gtoZombieLatestTag} (~48 MB) to match GTO-COOP..."
+                        : $"Updating GTO - Zombie Mod to {_gtoZombieLatestTag} (~390 MB) to match GTO-COOP...";
+                    var gtoZip = Path.Combine(tmp, "gto-sync.zip");
+                    await ReleaseDownload.DownloadAsync(VodkaSource.Http, gtoUpdateUrl, gtoZip, null, CancellationToken.None);
+                    var gtoDir = Path.Combine(tmp, "grand_theft_oxygen");
+                    ExtractGtoZipFolder(gtoZip, "grand_theft_oxygen/", gtoDir);
+                    foreach (var (t, dir) in outdated)
+                    {
+                        var dstPkg = Path.Combine(dir, "packages", "grand_theft_oxygen");
+                        if (Directory.Exists(dstPkg))
+                            try { Directory.Delete(dstPkg, recursive: true); } catch { }
+                        CopyDirectoryContents(gtoDir, dstPkg);
+                        if (!string.IsNullOrWhiteSpace(_gtoZombieLatestTag))
+                            _config.GtoZombieInstalled[BatchViseTargetKey(t)] = _gtoZombieLatestTag;
+                    }
+                }
+            }
+
+            // Download and extract GTO-COOP.zip into packages\gtomod_multi\
+            var coopZip = Path.Combine(tmp, "GTO-COOP.zip");
+            GtoCoopLogText.Text = $"Downloading GTO-COOP {_gtoZombieLatestTag}...";
+            await ReleaseDownload.DownloadAsync(VodkaSource.Http, _gtoCoopUrl!, coopZip, null, CancellationToken.None);
+            var coopDir = Path.Combine(tmp, "gtomod_multi");
+            ExtractGtoZipFolder(coopZip, "gtomod_multi/", coopDir);
+
+            foreach (var (t, dir) in picked)
+            {
+                var dstCoop = Path.Combine(dir, "packages", "gtomod_multi");
+                if (Directory.Exists(dstCoop))
+                    try { Directory.Delete(dstCoop, recursive: true); } catch { }
+                CopyDirectoryContents(coopDir, dstCoop);
+                if (!string.IsNullOrWhiteSpace(_gtoZombieLatestTag))
+                    _config.GtoCoopInstalled[BatchViseTargetKey(t)] = _gtoZombieLatestTag;
+            }
+            _configService.Save(_config);
+
+            GtoCoopLogText.Text = outdated.Count > 0
+                ? $"Installed GTO-COOP {_gtoZombieLatestTag} and auto-updated GTO - Zombie Mod in {outdated.Count} runner(s)."
+                : $"Installed GTO-COOP {_gtoZombieLatestTag} into {picked.Count} runner(s). Press END -> Play -> Co-op.";
+        }
+        catch (Exception ex) { GtoCoopLogText.Text = "Install failed: " + ex.Message; }
+        finally
+        {
+            try { if (Directory.Exists(tmp)) Directory.Delete(tmp, recursive: true); } catch { }
+            _gtoCoopBusy = false;
+            RefreshGtoCoop();
+            RefreshGtoZombie();
+        }
+    }
+
+    private void GtoCoopDelete_Click(object sender, RoutedEventArgs e)
+    {
+        var rows = GtoCoopInstalledRows();
+        if (rows.Count == 0) return;
+        var chosen = AskModDeleteTargets("GTO-COOP", rows.Select(r => (r, r.T.DisplayName)).ToList());
+        if (chosen == null || chosen.Count == 0) return;
+        foreach (var (t, dir) in chosen)
+        {
+            var coopDir = Path.Combine(dir, "packages", "gtomod_multi");
+            try { if (Directory.Exists(coopDir)) Directory.Delete(coopDir, recursive: true); } catch { }
+            _config.GtoCoopInstalled.Remove(BatchViseTargetKey(t));
+        }
+        _configService.Save(_config);
+        GtoCoopLogText.Text = "Removed GTO-COOP from installed runners.";
+        RefreshGtoCoop();
+    }
+
+    private void GtoCoopGitHub_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(GtoZombiePage);
 }

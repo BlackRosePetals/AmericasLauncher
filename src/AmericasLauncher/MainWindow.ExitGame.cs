@@ -199,16 +199,17 @@ public partial class MainWindow
         }
         var targets = ExitGameTargets().Where(t => ExitGameService.DllInstalled(t.ModsFolder)).ToList();
         if (targets.Count == 0) return;
-        if (LocBox.Show("Remove Exit Game? Its DLL is deleted from each runner that has it.",
-                ExitGameCaption, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        var chosen = AskModDeleteTargets(ExitGameCaption, targets.Select(t => (t, t.Runner.Title)).ToList());
+        if (chosen == null || chosen.Count == 0) return;
         try
         {
-            foreach (var t in targets)
+            foreach (var t in chosen)
             {
                 ExitGameService.DeleteDll(t.ModsFolder);
                 _runnerLogs.Get(t.Runner.Id).Write($"Exit Game: {ExitGameService.DllName} removed");
             }
-            _config.ExitGameInstalledTag = "";
+            if (chosen.Count == targets.Count)
+                _config.ExitGameInstalledTag = "";
             _configService.Save(_config);
         }
         catch (Exception ex)

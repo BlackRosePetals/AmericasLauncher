@@ -202,13 +202,15 @@ public partial class MainWindow
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        if (LocBox.Show(
-                "Remove PandaMart from the VISE plugins folder? Its DLL, .asi and catalog are deleted. pandamart.ini (your settings) and your saves are kept.",
-                "PandaMart", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        var chosen = AskModDeleteTargets("PandaMart",
+            rows.Select(r => (r, r.T.DisplayName)).ToList(),
+            "Its DLL, .asi and catalog are deleted. pandamart.ini (your settings) and your saves are kept.");
+        if (chosen == null || chosen.Count == 0) return;
         try
         {
-            foreach (var row in rows) PandaMartService.DeleteFromVise(row.Dir);
-            _config.PandaMartInstalledTag = "";
+            foreach (var row in chosen) PandaMartService.DeleteFromVise(row.Dir);
+            if (chosen.Count == rows.Count)
+                _config.PandaMartInstalledTag = "";
             _configService.Save(_config);
             _runnerLogs.Get(RunnerIds.Vodka).Write("PandaMart removed.");
         }

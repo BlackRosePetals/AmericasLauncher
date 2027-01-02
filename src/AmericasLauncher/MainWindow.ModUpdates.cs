@@ -48,7 +48,7 @@ public partial class MainWindow
 
     private bool AnyModBusy() => _allModsBusy || _viseBusy || _wsBusy || _menyooBusy || _keroseneBusy || _viceXBusy
         || _x3GpsBusy || _lxBusy || _pandaBusy || _oberBusy || _auxViBusy || _modmeeBusy || _radioBusy || _exitGameBusy
-        || _jfBusy || _skipInputsBusy || _varIableBusy || _trueKeysBusy || _achBusy || _vimpBusy || _mkBusy || _vrBusy || _sawgrassBusy || _heroBusy || _zbgcBusy || _viseFileBusy || _snowBusy || _infernoBusy || _livingBusy || _vhBusy || _masBusy || _gtoZombieBusy || _leonidaPatrolBusy || _realisticGunsBusy || CarLogos.Busy || Miami.Busy;
+        || _jfBusy || _skipInputsBusy || _varIableBusy || _trueKeysBusy || _achBusy || _vimpBusy || _mkBusy || _vrBusy || _sawgrassBusy || _heroBusy || _zbgcBusy || _viseFileBusy || _snowBusy || _infernoBusy || _livingBusy || _vhBusy || _masBusy || _gtoZombieBusy || _gtoCoopBusy || _leonidaPatrolBusy || _realisticGunsBusy || CarLogos.Busy || Miami.Busy;
 
     private async void CheckAllMods_Click(object sender, RoutedEventArgs e) => await RunAllModsAsync(install: false);
 

@@ -198,7 +198,9 @@ public partial class MainWindow
         if (_extShopsBusy || ModBusy()) return;
         var installed = ExtendedShopsInstalledRows();
         if (installed.Count == 0) return;
-        foreach (var (_, exeDir) in installed)
+        var chosen = AskModDeleteTargets("Extended Shops", installed.Select(r => (r, r.T.DisplayName)).ToList());
+        if (chosen == null || chosen.Count == 0) return;
+        foreach (var (_, exeDir) in chosen)
         {
             var modsDir = ExtendedShopsModsDir(exeDir);
             try { var marker = Path.Combine(modsDir, ExtendedShopsMarker); if (File.Exists(marker)) File.Delete(marker); } catch { }

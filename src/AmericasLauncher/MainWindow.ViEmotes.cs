@@ -189,7 +189,9 @@ public partial class MainWindow
         if (_viEmotesBusy || ModBusy()) return;
         var installed = ViEmotesInstalledRows();
         if (installed.Count == 0) return;
-        foreach (var (_, exeDir) in installed)
+        var chosen = AskModDeleteTargets("VI-Emotes", installed.Select(r => (r, r.T.DisplayName)).ToList());
+        if (chosen == null || chosen.Count == 0) return;
+        foreach (var (_, exeDir) in chosen)
         {
             try { var asi = Path.Combine(exeDir, "plugins", ViEmotesMarker); if (File.Exists(asi)) File.Delete(asi); } catch { }
             try { var ini = Path.Combine(exeDir, "plugins", "vi-emotes-pose.ini"); if (File.Exists(ini)) File.Delete(ini); } catch { }

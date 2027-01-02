@@ -200,7 +200,9 @@ public partial class MainWindow
         if (_vhBusy || ModBusy()) return;
         var installed = ViceHustlingInstalledRows();
         if (installed.Count == 0) return;
-        foreach (var (_, exeDir) in installed)
+        var chosen = AskModDeleteTargets("VICEHUSTLING", installed.Select(r => (r, r.T.DisplayName)).ToList());
+        if (chosen == null || chosen.Count == 0) return;
+        foreach (var (_, exeDir) in chosen)
         {
             var modsDir = ViceHustlingModsDir(exeDir);
             try { var marker = Path.Combine(modsDir, ViceHustlingMarker); if (File.Exists(marker)) File.Delete(marker); } catch { }

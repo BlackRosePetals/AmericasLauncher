@@ -289,7 +289,9 @@ public partial class MainWindow
     {
         var rows = RealisticGunsInstalledRows();
         if (rows.Count == 0) return;
-        foreach (var (_, dir) in rows)
+        var chosen = AskModDeleteTargets("Realistic Guns and Sounds", rows.Select(r => (r, r.T.DisplayName)).ToList());
+        if (chosen == null || chosen.Count == 0) return;
+        foreach (var (_, dir) in chosen)
         {
             // 1. Remove every file recorded in the install manifest (scripts\, mods\, plugins\).
             var manifestPath = RealisticGunsManifestPath(dir);

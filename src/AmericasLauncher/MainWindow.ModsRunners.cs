@@ -37,6 +37,7 @@ public partial class MainWindow
         ("Tennis, Anyone?", ModPickTennisAnyone, TennisAnyoneStatusText),
         ("Leonida Patrol", ModPickLeonidaPatrol, LeonidaPatrolStatusText),
         ("GTO - Zombie Mod", ModPickGtoZombie, GtoZombieStatusText),
+        ("GTO-COOP", ModPickGtoCoop, GtoCoopStatusText),
         ("Leonida Outfitters", ModPickLeonidaOutfitters, LeonidaOutfittersStatusText),
         ("VIronMan", ModPickVIronMan, VIronManStatusText),
         ("Protagonist Swap", ModPickProtagonistSwap, ProtagonistSwapStatusText),

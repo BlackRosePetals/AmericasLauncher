@@ -178,7 +178,9 @@ public partial class MainWindow
         if (_masBusy || ModBusy()) return;
         var installed = MoreAppSlotsInstalledRows();
         if (installed.Count == 0) return;
-        foreach (var (_, exeDir) in installed)
+        var chosen = AskModDeleteTargets("VISE More Tiles", installed.Select(r => (r, r.T.DisplayName)).ToList());
+        if (chosen == null || chosen.Count == 0) return;
+        foreach (var (_, exeDir) in chosen)
         {
             try
             {
