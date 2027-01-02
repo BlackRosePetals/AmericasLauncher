@@ -123,10 +123,11 @@ public partial class MainWindow
     private static string? ViseInstalledVersion(string dir)
     {
         if (IsWingVInDir(dir)) return "built-in";
-        if (!File.Exists(Path.Combine(dir, "vise_core.dll"))) return null;
+        var effective = DarnerInstalledViseDir(dir) ?? dir;
+        if (!File.Exists(Path.Combine(effective, "vise_core.dll"))) return null;
         try
         {
-            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "vise-bundle.json")));
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(effective, "vise-bundle.json")));
             if (doc.RootElement.TryGetProperty("version", out var v) && v.GetString() is { Length: > 0 } s) return s;
         }
         catch (Exception) { }
