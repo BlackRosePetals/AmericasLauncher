@@ -313,7 +313,7 @@ public partial class MainWindow
         var gameExe = !string.IsNullOrWhiteSpace(_config.GameExe) && File.Exists(_config.GameExe)
             ? _config.GameExe
             : Path.Combine(_config.GameFolder, "game_scarlett_master.exe");
-        var args = $"run \"{gameExe}\" --execute";
+        var args = native ? $"run \"{gameExe}\"" : $"run \"{gameExe}\" --execute";
         var cts = new CancellationTokenSource();
         if (native) { _suspectCts = cts; _suspectRunning = true; }
         else { _suspectClassicCts = cts; _suspectClassicRunning = true; }
@@ -354,10 +354,33 @@ public partial class MainWindow
             // downloaded SDK folder (%LOCALAPPDATA%\suspect-native\nvidia-sdk\Streamline\bin\x64).
             if (native)
             {
+                var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                var suspectHome = Path.Combine(localAppData, "suspect-native");
                 var nativeDir = SuspectPackage.DirFor(true);
-                var sdkX64 = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "suspect-native", "nvidia-sdk", "Streamline", "bin", "x64");
+                var sdkX64 = Path.Combine(suspectHome, "nvidia-sdk", "Streamline", "bin", "x64");
+
+                // Match the official Suspect launcher (DKSus17/Suspect native.rs): pass core SUSPECT_NATIVE_* env vars
+                // so Suspect-Native-3.3.1.exe finds home, game folder, cache, and mods reliably on every PC.
+                Directory.CreateDirectory(suspectHome);
+                var gameFolderTxt = Path.Combine(suspectHome, "game-folder.txt");
+                if (!File.Exists(gameFolderTxt) && !string.IsNullOrWhiteSpace(_config.GameFolder))
+                {
+                    try { File.WriteAllText(gameFolderTxt, _config.GameFolder); } catch { }
+                }
+
+                void SetIfMissing(string key, string value)
+                {
+                    if (!envDict.TryGetValue(key, out var cur) || string.IsNullOrWhiteSpace(cur))
+                        envDict[key] = value;
+                }
+
+                SetIfMissing("SUSPECT_NATIVE_HOME", suspectHome);
+                if (!string.IsNullOrWhiteSpace(_config.GameFolder))
+                    SetIfMissing("SUSPECT_NATIVE_GAME_DIR", _config.GameFolder);
+                SetIfMissing("SUSPECT_NATIVE_CACHE_DIR", Path.Combine(suspectHome, "cache-next"));
+                SetIfMissing("SUSPECT_NATIVE_MODS_DIR", SuspectPackage.ModsDir);
+                SetIfMissing("SUSPECT_NATIVE_UPDATE_CHECK", "0");
+                SetIfMissing("SUSPECT_NATIVE_PRELOAD_WINDOW", "1");
 
                 if (!envDict.TryGetValue("SUSPECT_NATIVE_DLSS_PATH", out var existingDlss) || string.IsNullOrWhiteSpace(existingDlss))
                 {
