@@ -86,6 +86,12 @@ public partial class MainWindow
             n => n.StartsWith("AutoLoot", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase), ForgejoHost: "git.gtahub.st"),
         new("superhuman", "Superhuman", "pbweb-studio/superhuman-mod", BatchModKind.ViseZip, "control_powers",
             n => n.StartsWith("Superhuman-", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)),
+        new("vicegarage", "ViceGarage", "vicegarage/vicegarage", BatchModKind.ViseZip, "ViceGarage.asi",
+            n => n.StartsWith("ViceGarage-", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) && !n.Contains("Suite", StringComparison.OrdinalIgnoreCase)),
+        new("diamondcasino", "Diamond Casino", "itzdaimy/DiamondCasino", BatchModKind.ViseAsi, "DiamondCasino.asi",
+            n => n.Equals("DiamondCasino.asi", StringComparison.OrdinalIgnoreCase)),
+        new("villainfpv", "Villain-FPV", "Villain-GH/Villain-FPV", BatchModKind.DllFile, "villain_fpv.dll",
+            n => n.Equals("villain_fpv.dll", StringComparison.OrdinalIgnoreCase)),
     ];
 
     private static BatchModSpec GetBatchMod(string key) =>
@@ -164,6 +170,9 @@ public partial class MainWindow
         "disablecriminalprofile" => (DisableCriminalProfileStatusText, DisableCriminalProfileLogText, DisableCriminalProfileInstallButton, DisableCriminalProfileCheckButton, DisableCriminalProfileDeleteButton),
         "autoloot" => (AutoLootStatusText, AutoLootLogText, AutoLootInstallButton, AutoLootCheckButton, AutoLootDeleteButton),
         "superhuman" => (SuperhumanStatusText, SuperhumanLogText, SuperhumanInstallButton, SuperhumanCheckButton, SuperhumanDeleteButton),
+        "vicegarage" => (ViceGarageStatusText, ViceGarageLogText, ViceGarageInstallButton, ViceGarageCheckButton, ViceGarageDeleteButton),
+        "diamondcasino" => (DiamondCasinoStatusText, DiamondCasinoLogText, DiamondCasinoInstallButton, DiamondCasinoCheckButton, DiamondCasinoDeleteButton),
+        "villainfpv" => (VillainFpvStatusText, VillainFpvLogText, VillainFpvInstallButton, VillainFpvCheckButton, VillainFpvDeleteButton),
         _ => (null, null, null, null, null),
     };
 
@@ -767,4 +776,19 @@ public partial class MainWindow
     private async void SuperhumanCheck_Click(object sender, RoutedEventArgs e) => await CheckBatchModAsync("superhuman");
     private void SuperhumanDelete_Click(object sender, RoutedEventArgs e) => DeleteBatchMod("superhuman");
     private void SuperhumanGitHub_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(GetBatchMod("superhuman").RepoUrl);
+
+    private async void ViceGarageInstall_Click(object sender, RoutedEventArgs e) => await InstallBatchModAsync("vicegarage");
+    private async void ViceGarageCheck_Click(object sender, RoutedEventArgs e) => await CheckBatchModAsync("vicegarage");
+    private void ViceGarageDelete_Click(object sender, RoutedEventArgs e) => DeleteBatchMod("vicegarage");
+    private void ViceGarageGitHub_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(GetBatchMod("vicegarage").RepoUrl);
+
+    private async void DiamondCasinoInstall_Click(object sender, RoutedEventArgs e) => await InstallBatchModAsync("diamondcasino");
+    private async void DiamondCasinoCheck_Click(object sender, RoutedEventArgs e) => await CheckBatchModAsync("diamondcasino");
+    private void DiamondCasinoDelete_Click(object sender, RoutedEventArgs e) => DeleteBatchMod("diamondcasino");
+    private void DiamondCasinoGitHub_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(GetBatchMod("diamondcasino").RepoUrl);
+
+    private async void VillainFpvInstall_Click(object sender, RoutedEventArgs e) => await InstallBatchModAsync("villainfpv");
+    private async void VillainFpvCheck_Click(object sender, RoutedEventArgs e) => await CheckBatchModAsync("villainfpv");
+    private void VillainFpvDelete_Click(object sender, RoutedEventArgs e) => DeleteBatchMod("villainfpv");
+    private void VillainFpvGitHub_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(GetBatchMod("villainfpv").RepoUrl);
 }
