@@ -61,7 +61,10 @@ public static class TequilaService
         new(DlssNeuralRendering.Key, "NVIDIA DLSS 5 Neural Rendering (experimental, optional)", @"dlss\nvngx_dlssnr.dll", Optional: true),
     };
 
-    public static bool HasRuntime(Runtime runtime) => File.Exists(Path.Combine(Dir, runtime.Marker));
+    public static bool HasRuntime(Runtime runtime) =>
+        runtime.Key == DlssNeuralRendering.Key
+            ? DlssNeuralRendering.Installed(Dir)
+            : File.Exists(Path.Combine(Dir, runtime.Marker));
 
     public sealed record Release(string Tag, bool PreRelease, string? AssetUrl, string? AssetDigest);
 

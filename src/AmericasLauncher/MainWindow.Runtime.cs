@@ -241,7 +241,36 @@ public partial class MainWindow
         {
             var vodkaProfile = RuntimeVodkaProfile();
             if (vodkaProfile == null) { show("Vodka runtime profile is unavailable."); return false; }
-            return await DownloadVodkaRuntimesAsync(vodkaProfile, new[] { component }, show, SuspectPackage.DirFor(SuspectIsNative), runner.Id);
+            var suspectDir = SuspectPackage.DirFor(SuspectIsNative);
+            if (component == DlssNeuralRendering.Key && SuspectIsNative)
+            {
+                // Suspect Native's openNR loader (nr/opennr.rs) looks for dlss-nr-compat\nvngx_dlssnr.dll
+                // directly beside suspect-native.exe (native\native\). Install there so the game sees it.
+                var innerDir = Path.Combine(suspectDir, "native");
+                var targetDir = Directory.Exists(innerDir) ? innerDir : suspectDir;
+                var nrLog = _runnerLogs.Get(runner.Id);
+                var nrOk = await DlssNeuralRendering.InstallAsync(targetDir, line =>
+                {
+                    nrLog.Write(line);
+                    show(line);
+                }, System.Threading.CancellationToken.None);
+                // Also copy signed dlss\nvngx_dlssnr.dll to Suspect\native\dlss\ if Blackwell signed build was placed.
+                var innerSigned = Path.Combine(targetDir, "dlss", "nvngx_dlssnr.dll");
+                var rootSigned = Path.Combine(suspectDir, "dlss", "nvngx_dlssnr.dll");
+                if (nrOk && targetDir != suspectDir && File.Exists(innerSigned) && !File.Exists(rootSigned))
+                {
+                    try
+                    {
+                        Directory.CreateDirectory(Path.GetDirectoryName(rootSigned)!);
+                        File.Copy(innerSigned, rootSigned, overwrite: true);
+                    }
+                    catch { }
+                }
+                _runtimeNotice = nrOk ? $"{component}: installed into {targetDir}." : $"{component}: did not finish. Check the log.";
+                show(_runtimeNotice);
+                return nrOk;
+            }
+            return await DownloadVodkaRuntimesAsync(vodkaProfile, new[] { component }, show, suspectDir, runner.Id);
         }
         if (UsesDirectRuntime(runner.Id))
             return await DownloadVodkaRuntimesAsync(profile, new[] { component }, show);
