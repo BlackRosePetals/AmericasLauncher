@@ -400,10 +400,23 @@ public partial class MainWindow
                 }
 
                 // Auto-enable openNR route when the RTX 20/30/40 openNR build is installed beside suspect-native.exe.
+                // Also migrate dlss-nr-compat\nvngx_dlssnr.dll from Suspect\native\ if it was installed before first launch.
+                var innerDir = Path.Combine(nativeDir, "native");
+                var rootOpenNr = Path.Combine(nativeDir, "dlss-nr-compat", "nvngx_dlssnr.dll");
+                var innerOpenNr = Path.Combine(innerDir, "dlss-nr-compat", "nvngx_dlssnr.dll");
+                if (Directory.Exists(innerDir) && !File.Exists(innerOpenNr) && File.Exists(rootOpenNr))
+                {
+                    try
+                    {
+                        Directory.CreateDirectory(Path.GetDirectoryName(innerOpenNr)!);
+                        File.Copy(rootOpenNr, innerOpenNr, overwrite: true);
+                        Log($"Copied openNR DLSS 5 model into {innerOpenNr}");
+                    }
+                    catch { }
+                }
                 if (!envDict.TryGetValue("SUSPECT_DLSS_NR_ROUTE", out var existingNrRoute) || string.IsNullOrWhiteSpace(existingNrRoute))
                 {
-                    var openNrDll = Path.Combine(nativeDir, "native", "dlss-nr-compat", "nvngx_dlssnr.dll");
-                    if (File.Exists(openNrDll))
+                    if (File.Exists(innerOpenNr))
                     {
                         envDict["SUSPECT_DLSS_NR_ROUTE"] = "opennr";
                         Log("DLSS 5 Neural Rendering route: opennr (auto-detected dlss-nr-compat\\nvngx_dlssnr.dll)");
