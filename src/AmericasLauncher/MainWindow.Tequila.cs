@@ -253,6 +253,7 @@ public partial class MainWindow
             var summary = PlayTimeStop(RunnerIds.Tequila);
             if (summary != null) TequilaLog(summary);
             UpdatePageRunnerUi();
+            CommandLineGameEnded();
         }
     }
 

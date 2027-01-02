@@ -70,7 +70,26 @@ public partial class MainWindow
         var choice = SteamRunnerBox.SelectedItem as SteamRunnerChoice;
         string name, options, icon = "";
         var notes = new List<string>();
-        if (_config.SteamDirect && DirectProfile(choice?.Card) is { } direct)
+        if (_config.SteamDirect && CanDirectCnfAmd(choice?.Card))
+        {
+            var amdDir = CnfAmdFolder;
+            var launcherPs1 = Path.Combine(amdDir, "bin", "launcher2.ps1");
+            if (!File.Exists(launcherPs1))
+            {
+                LocBox.Show($"Larp-AMD is not installed ({launcherPs1} not found). Install it in the launcher first.",
+                    "Add to Steam", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            var consoleFlag = _config.SteamConsole == "s" ? "-SeriesS" : "-SeriesX";
+            exe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "WindowsPowerShell", "v1.0", "powershell.exe");
+            dir = amdDir;
+            name = $"{ShortcutGameName()} - ({choice!.Card!.Title}, direct)";
+            options = $"-NoProfile -ExecutionPolicy Bypass -File \"{launcherPs1}\" {consoleFlag}";
+            icon = ShortcutIcon(_runnerLogs.WriterFor(RunnerIds.CnfAmd)) ?? "";
+            _runnerLogs.WriterFor(RunnerIds.CnfAmd)($"Steam: the shortcut starts \"{exe}\" {options}");
+            notes.Add("Steam starts Larp-AMD directly via PowerShell so Steam Remote Play and Steam Input can reach the game.");
+        }
+        else if (_config.SteamDirect && DirectProfile(choice?.Card) is { } direct)
         {
             if (DirectShortcutProblem(direct) is { } problem)
             {
@@ -153,6 +172,9 @@ public partial class MainWindow
         }
         return made == configDirs.Count ? null : "The library art could not be written for every account (see the log).";
     }
+
+    private bool CanDirectCnfAmd(RunnerCard? card) =>
+        card?.RunnerId == RunnerIds.CnfAmd && File.Exists(Path.Combine(CnfAmdFolder, "bin", "launcher2.ps1"));
 
     /// <summary>The runner a direct shortcut can start: one Play starts through LaunchService. Null for the others.</summary>
     private RunnerProfile? DirectProfile(RunnerCard? card) =>
@@ -263,7 +285,7 @@ public partial class MainWindow
         if (SteamConsoleRow == null || SteamTrayRow == null || SteamExitOnCloseRow == null || SteamCloseOnStartRow == null
             || SteamDirectRow == null) return;
         var card = (SteamRunnerBox?.SelectedItem as SteamRunnerChoice)?.Card;
-        var canDirect = DirectProfile(card) != null;
+        var canDirect = DirectProfile(card) != null || CanDirectCnfAmd(card);
         // A direct shortcut does not start the launcher, so its tray and close switches do not apply.
         var direct = canDirect && SteamDirectToggle?.IsChecked == true;
         var options = card == null || direct ? null : SteamLauncherOptions(card);

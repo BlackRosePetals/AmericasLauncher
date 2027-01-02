@@ -59,7 +59,7 @@ internal sealed class RunnerRegistry
         new(RunnerIds.Lmb, RunnerPage.LaunchGame, [LmbPackage],
             launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true)),
         new(RunnerIds.Tequila, RunnerPage.LaunchGame, [DedicatedRelease],
-            launcherOptions: new(CanCloseOnStart: false, CanCloseOnExit: false)),
+            launcherOptions: new(CanCloseOnStart: false, CanCloseOnExit: true)),
         new(RunnerIds.Coroq, RunnerPage.LaunchGame, [DedicatedRelease],
             launcherOptions: new(CanCloseOnStart: true, CanCloseOnExit: true)),
         new(RunnerIds.WingVIn, RunnerPage.LaunchGame, [DedicatedRelease],

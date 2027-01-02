@@ -131,6 +131,7 @@ public partial class MainWindow
         }
         if (DedicatedActionsFor(profile) != null)
         {
+            _argGameStarted = true;
             InvokePageRunnerPrimaryAction(profile);
             return;
         }
