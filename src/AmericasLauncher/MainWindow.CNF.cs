@@ -217,6 +217,8 @@ public partial class MainWindow
             CnfDockGameSettingsButton.Visibility = CnfActive == CnfRunner.Original ? Visibility.Collapsed : Visibility.Visible;
         if (CnfRuntimeButton != null)
             CnfRuntimeButton.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
+        if (CnfTransferSaveButton != null)
+            CnfTransferSaveButton.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
         if (CnfOriginalNoSupportText != null)
             CnfOriginalNoSupportText.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;
         if (CnfOriginalWarningText != null) CnfOriginalWarningText.Visibility = CnfActive == CnfRunner.Original ? Visibility.Visible : Visibility.Collapsed;

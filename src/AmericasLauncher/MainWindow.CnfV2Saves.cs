@@ -58,6 +58,55 @@ public partial class MainWindow
         }
     }
 
+    /// <summary>
+    /// Manual "Transfer your save" button on the Original CNF card.
+    /// Copies (never moves) a selected backup save into CNF v2's GameSave layout.
+    /// </summary>
+    private void CnfTransferSave_Click(object sender, RoutedEventArgs e)
+    {
+        var saves = CollectAvailableBackupSaves();
+        if (saves.Count == 0)
+        {
+            LocBox.Show(
+                "No backup saves were found in Backup History or Shared Saves.\n\n" +
+                "Create a backup from the Saves page first, then try again.",
+                "Original CNF - Transfer your save",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            return;
+        }
+
+        var picked = PickFirstInstallSave("Original CNF", saves);
+        if (picked == null) return;
+
+        var gameSaveDir = Path.Combine(CnfOriginalFolder, "GameSave", CnfV2SaveRootUser, CnfV2SaveScid);
+        var zipPath = picked.Value.Store.PathOf(picked.Value.Entry);
+        var title = string.IsNullOrWhiteSpace(picked.Value.Entry.Title) ? "Save" : picked.Value.Entry.Title;
+        try
+        {
+            var imported = ImportBackupZipIntoCnfV2(zipPath, gameSaveDir);
+            if (imported > 0)
+            {
+                var msg = $"Copied \"{title}\" ({imported} save container(s)) into:\n{gameSaveDir}\n\n" +
+                          "Your original save was left untouched. When you launch Original CNF, choose it from Load Game.";
+                LocBox.Show(msg, "Original CNF - Transfer your save", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            else
+            {
+                LocBox.Show(
+                    "No compatible save containers (SARC*/hash) were found in the selected backup.",
+                    "Original CNF - Transfer your save",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+        }
+        catch (Exception ex)
+        {
+            var err = "Could not copy save into Original CNF: " + ex.Message;
+            LocBox.Show(err, "Original CNF - Transfer your save", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     private static int ImportBackupZipIntoCnfV2(string zipPath, string gameSaveScidDir)
     {
         var tmp = Path.Combine(Path.GetTempPath(), "cnf-save-import-" + Guid.NewGuid().ToString("N"));

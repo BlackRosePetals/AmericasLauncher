@@ -1794,6 +1794,7 @@
                                                         <Button x:Name="CnfInstallButton" Style="{StaticResource DockButton}" Tag="&#xE896;" Content="Install ▾" Click="CnfInstall_Click"/>
                                                         <Button x:Name="CnfCheckButton" Style="{StaticResource DockButton}" Tag="&#xE895;" Content="Check for updates" Click="CnfCheck_Click"/>
                                                         <Button x:Name="CnfRuntimeButton" Style="{StaticResource DockButton}" Tag="&#xE896;" Content="Runtime" Visibility="Collapsed" ToolTip="Manage Original CNF runtime files (MFG Unlocker)." Click="CnfRuntime_Click"/>
+                                                        <Button x:Name="CnfTransferSaveButton" Style="{StaticResource DockButton}" Tag="&#xE8C8;" Content="Transfer your save" Visibility="Collapsed" ToolTip="Copy a backup save into Original CNF's GameSave folder format." Click="CnfTransferSave_Click"/>
                                                         <Button x:Name="CnfDockGameSettingsButton" Style="{StaticResource DockButton}" Tag="&#xE713;" Content="Game Settings" Click="CnfGameSettings_Click"/>
                                                     </WrapPanel>
                                                 </Border>
