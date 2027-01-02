@@ -98,7 +98,7 @@ public static partial class Localizer
         }
         // A shorter pattern such as "Installed: {0}" must not swallow a longer
         // message that also includes an update, a version, or a warning.
-        if (Language is Persian or Arabic or Thai or Ukrainian or Romanian or TraditionalChinese or Catalan or Galician)
+        if (Language is Russian or Persian or Arabic or Thai or Ukrainian or Romanian or TraditionalChinese or Catalan or Galician)
             Patterns.Sort((left, right) => right.Specificity.CompareTo(left.Specificity));
     }
 

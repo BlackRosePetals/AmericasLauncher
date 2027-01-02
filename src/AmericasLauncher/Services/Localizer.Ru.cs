@@ -1390,7 +1390,7 @@ Quick Play will be more useful and better looking. ||| Quick Play станет �
 The Mods section will be improved and its mod list expanded. ||| Раздел модов будет улучшен, а список модов расширен.
 Vodka, Larp-dilih and Gimzzy runners will be added. ||| Будут добавлены раннеры Vodka, Larp-dilih и Gimzzy.
 Want a new language in the launcher? Send your language request through the questions and requests link in the bottom left. ||| Хотите новый язык в лаунчере? Отправьте запрос по ссылке «Вопросы и запросы» в левом нижнем углу.
-Add Custom Runner ||| Добавить Custom Runner
+Add Custom Runner ||| Добавить свой раннер
 Add to favourites ||| Добавить в избранное
 Remove from favourites ||| Убрать из избранного
 Remove this custom runner? ||| Удалить этот Custom Runner?
@@ -1701,7 +1701,7 @@ The build did not finish. Check the log. ||| Сборка не завершил�
 Building can take 5 to 10 minutes. Please wait. ||| Сборка может занять от 5 до 10 минут. Пожалуйста, подождите.
 MiniXS installs its latest stable release. Nothing needs to be built. ||| MiniXS устанавливает последнюю стабильную версию. Собирать ничего не нужно.
 Click one of the runners below to set up your runner, or click Other runners to install other runners. ||| Нажмите на один из runner ниже, чтобы настроить свой runner, или на Другие runner, чтобы установить другие runner.
-Other runners ||| Другие runner
+Other runners ||| Другие раннеры
 Some files in this runner's source were changed on this PC, and the update changes them too: ||| Некоторые файлы исходного кода этого раннера изменены на этом ПК, и обновление тоже их меняет:
 Replace them with the new version? A copy of your files is saved first. ||| Заменить их новой версией? Сначала будет сохранена копия ваших файлов.
 Uninstall ||| Удалить
@@ -2477,7 +2477,7 @@ Ober Driver is a VISE script. Vise Mod must be installed in the runner first. ||
 Ober Driver is a ride-hailing job on the phone. Start a shift in its Ober Driver app, take or decline ride offers with a pickup and a destination, and drive fares in almost any vehicle. Fares wait outside or come out of the door, find their way to your car, and react to how you drive. Pay and tips go to your BuckMe account or in cash, and stats are kept per save. Install copies the scripts into each runner you choose. Check for updates compares with the newest release, and Delete removes only the Ober Driver files. ||| Ober Driver — работа водителем такси по телефону. Начните смену в приложении Ober Driver, принимайте или отклоняйте заказы с точкой посадки и назначения и возите пассажиров почти на любом транспорте. Пассажиры ждут снаружи или выходят из дверей, находят дорогу к вашей машине и реагируют на то, как вы водите. Оплата и чаевые идут на ваш счёт BuckMe или наличными, статистика хранится отдельно для каждого сохранения. «Установить» копирует скрипты в каждый выбранный раннер. «Проверить обновления» сравнивает с новейшим релизом, а «Удалить» удаляет только файлы Ober Driver.
 Open settings ||| Открыть настройки
 Open the Larp More Better GitHub page in your browser. ||| Открыть страницу Larp More Better на GitHub в браузере.
-Other Runners ||| Другие runner
+Other Runners ||| Другие раннеры
 PS5 Pro ||| PS5 Pro
 PandaMart ||| PandaMart
 PandaMart adds a shop to VODKA's story mode. Its phone app sells cars, homes, businesses, boats and furniture from the Pandakea catalog. Open the phone in the game to browse and buy. It works offline, in story mode only. Install copies the mod into Vodka. The first install downloads the full package; later installs and updates download only the DLL. ||| PandaMart добавляет магазин в сюжетный режим VODKA. Его приложение на телефоне продаёт автомобили, дома, бизнесы, лодки и мебель из каталога Pandakea. Откройте телефон в игре, чтобы смотреть и покупать. Работает офлайн, только в сюжетном режиме. «Установить» копирует мод в Vodka. При первой установке загружается полный пакет; при последующих установках и обновлениях загружается только DLL.
@@ -2782,5 +2782,1702 @@ Uninstall runtime ||| Удалить runtime
 Download Game ||| Скачать игру
 Check setup ||| Проверить настройку
 Like ||| Нравится
+# ---- Additional Russian UI coverage, 3.7.2
+{0} asks for a password. ||| {0} запрашивает пароль.
+{0} has no vimp.exe. ||| В {0} нет vimp.exe.
+{0} is starting on {1}. The game connects once it has loaded. ||| Запуск {0} на {1}. После загрузки игра подключится к серверу.
+{0} runs VI:MP {1} and you have {2}. Switch to {3} and join? ||| На {0} используется VI:MP {1}, а у вас {2}. Переключиться на {3} и подключиться?
+{n0} servers · {n1} players · updated {2} ||| Серверы: {n0} · игроки: {n1} · обновлено {2}
+★ Checklist ||| ★ Список задач
+✓  Show all ||| ✓  Показать всё
+✕  Hide all ||| ✕  Скрыть всё
+99 spots in every garage ||| 99 мест в каждом гараже
+A game is already starting or running from the launcher. Close it first. ||| Игра уже запускается или работает через лаунчер. Сначала закройте её.
+A single-player superhero mod: levitate, fly at high speed, punch, use heat vision, and grab and throw people and cars. It is a VISE mod, so the runner needs Vise Mod first. Install opens the mod's own installer in a console window for each runner you choose; answer its questions there. In the game, M opens its menu (on a controller, RB + D-pad Up): choose Powers there, or press P to turn the powers on and off. Delete runs the mod's own remover. ||| Мод супергероя для одиночной игры: левитация, скоростной полёт, удары, тепловое зрение, захват и броски людей и машин. Требует VISE в раннере. Кнопка «Установить» запускает собственный установщик мода в консоли для каждого выбранного раннера; ответьте на его вопросы. В игре M открывает меню (на геймпаде RB + крестовина вверх): выберите способности, а P включает и выключает их. Кнопка «Удалить» запускает собственный деинсталлятор мода.
+Adds a 911 app to your phone in the game: call the police, the fire department or an ambulance, and they drive to you and deal with what is happening around you. A Tow Truck contact sends a tow truck for your car or the nearest wreck. It is a VISE script that is copied with its sounds into the scripts folder of each runner you pick. Delete removes them. ||| Добавляет приложение 911 на игровой телефон: вызовите полицию, пожарных или скорую, и они приедут на место и отреагируют на ситуацию. Контакт эвакуатора отправляет его за вашей машиной или ближайшим разбитым автомобилем. Скрипт VISE копируется вместе со звуками в папку scripts выбранных раннеров. «Удалить» удаляет эти файлы.
+Adds a wearable armored hero suit with flight, repulsors, and special abilities. Installed directly into the runner's VISE plugins folder. ||| Добавляет бронекостюм супергероя с полётом, репульсорами и особыми способностями. Устанавливается непосредственно в папку plugins VISE выбранного раннера.
+Adds Discord as an app on the in-game phone. Chat, join voice calls, share your gameplay with sound, use gameplay or the phone camera as a webcam, and upload photos from the camera roll. Hold Y to put the phone away while staying in a call. Works alongside Real Web Browser with a separate login. Never share your phone_discord_data folder. ||| Добавляет Discord на игровой телефон: общайтесь в чатах и голосовых звонках, транслируйте игру со звуком, используйте изображение игры или камеру телефона как веб-камеру и загружайте фото. Удерживайте Y, чтобы убрать телефон, не прерывая звонок. Работает вместе с Real Web Browser с отдельной авторизацией. Никому не передавайте папку phone_discord_data.
+Adds dynamic real-world gun sounds, barrel smoke, 54 real weapon names, and 21 real brands to the game's offline story mode. Audio Tracing Technology makes shots echo off nearby walls, halls, and interiors, with distinct silenced, underwater, helicopter, and mounted-gun sounds. Press END in the game to open the sound menu and customize settings or rebind the key. Downloads the NO_INSTALLER package and places its files directly into each chosen runner's VISE folder. ||| Добавляет динамические реалистичные звуки оружия, дым из ствола, 54 реальных названия оружия и 21 бренд в автономный сюжетный режим. Audio Tracing Technology создаёт отражения звука выстрелов от стен и интерьеров, отдельные звуки с глушителем, под водой, с вертолёта и стационарного оружия. END открывает меню звука с настройками и переназначением клавиши. Скачивает пакет NO_INSTALLER и помещает файлы прямо в папку VISE каждого выбранного раннера.
+Adds playable story-mode taxi missions with passengers, fares, and voice lines across Leonida. Installed into the runner's VISE scripts folder. ||| Добавляет миссии такси в сюжетном режиме: пассажиры, оплата и озвученные реплики по всей Леониде. Устанавливается в папку scripts VISE раннера.
+Adds playable tennis to story mode without modifying game files. Play matches, the Leonida Open tournament, or practice as Jason or Lucia against each other or locals, with real rules (faults, deuce, tie-breaks, umpire calls), four shot types, custom stroke animations, stadium crowds, line judges, tennis outfits, TV replays, and selectable scoreboards. Step into a yellow circle at a court or press T (even on open flat ground to set up a net). Copies scripts and 44 animation files into the chosen runner's VISE folder. ||| Добавляет теннис в сюжетный режим без изменения игровых файлов. Играйте матчи, турнир Leonida Open или тренируйтесь за Джейсона и Люсию друг с другом или местными жителями. Реальные правила, четыре типа ударов, анимации, зрители, судьи, теннисная одежда, повторы и выбор табло. Войдите в жёлтый круг на корте или нажмите T (можно даже на ровной площадке установить сетку). Копирует скрипты и 44 файла анимаций в папку VISE выбранного раннера.
+All Garages99 ||| Все гаражи на 99 мест
+Also delete VI:MP's program files ({0})? ||| Также удалить программные файлы VI:MP ({0})?
+An open-world zombie outbreak mod for the game (Grand Theft Oxygen). Bad canned air turned people into zombies — every breath weakens them, and the ones that survive evolve. Includes 12 game modes, 3 quests with 16 missions, 7 evolved zombie types, and an in-game phone app with custom audio and radio cues. ||| Мод зомби-апокалипсиса в открытом мире (Grand Theft Oxygen). Отравленный воздух превратил людей в зомби: каждый вдох ослабляет их, а выжившие эволюционируют. Включает 12 режимов, 3 квеста с 16 миссиями, 7 типов мутировавших зомби и приложение на игровом телефоне со звуком и радиосигналами.
+Another version ||| Другая версия
+Asks for a password ||| Требуется пароль
+Auto Indicators ||| Автоматические поворотники
+Auto Indicators is a VISE plugin (0.8.0+). Vise Mod must be installed in the runner first. ||| Auto Indicators — плагин для VISE (0.8.0+). Сначала установите VISE в раннер.
+Auto Indicators reads your GPS route and automatically turns on the matching blinker a few seconds before each turn, exit, or fork, then turns it off after you pass through. Toggle on/off with Ctrl+Shift+I. Install extracts LoronsoDev-AutoIndicators-*.zip into each chosen runner's plugins folder. ||| Auto Indicators читает маршрут GPS и за несколько секунд до поворота, съезда или развилки автоматически включает нужный поворотник, затем выключает его. Ctrl+Shift+I включает и отключает мод. Установка распаковывает LoronsoDev-AutoIndicators-*.zip в папку plugins каждого выбранного раннера.
+Automatic GPS turn signals ||| Автоматические поворотники по GPS
+AUXVI - Spotify/Youtube Radio ||| AUXVI — радио Spotify/YouTube
+AuxVI plays your Spotify library or YouTube Music inside the game's radio menu. In a car, hold the radio button and pick the Spotify tile, then push the right stick down to choose where the music comes from. It is a VISE plugin: Install copies it into the plugins folder of each runner you pick, and only runners with VISE are offered. AuxVI also updates itself while you play; you can turn that off in its settings. It is unofficial and used at your own risk. ||| AuxVI воспроизводит библиотеку Spotify или YouTube Music через меню игрового радио. В машине удерживайте кнопку радио, выберите Spotify и нажмите правый стик вниз, чтобы выбрать источник музыки. Плагин VISE устанавливается в папку plugins выбранных раннеров; доступны лишь раннеры с VISE. AuxVI обновляется во время игры, это можно отключить в настройках. Неофициальный мод, используется на ваш риск.
+Back up your save first: without this mod the game may drop vehicles above its normal garage limit. ||| Сначала создайте резервную копию сохранения: без мода игра может удалить машины сверх стандартного лимита гаража.
+BetterSettings VI ||| BetterSettings VI — настройки телефона
+Builds custom 3D characters, skins, and open wounds locally (~10 min per runner). Does not install or modify VISE. ||| Локально создаёт пользовательские 3D-модели персонажей, текстуры кожи и ран (около 10 мин на раннер). Не устанавливает и не изменяет VISE.
+Burning plane wrecks ||| Горящие обломки самолётов
+by ApolloVulpez · Powered armored suit & flight ||| ApolloVulpez · Бронекостюм и полёт
+by AvixWinner · Unlock interiors across Leonida ||| AvixWinner · Открытие интерьеров Леониды
+by Back2Back · Dynamic gun sounds, smoke & real names ||| Back2Back · Динамический звук, дым и реальные названия оружия
+by CodeChrisB · Discord on the in-game phone ||| CodeChrisB · Discord на игровом телефоне
+by evaildev · Speedometer & GPS HUD (F3 menu) ||| evaildev · Спидометр и GPS (меню F3)
+by JCdaLord · Playable tennis & tournaments ||| JCdaLord · Теннис и турниры
+by Kindeeer · Interactive map, 100% checklist & achievements ||| Kindeeer · Интерактивная карта, 100% и достижения
+by Nagatito · Custom phone wallpapers & ringtones ||| Nagatito · Обои и мелодии телефона
+by noburuboer · Keep Jason & Lucia always Professional ||| noburuboer · Постоянный статус «Профессионал» для Джейсона и Люсии
+by rubidadium · Always display district logos ||| rubidadium · Постоянное отображение логотипов районов
+by SirReborn · NPC clothes, salon & tattoos ||| SirReborn · Одежда NPC, салон и татуировки
+by Sweet-Victory · Play as side characters (F5 menu) ||| Sweet-Victory · Игра за второстепенных персонажей (меню F5)
+by The GTO Team · Open-world zombie outbreak ||| Команда GTO · Зомби-апокалипсис в открытом мире
+by Tokochev23 · Real-life trunk capacity for 178 vehicles ||| Tokochev23 · Реалистичная вместимость багажников 178 машин
+by v3ry · Story-mode taxi missions ||| v3ry · Миссии такси в сюжетном режиме
+by worldsmithh · Every part, in every position ||| worldsmithh · Любые детали в любом положении
+by Zockernext · Police patrol & dispatch calls ||| Zockernext · Патрульная полиция и вызовы диспетчера
+Call 911 from your phone ||| Звонок в 911 с телефона
+CarSutra: Mod Shop ||| CarSutra — мастерская тюнинга
+Changes district logos so they always remain visible. Installs as show-me-the-logos.asi inside the runner's VISE plugins folder. ||| Изменяет логотипы районов: они всегда остаются видимыми. Устанавливается как show-me-the-logos.asi в папку plugins VISE раннера.
+Check failed: {0} ||| Проверка не удалась: {0}
+Choose a version to download: ||| Выберите версию для скачивания:
+Click to enlarge photo ||| Нажмите, чтобы увеличить фото
+Close Vodka and any game windows, then try again. ||| Закройте Vodka и все окна игры, затем повторите попытку.
+Collectibles, places, animals and vehicles. Nothing is sent anywhere. ||| Коллекционные предметы, места, животные и транспорт. Данные никуда не отправляются.
+Copy coords ||| Копировать координаты
+Coroq's Game Settings: quick settings, graphics, display, controls, sound, overlay and system. ||| Настройки игры Coroq: быстрые настройки, графика, экран, управление, звук, оверлей и система.
+Could not join: {0} ||| Не удалось подключиться: {0}
+Could not load the list: {0} ||| Не удалось загрузить список: {0}
+Could not read the latest version. ||| Не удалось определить последнюю версию.
+Could not switch the version: {0} ||| Не удалось переключить версию: {0}
+Customize the in-game phone with static or animated wallpapers, custom ringtones, and separate preferences for Jason and Lucia. Installs as BetterSettings.asi inside the runner's VISE plugins folder. ||| Настраивает игровой телефон: статичные и анимированные обои, собственные мелодии и отдельные настройки Джейсона и Люсии. Устанавливается как BetterSettings.asi в папку plugins VISE раннера.
+Data: Kindeeer/Local-Interactive (GPL-3.0) ||| Данные: Kindeeer/Local-Interactive (GPL-3.0)
+Delete carsutra.dll from the runners it is installed for ||| Удалить carsutra.dll из раннеров, где мод установлен
+Delete failed: {0} ||| Не удалось удалить: {0}
+Delete map data ||| Удалить данные карты
+Delete mktrainervi.dll from: ||| Удалить mktrainervi.dll из:
+Delete the Sawgrass launcher? Its own settings are kept. ||| Удалить лаунчер Sawgrass? Его настройки сохранятся.
+Delete the Tequila files, except the data folder with your saves and settings. ||| Удалить файлы Tequila, кроме папки data с сохранениями и настройками.
+Delete the VR mod (your .toml settings are kept) from: ||| Удалить VR-мод (ваши настройки .toml сохранятся) из:
+Delete VI:MP ||| Удалить VI:MP
+Delete VI:MP from {0}? ||| Удалить VI:MP из {0}?
+Discord Phone App ||| Discord на телефоне
+Discord Phone App is a VISE plugin. Requires VISE and Microsoft Edge WebView2 Runtime (built into Windows 11). ||| Discord на телефоне — плагин VISE. Требует VISE и Microsoft Edge WebView2 Runtime (встроен в Windows 11).
+Download Map & Photos (~700 MB) ||| Скачать карту и фото (~700 МБ)
+Download the complete offline map package (8,600+ locations, categories, safe codes, 100% checklist, and 8,200+ place photos) powered by Local-Interactive (GPL-3.0-or-later). Everything downloads together and works offline without launching the game. ||| Скачайте полный пакет автономной карты (более 8600 мест, категории, коды сейфов, список прохождения на 100% и свыше 8200 фото) на основе Local-Interactive (GPL-3.0-or-later). Всё скачивается вместе и работает офлайн без запуска игры.
+Download the Tequila runtime files with the script that comes with Tequila. ||| Скачать файлы среды выполнения Tequila с помощью её штатного скрипта.
+Downloads the newest mktrainervi.dll. ||| Скачивает новейший mktrainervi.dll.
+DriveHUD ||| DriveHUD — приборная панель
+Edit the key settings in Suspect's settings.ini. ||| Изменить настройки клавиш в settings.ini Suspect.
+Enlarge photo ||| Увеличить фото
+Evail's DriveHUD adds a sleek speedometer and GPS HUD with four styles, world turn arrows, a key panel, and an F3 settings menu. Standalone DLL mod (drivehud.dll) installed directly into the runner's mods folder — does not require VISE. ||| DriveHUD от Evail добавляет стильный спидометр и интерфейс GPS с четырьмя стилями, стрелками поворотов в мире, панелью клавиш и меню настроек F3. Самостоятельный DLL-мод (drivehud.dll) устанавливается в папку mods раннера; VISE не нужен.
+Exit Game ||| Выход из игры
+Expands every base garage to 99 spots and raises the limit of registered vehicles from 40 to 400 (one tower garage keeps its original size). It is a VISE mod: AllGarages99.asi is copied into the plugins folder of each runner you pick. It works by itself, with no key to press. Delete removes the file. ||| Увеличивает вместимость каждого обычного гаража до 99 мест и предел зарегистрированных машин с 40 до 400 (один гараж в башне сохраняет прежний размер). Мод VISE: AllGarages99.asi копируется в папку plugins каждого выбранного раннера. Работает автоматически, без нажатия клавиш. «Удалить» удаляет файл.
+Experimental, expect crashes. Needs game build 1.0.2.1. Turn frame generation and HDR off (F10). The author supports larp and VODKA; other runners are not tested by the author. ||| Экспериментальная версия, возможны вылеты. Требуется версия игры 1.0.2.1. Отключите генерацию кадров и HDR (F10). Автор поддерживает larp и VODKA; другие раннеры не проверены автором.
+Export ||| Экспорт
+Export completion progress as JSON ||| Экспорт прогресса в JSON
+ExtendedShops ||| ExtendedShops — расширенные магазины
+ExtendedShops adds over 6,400 NPC styles and 27,800 pieces of NPC clothing to the game's own barber, tattoo studio, nail salon, and clothing stores, unlocked right inside the game and saved with your save. It also lets you play as one of over 200 story characters with your own clothes, money, and save. Install extracts ExtendedShops-*.zip from GitHub Releases into each chosen runner's mods folder. ||| ExtendedShops добавляет свыше 6400 стилей NPC и 27 800 предметов одежды NPC в игровые парикмахерские, тату-салоны, маникюрные салоны и магазины одежды. Они доступны прямо в игре и сохраняются вместе с сохранением. Можно играть за более чем 200 сюжетных персонажей со своей одеждой, деньгами и сохранением. Установка распаковывает ExtendedShops-*.zip из выпусков GitHub в папку mods выбранных раннеров.
+Fit parts from other models onto the vehicle you are sitting in and preview every change live before paying. Works in single player across cars, trucks, motorcycles, boats, helicopters, and planes. Customize wheel size, tyre width, track width, rim size, sidewall, offset, and ride height in centimetres, or switch shop rules between Vanilla, Vanilla+ (default, 3x markup for cross-model add-ons, lifts up to 30 cm, armour, registration, manned guns), and Crazy (everything on anything, including the Monster kit). You can also service vehicles, make keyless cars hot-wireable, register road vehicles as your own, save builds as share codes, and keep modified vehicles in the game's garage. Supports English, Russian, Turkish, and Simplified Chinese. ||| Устанавливайте детали от других моделей на транспорт, в котором сидите, и оценивайте изменения до оплаты. Работает в одиночной игре с машинами, грузовиками, мотоциклами, лодками, вертолётами и самолётами. Настраивайте размер колёс, ширину шин и колеи, размер дисков, профиль, вылет и дорожный просвет в сантиметрах. Режимы мастерской: Vanilla, Vanilla+ (по умолчанию, тройная наценка за чужие детали, подъём до 30 см, броня, регистрация, установленное вооружение) и Crazy (любые детали на любом транспорте, включая комплект Monster). Можно обслуживать транспорт, регистрировать его на себя, сохранять сборки в виде кодов и хранить модифицированные машины в гараже. Поддерживаются английский, русский, турецкий и упрощённый китайский.
+For the custom characters, use Install Full (custom characters) above or the All-In-One download from the GTO GitHub page. ||| Для пользовательских персонажей выберите «Установить полностью (пользовательские персонажи)» выше или скачайте пакет All-In-One со страницы GTO на GitHub.
+Formerly Local Achievements. Press F7 (or the Xbox / PS button) for an offline 100% checklist that ticks itself, an interactive map with 6,200+ locations, GPS Route/Tour navigation, nearby timers, no-spoiler mission tracking, statistics, 14 languages, and pop-up achievements (Xbox, PlayStation, Steam styles). No account, no internet, and your saves are never touched. ||| Ранее Local Achievements. F7 (или кнопка Xbox/PS) открывает автономный список прохождения на 100% с автоматическими отметками, интерактивную карту (более 6200 мест), навигацию GPS, таймеры рядом, отслеживание миссий без спойлеров, статистику, 14 языков и всплывающие достижения в стилях Xbox, PlayStation, Steam. Без аккаунта и интернета; сохранения не затрагиваются.
+Formerly Wardrobe Studio. Adds 24,000+ NPC clothing pieces and 3,100 full outfits, a salon with 2,800+ looks (hair, nails, make-up, contacts, piercings), and 1,500+ tattoos for story mode. During Install.bat you can pick Wardrobe Studio (free in the pause menu), Immersive (bought in stores), or both. ||| Ранее Wardrobe Studio. Добавляет более 24 000 вещей NPC и 3100 готовых образов, салон с 2800+ вариантами (волосы, ногти, макияж, линзы, пирсинг) и 1500+ татуировок для сюжетного режима. При установке Install.bat можно выбрать Wardrobe Studio (бесплатно в меню паузы), Immersive (покупка в магазинах) или оба варианта.
+Found ||| Найдено
+Found automatically: %APPDATA%\app.vglalala.vodka-rdna\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Найдено автоматически: %APPDATA%\app.vglalala.vodka-rdna\data\<TITLE_ID>\saves. Идентификатор игры отличается на каждом ПК, поэтому лаунчер определяет его сам. Здесь папку изменить нельзя.
+Found automatically: %LOCALAPPDATA%\vodka-rdna\data\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Найдено автоматически: %LOCALAPPDATA%\vodka-rdna\data\<TITLE_ID>\saves. Идентификатор игры отличается на каждом ПК, поэтому лаунчер определяет его сам. Здесь папку изменить нельзя.
+Found automatically: VIctory - Bogdy data folder\<TITLE_ID>\saves. The title ID is different on every computer, so the launcher looks it up for you. The folder cannot be changed here. ||| Найдено автоматически: папка данных VIctory - Bogdy\<TITLE_ID>\saves. Идентификатор игры отличается на каждом ПК, поэтому лаунчер определяет его сам. Здесь папку изменить нельзя.
+Gives 178 vehicles realistic trunk cargo capacity based on their real-world equivalents. Installs as RealisticTrunks.asi inside the runner's VISE plugins folder. ||| Даёт 178 транспортным средствам реалистичную вместимость багажников на основе реальных аналогов. Устанавливается как RealisticTrunks.asi в папку plugins VISE раннера.
+GTO - Zombie Mod ||| GTO — зомби-мод
+GTO - Zombie Mod is a VISE mod. Requires VISE 0.9.5 or newer (1.1.0+ for Tequila). Install extracts only the mod package (scripts, assets, and plugins/gto-*.asi). Install Full (custom characters) also builds the custom 3D characters, skins, and open wounds locally (~10 minutes per runner) without installing or modifying VISE. ||| GTO — зомби-мод для VISE. Требует VISE 0.9.5 или новее (1.1.0+ для Tequila). «Установить» распаковывает только пакет мода (скрипты, ресурсы и plugins/gto-*.asi). «Установить полностью» также локально создаёт пользовательские 3D-модели, текстуры кожи и ран (около 10 мин на раннер) без установки и изменения VISE.
+Help Me-911 ||| Help Me-911 — экстренные службы
+Hide what is done ||| Скрыть выполненное
+High-End PC ||| Мощный ПК
+Homes, cars and businesses ||| Дома, машины и бизнес
+If you lost your saves, ask for help on Discord: {0} ||| Если вы потеряли сохранения, обратитесь за помощью в Discord: {0}
+Immersive Lights ||| Immersive Lights — реалистичные стоп-сигналы
+Immersive Lights is a VISE plugin (0.8.0+). Vise Mod must be installed in the runner first. ||| Immersive Lights — плагин для VISE (0.8.0+). Сначала установите VISE в раннер.
+Immersive Lights keeps your car's brake lights on while you are stopped with the engine running (just like holding the brake at a red light), returning control to the game as soon as you drive off. Toggle on/off with Ctrl+Shift+L. Install extracts LoronsoDev-ImmersiveLights-*.zip into each chosen runner's plugins folder. ||| Immersive Lights оставляет стоп-сигналы автомобиля включёнными, пока машина стоит с работающим двигателем, как при удержании тормоза на светофоре. Когда вы трогаетесь, управление возвращается игре. Ctrl+Shift+L включает и выключает мод. Установка распаковывает LoronsoDev-ImmersiveLights-*.zip в папку plugins каждого выбранного раннера.
+Import ||| Импорт
+Import progress JSON or Local-Interactive ticks file ||| Импорт JSON прогресса или файла отметок Local-Interactive
+Inferno in Leonida, F11 ||| Пожары в Леониде, F11
+Install & play the mod on a runner to sync progress ||| Установите и запустите мод в раннере для синхронизации прогресса
+Install Full (custom characters) ||| Установить полностью (пользовательские персонажи)
+Install it for a runner, then pick a server in the Servers for VI:MP tab and press Join, or start the game and press F2. ||| Установите для раннера, затем выберите сервер на вкладке «Серверы VI:MP» и нажмите «Подключиться», либо запустите игру и нажмите F2.
+Install mktrainervi.dll into: ||| Установить mktrainervi.dll в:
+Install mod ||| Установить мод
+Install the Superhero Mod into: ||| Установить мод супергероя в:
+Install the VR mod into: ||| Установить VR-мод в:
+Install VI:MP ||| Установить VI:MP
+Install VI:MP (Old) ||| Установить VI:MP (старая версия)
+Install VI:MP from the Mods tab to see its servers and join them. ||| Установите VI:MP на вкладке «Моды», чтобы увидеть серверы и подключаться.
+Install VI:MP to join these servers ||| Установить VI:MP для подключения к серверам
+Installed for {0}. Join a server from the Servers for VI:MP tab, or start the game and press F2. ||| Установлено для {0}. Подключитесь через вкладку «Серверы VI:MP» или запустите игру и нажмите F2.
+Installing the client for {0}... ||| Установка клиента для {0}...
+Installs carsutra.dll directly into each chosen runner's mods folder (no winmm.dll and no VISE required). Optional: with World Smith Trainer VI (newer than v2026.12.21) you can open the shop anywhere with F8. ||| Устанавливает carsutra.dll непосредственно в папку mods каждого выбранного раннера (winmm.dll и VISE не нужны). С World Smith Trainer VI новее v2026.12.21 мастерскую можно открыть в любом месте клавишей F8.
+Installs mods\local_achievements.dll directly into each chosen runner's mods folder. Optionally also downloads local_achievements.pak (~380 MB) for map photos. Play in borderless window mode. Removing deletes only the DLL/PAK and keeps your progress in mods\Local-interactives. ||| Устанавливает mods\local_achievements.dll непосредственно в папку mods выбранных раннеров. Дополнительно скачивает local_achievements.pak (~380 МБ) с фотографиями карты. Играйте в безрамочном оконном режиме. При удалении стираются только DLL/PAK, прогресс остаётся в mods\Local-interactives.
+Installs the latest Leonida Exchange release into the runner(s) you choose. Needs game build 1.0.2.1. Close the game before you install or delete. ||| Устанавливает последний выпуск Leonida Exchange в выбранные раннеры. Требуется версия игры 1.0.2.1. Закройте игру перед установкой и удалением.
+Installs the newest beta and keeps following Staging, to play on servers that run it. ||| Устанавливает последнюю бета-версию и следит за обновлениями Staging для игры на соответствующих серверах.
+Installs the newest stable release and keeps following Stable. ||| Устанавливает последнюю стабильную версию и следит за стабильными обновлениями.
+iPhone / iOS Phone ||| Телефон iPhone / iOS
+iPhone 18 Pro in game ||| iPhone 18 Pro в игре
+Join ||| Подключиться
+Join server ||| Подключиться к серверу
+Jump to nearest incomplete location in this category ||| Перейти к ближайшему невыполненному месту в этой категории
+Keeps Jason and Lucia's criminal profile (honor) permanently set to Professional. Installed into the runner's VISE scripts folder. ||| Постоянно удерживает криминальную репутацию Джейсона и Люсии на уровне «Профессионал». Устанавливается в папку scripts VISE раннера.
+Key: F11. Works on game build 1.0.2.1 only. Distant fields can stay green, and falling flakes can look dark at night. ||| Клавиша F11. Работает только с версией игры 1.0.2.1. Дальние поля могут оставаться зелёными, а падающий снег ночью может выглядеть тёмным.
+Key: Insert opens and closes the menu; arrows and Enter change it. Works on game build 1.0.2.1 only. ||| Insert открывает и закрывает меню; стрелки и Enter управляют им. Только для версии игры 1.0.2.1.
+Keyboard and mouse controls for Vodka and Vodka Continued, through the release's own installer. Install downloads the newest release and checks it. ||| Управление клавиатурой и мышью для Vodka и Vodka Continued через собственный установщик релиза. Лаунчер скачивает и проверяет последнюю версию.
+Leonida Exchange is a trading mod for the game. Install opens a runner picker to add it to the runner(s) you choose, Update moves installed copies to the newest release, and Delete removes it again. GitHub opens the project page with its source, release notes and bug reports. ||| Leonida Exchange — игровой торговый мод. «Установить» открывает выбор раннеров; «Обновить» переводит установленные копии на последний выпуск, «Удалить» убирает мод. GitHub открывает страницу проекта с исходниками, изменениями и сообщениями об ошибках.
+Leonida Exchange is a VISE plugin. Vise Mod must be installed in the runner first. ||| Leonida Exchange — плагин VISE. Сначала установите VISE в раннер.
+Leonida Outfitters ||| Leonida Outfitters — одежда и внешность
+Leonida Patrol ||| Leonida Patrol — полицейский патруль
+Leonida Patrol is a VISE mod. Requires VISE 1.1.0 or newer. Installs scripts/leonida_patrol.luau, scripts/lib modules, scripts/leonida_patrol assets, and plugins/*.asi directly into each chosen runner's VISE folder (without the standalone launcher exe). ||| Leonida Patrol — мод VISE. Требуется VISE 1.1.0 или новее. Устанавливает scripts/leonida_patrol.luau, модули scripts/lib, ресурсы scripts/leonida_patrol и plugins/*.asi прямо в папку VISE каждого выбранного раннера (без отдельного exe лаунчера).
+Limit usage while playing ||| Снизить нагрузку во время игры
+Live in Vice City: buy homes, furniture, garages, businesses, cars, clothes and pets from the game's own phone, then live in them, with a career and an underworld. It is a VISE mod for the phone apps, so only runners with VISE installed are offered. Install runs the mod's own installer in a console window for each runner you pick: answer its questions and press Enter when it is done. Delete removes the mod and keeps what you own. ||| Жизнь в Вайс-Сити: покупайте дома, мебель, гаражи, бизнес, транспорт, одежду и питомцев через игровой телефон и живите в городе, стройте карьеру или уходите в криминал. Мод VISE для приложений телефона, поэтому доступны только раннеры с VISE. Установка запускает собственный установщик в консоли для каждого раннера: ответьте на вопросы и нажмите Enter в конце. Удаление сохраняет купленное имущество.
+Local-Interactive ||| Local-Interactive — интерактивная карта
+Look at the runner, the game paths and the save folder before Play. Nothing is changed. ||| Проверьте раннер, пути игры и папку сохранений до запуска. Ничего не изменяется.
+Lost your saves? Click here ||| Потеряли сохранения? Нажмите здесь
+Low-Spec 8GB ||| Слабый ПК (8 ГБ)
+Makes a crashed plane burn: a line of fire along the wreck and a tall black smoke column that stands for minutes, a slower fireball and effects you can see from far away. Helicopters too. Press Insert in game to open its menu and change the burn time and size. Install copies x3Inferno.dll into the mods folder of each runner you choose. Delete removes the DLL and keeps your x3inferno.ini settings. ||| Добавляет горение разбившегося самолёта: огонь вдоль обломков, высокий столб чёрного дыма на несколько минут, более медленный огненный шар и эффекты, видимые издалека. Также для вертолётов. Insert в игре открывает меню времени и размера горения. Установка копирует x3Inferno.dll в папку mods каждого раннера. Удаление стирает DLL, сохраняя x3inferno.ini.
+Manage runner locations… ||| Управление расположением раннеров…
+Map of Leonida ||| Карта Леониды
+Map shops: Balsero (cars, motorcycles), Port Gellhorn (cars, motorcycles), Shoreline (boats, seaplanes), Capri (boats, seaplanes), Downtown (helicopters), and Kelly County (planes, helicopters, cars, motorcycles). Back up your saves before installing. Settings and carsutra.log are stored in %LOCALAPPDATA%\worldsmith. ||| Мастерские на карте: Балсеро (машины и мотоциклы), Порт-Геллхорн (машины и мотоциклы), Шорлайн (лодки и гидросамолёты), Капри (лодки и гидросамолёты), Даунтаун (вертолёты), округ Келли (самолёты, вертолёты, машины, мотоциклы). Перед установкой сделайте копии сохранений. Настройки и carsutra.log находятся в %LOCALAPPDATA%\worldsmith.
+Maps ||| Карты
+Mark as completed ||| Отметить как выполненное
+Missing ||| Не найдено
+MK Trainer VI ||| Трейнер MK VI
+MK Trainer VI is a single-player trainer menu that opens inside the game: spawn and customise vehicles, teleport, change weapons, police, money, weather and time, control the radio and see ESP information. It works with keyboard and controller. Install copies mktrainervi.dll into the mods folder of each runner you choose. Restart the game, then press F11 (on a controller, RB + D-pad Left). ||| MK Trainer VI — внутриигровой трейнер одиночной игры: создание и настройка транспорта, телепортация, изменение оружия, розыска, денег, погоды и времени, управление радио и отображение ESP. Работает с клавиатурой и геймпадом. Установка копирует mktrainervi.dll в папку mods каждого раннера. Перезапустите игру и нажмите F11 (на геймпаде RB + крестовина влево).
+Moves your saves from the old larp folder into the Vodka folder. ||| Переносит сохранения из старой папки larp в папку Vodka.
+Multiplayer for Larp and its forks, with servers and resources in FiveM's style: see each other, drive, fight, chat and talk together. Install asks which runner it is for and keeps VI:MP up to date with its own updater. Host server explains how to run a server. ||| Многопользовательский режим для Larp и его ответвлений: серверы и ресурсы в стиле FiveM, совместное перемещение, вождение, бои, чат и голосовое общение. Установка предлагает выбор раннера и обновляет VI:MP собственным механизмом. «Разместить сервер» объясняет, как запустить свой сервер.
+Multiplayer launcher ||| Многопользовательский лаунчер
+Needs game build 1.0.2.1 and VISE 1.0.0 or newer for the iOS home screen. Signal, Wi-Fi and battery are part of the wallpaper and do not change. ||| Для домашнего экрана iOS требуется версия игры 1.0.2.1 и VISE 1.0.0 или новее. Индикаторы сигнала, Wi-Fi и батареи являются частью обоев и не меняются.
+Needs VISE 0.6 or newer (skip 0.9.0) and Microsoft Edge WebView2. The download is about 330 MB. Tested by its developer only on VODKA, larp-more-better and Tequila; other runners with VISE are offered but untested. ||| Требуется VISE 0.6 или новее (кроме 0.9.0) и Microsoft Edge WebView2. Размер загрузки около 330 МБ. Разработчик проверял только VODKA, larp-more-better и Tequila; другие раннеры с VISE доступны, но не проверены.
+Needs VISE 0.6.0 or newer. Back up your save before you install or delete it. Tested by its author with VODKA. ||| Требуется VISE 0.6.0 или новее. Создайте резервную копию сохранения перед установкой или удалением. Автор тестировал с VODKA.
+Needs VISE 0.9 or newer. Turn it on or off with Ctrl+L while playing. ||| Требуется VISE 0.9 или новее. Включение и выключение в игре: Ctrl+L.
+Needs VISE 0.9.0 or newer and game build 1.0.2.1. ||| Требуется VISE 0.9.0 или новее и версия игры 1.0.2.1.
+Needs VISE 1.0.0 or newer and game build 1.0.2.1. The download is large. Pictures cannot load when the runner folder is on drive G:. ||| Требуется VISE 1.0.0 или новее и версия игры 1.0.2.1. Загрузка большого размера. Изображения не загружаются, если папка раннера находится на диске G:.
+Needs VISE 1.1.0 or newer. With DLSS or FSR frame generation, set enable_overlay = false and frame_gen_compat = safe under [vise] in vise.ini. ||| Требуется VISE 1.1.0 или новее. При генерации кадров DLSS или FSR задайте enable_overlay = false и frame_gen_compat = safe в секции [vise] файла vise.ini.
+Next missing ||| Следующее недостающее
+No {0} release found. ||| Не найден выпуск {0}.
+No Honor in Game ||| No Honor in Game — постоянная репутация
+No joins with {0}: most servers refuse an older version. ||| Нельзя подключиться с {0}: большинство серверов отклоняют старые версии.
+No lamp star glare ||| Без звездообразных бликов фонарей
+No saves were found in the old larp folder. ||| В старой папке larp сохранения не найдены.
+No server matches your search. ||| Нет серверов, соответствующих поиску.
+No servers are online right now. ||| Сейчас нет серверов в сети.
+No Star Glare ||| No Star Glare — без бликов
+No VI:MP zip in {0}. ||| Архив VI:MP не найден в {0}.
+None of the supported runners is installed. ||| Ни один из поддерживаемых раннеров не установлен.
+Official ||| Официальный
+Open All Interiors ||| Open All Interiors — открытые интерьеры
+Open Local-Interactive on the Mods page to install it and play with it on a runner ||| Откройте Local-Interactive на странице «Моды», чтобы установить и запустить его в раннере
+Opens locked story and world interiors for free exploration. Contains no game files. Installed into the runner's VISE scripts folder. ||| Открывает закрытые сюжетные и мировые интерьеры для свободного исследования. Не содержит игровых файлов. Устанавливается в папку scripts VISE раннера.
+Opens the list of public servers. ||| Открывает список публичных серверов.
+PandaMart works together with the VISE mod. Install VISE 0.9.8 or newer first. ||| PandaMart работает с VISE. Сначала установите VISE 0.9.8 или новее.
+Pick a preset, get the runtime files, install or update, then Launch Game. ||| Выберите пресет, получите файлы среды выполнения, установите или обновите и запустите игру.
+Pick a server in the Servers for VI:MP tab and press Join, or start the game and press F2 to choose one in the game. ||| Выберите сервер во вкладке «Серверы VI:MP» и нажмите «Подключиться» или запустите игру и нажмите F2 для выбора сервера в игре.
+Pick any release and stay on it, to join a server that runs it. ||| Выберите любой выпуск и оставайтесь на нём, чтобы подключаться к серверу с этой версией.
+Pipeline / shared cache for Vodka Continued ||| Конвейеры / общий кэш Vodka Continued
+Places found ||| Найденные места
+Play as a patrol officer in the game. Pick your stations, go on duty to unlock police vehicles and locker-room uniforms/armour, answer radio calls with authentic Florida Highway Patrol 10-codes (traffic stops, stolen vehicles, drunk drivers, fugitives, pursuits), check licenses and registrations, run breath tests, search cars, issue tickets or make arrests, and book suspects at the nearest prison or call prisoner transport. ||| Играйте за патрульного полицейского. Выберите участок, заступите на службу, получите полицейские машины, форму и броню, отвечайте на вызовы по радио с кодами дорожной полиции Флориды: остановки транспорта, угоны, пьяные водители, беглецы, погони. Проверяйте права и регистрацию, проводите проверки и обыски, выписывайте штрафы, производите аресты, доставляйте подозреваемых в тюрьму или вызывайте транспорт.
+Play as side characters in place of Lucia or Jason with an in-game F5 menu. Standalone DLL mod (~760 MB) installed directly into the runner's mods folder — does not require VISE. ||| Играйте за второстепенных персонажей вместо Люсии или Джейсона через внутриигровое меню F5. Самостоятельный DLL-мод (~760 МБ), устанавливается непосредственно в папку mods раннера; VISE не нужен.
+Play in a VR headset ||| Игра в VR-гарнитуре
+Play on ||| Играть на
+Players ||| Игроки
+Protagonist Swap ||| Protagonist Swap — смена персонажа
+Public VI:MP servers, from ||| Публичные серверы VI:MP, источник:
+Puts real brands on the things the game made up: real car, bike, boat, helicopter, gun and clothing names, real badges on 3D cars, and real clothes, shoes, team jerseys, drinks, snacks and ammo boxes. It is a VISE mod, so only runners with VISE installed are offered. Install copies it into the folder with vise_core.dll of each runner you pick, in a console window: press Enter when it is done. Your game files are not changed. Delete runs the mod's own uninstaller. ||| Заменяет вымышленные бренды реальными: названия машин, мотоциклов, лодок, вертолётов, оружия и одежды, значки на 3D-моделях автомобилей, одежда, обувь, командные футболки, напитки, закуски и упаковки боеприпасов. Мод VISE, поэтому доступны только раннеры с VISE. Установка копирует файлы в папку с vise_core.dll каждого раннера в консольном окне; в конце нажмите Enter. Игровые файлы не меняются. «Удалить» запускает деинсталлятор мода.
+Quick in-car radio volume slider ||| Быстрая регулировка громкости радио в машине
+Radio Volume ||| Radio Volume — громкость радио
+Radio Volume is a VISE plugin (0.8.0+). Vise Mod must be installed in the runner first. ||| Radio Volume — плагин для VISE (0.8.0+). Сначала установите VISE в раннер.
+Radio Volume lets you adjust the car radio volume without opening a menu: hold Q + Up/Down on keyboard (or D-Pad Left + Y/B on controller) to move a matching slider right under the radio wheel. Install extracts LoronsoDev-RadioVolume-*.zip into each chosen runner's plugins\ and scripts\ folders. ||| Radio Volume регулирует громкость автомобильного радио без меню: удерживайте Q + стрелки вверх/вниз на клавиатуре (или крестовина влево + Y/B на геймпаде), чтобы двигать ползунок под колесом радио. Установка распаковывает LoronsoDev-RadioVolume-*.zip в папки plugins\ и scripts\ выбранных раннеров.
+Real Brands VI ||| Real Brands VI — реальные бренды
+Real car brands ||| Реальные автомобильные марки
+Real Car Logos ||| Real Car Logos — логотипы автомобилей
+Real city brands ||| Реальные бренды города
+Real names and logos ||| Настоящие названия и логотипы
+Realistic Damage ||| Realistic Damage — реалистичные повреждения
+Realistic Damage is a VISE plugin (0.8.0+). Vise Mod must be installed in the runner first. ||| Realistic Damage — плагин для VISE (0.8.0+). Сначала установите VISE в раннер.
+Realistic Damage makes cars crumple about 2x more (other cars 3x), lets bumpers, doors, bonnets, and wheels break off, and causes damaged engines to progressively fail until they die (no fire, won't restart until repaired). Toggle on/off with Ctrl+Shift+D. Install extracts LoronsoDev-RealisticDamage-*.zip into each chosen runner's plugins folder. ||| Realistic Damage усиливает деформацию машин примерно вдвое (других машин втрое), позволяет отрываться бамперам, дверям, капоту и колёсам; повреждённые моторы постепенно выходят из строя (без огня, до ремонта не заводятся). Ctrl+Shift+D включает и отключает мод. Установка распаковывает LoronsoDev-RealisticDamage-*.zip в папку plugins каждого выбранного раннера.
+Realistic Guns and Sounds ||| Realistic Guns and Sounds — оружие и звуки
+Realistic Guns and Sounds is a VISE mod. The latest Vise Mod must be installed in the runner first. ||| Realistic Guns and Sounds — мод VISE. Сначала установите последнюю версию VISE в раннер.
+Realistic stopped brake lights ||| Реалистичные стоп-сигналы при остановке
+Realistic Trunks ||| Realistic Trunks — реалистичные багажники
+Realistic vehicle deformation & engine wear ||| Реалистичная деформация автомобиля и износ двигателя
+Remove Auto Indicators ||| Удалить Auto Indicators
+Remove Discord Phone App from the runners ||| Удалить Discord Phone App из раннеров
+Remove ExtendedShops from the runners ||| Удалить ExtendedShops из раннеров
+Remove GTO - Zombie Mod from the runners ||| Удалить GTO — зомби-мод из раннеров
+Remove Immersive Lights ||| Удалить Immersive Lights
+Remove Leonida Patrol from the runners ||| Удалить Leonida Patrol из раннеров
+Remove Local-Interactive from the runners ||| Удалить Local-Interactive из раннеров
+Remove Radio Volume ||| Удалить Radio Volume
+Remove Realistic Damage ||| Удалить Realistic Damage
+Remove Realistic Guns and Sounds from the runners ||| Удалить Realistic Guns and Sounds из раннеров
+Remove Tennis, Anyone? from the runners ||| Удалить Tennis, Anyone? из раннеров
+Remove truekeys from Vodka and Vodka Continued ||| Удалить truekeys из Vodka и Vodka Continued
+Remove VI Emotes from the runners ||| Удалить VI Emotes из раннеров
+Remove VICEHUSTLING from the runners ||| Удалить VICEHUSTLING из раннеров
+Remove ViceNET from the runners ||| Удалить ViceNET из раннеров
+Remove VISE More Tiles from the runners ||| Удалить VISE More Tiles из раннеров
+Removes the ugly star-shaped glare around bright lamps. It is a single VISE script that is copied into the scripts folder of each runner you pick, and your game files are not changed. In game, press Ctrl+L to switch between: flares off (the default), lamp flares and halos off, flares, halos and bloom off, and the original look. Delete removes the script. ||| Убирает некрасивые звездообразные блики ярких фонарей. Скрипт VISE копируется в папку scripts каждого выбранного раннера, игровые файлы не меняются. Ctrl+L в игре переключает режимы: блики выключены (по умолчанию); блики фонарей и ореолы выключены; блики, ореолы и свечение выключены; исходный вид. Удаление стирает скрипт.
+Replaces the made-up brands of the city with real ones on signs, shop fronts, gas stations and billboards, and turns Vice City and Leonida into Miami and Florida. Your game files are not changed: the installer builds the mod from your game into the mods folder of each runner you choose, which takes about ten minutes per runner. It opens in a console window; answer its questions there. For cars, add Real Car Logos. Delete runs the mod's own remover. ||| Заменяет вымышленные городские бренды реальными на вывесках, магазинах, АЗС и билбордах, превращает Вайс-Сити и Леониду в Майами и Флориду. Игровые файлы не меняются: установщик собирает мод в папке mods каждого раннера из файлов игры, около 10 минут на раннер. Ответьте на вопросы в консоли. Для автомобилей добавьте Real Car Logos. «Удалить» запускает деинсталлятор мода.
+Replaces the made-up car badges of the game with those of real brands, on traffic cars too, and 179 vehicles show their real names, in all 13 game languages. Your game files are not changed: the installer builds the mod from your game into the mods folder of each runner you choose, which takes a few minutes per runner. It opens in a console window; answer its questions there. Delete runs the mod's own remover. ||| Заменяет вымышленные эмблемы автомобилей настоящими марками, в том числе у машин трафика; 179 транспортных средств получают реальные названия на всех 13 языках игры. Игровые файлы не меняются: установщик собирает мод в папке mods каждого раннера из файлов игры, несколько минут на раннер. Ответьте на вопросы консоли. «Удалить» запускает деинсталлятор мода.
+Repository ||| Репозиторий
+Requires VISE 1.0.0+ (or ViceHook / Kerosene; skip VISE 0.9.0). This mod uses its own Install.bat build step (~68 MB download, ~2.5 GB temp space, ~590 MB installed). The launcher keeps the extracted folder so Uninstall.bat remains available. ||| Требует VISE 1.0.0+ (или ViceHook / Kerosene; кроме VISE 0.9.0). Мод использует собственную сборку Install.bat (~68 МБ загрузки, ~2,5 ГБ временного места, ~590 МБ после установки). Лаунчер сохраняет распакованную папку, чтобы Uninstall.bat оставался доступным.
+Requires VISE. Install VISE first from the VISE card on the Mods page. ||| Требует VISE. Сначала установите VISE с его карточки на странице «Моды».
+Reset view ||| Сбросить вид
+Runners you added from the Launch list. Enter a GitHub, git.gtahub.st, or Radicle URL (app.radicle.at, radicle.network, or rad:...). Examples: https://github.com/Marvisak/VIctory · https://git.gtahub.st/lixonik/vodka-continued · https://app.radicle.at/nodes/seed.radicle.at/rad:z2K8fticzSEZb5PF9YDFk2GHY3V3b ||| Раннеры, добавленные из списка «Запуск». Введите URL GitHub, git.gtahub.st или Radicle (app.radicle.at, radicle.network или rad:...). Примеры: https://github.com/Marvisak/VIctory · https://git.gtahub.st/lixonik/vodka-continued · https://app.radicle.at/nodes/seed.radicle.at/rad:z2K8fticzSEZb5PF9YDFk2GHY3V3b
+Sawgrass is an unofficial fan-made multiplayer platform. Its launcher lists servers: pick one and press Play, and it downloads and checks the files that server needs. Friends can join a server with its SG- code, and you can host your own on a Linux server. Install downloads SawgrassLauncher.exe and Launch opens it. You need your own copy of the game that already reaches free roam. ||| Sawgrass — неофициальная фанатская многопользовательская платформа. Лаунчер показывает серверы: выберите сервер и нажмите «Играть», он скачает и проверит необходимые файлы. Друзья подключаются по коду SG-, свой сервер можно разместить на Linux. «Установить» скачивает SawgrassLauncher.exe, «Запуск» открывает его. Нужна собственная копия игры, в которой доступен свободный режим.
+Search ||| Поиск
+Search mods by name ||| Поиск модов по названию
+Search mods... ||| Поиск модов...
+Select Local (offline) or a runner that has Local-Interactive installed ||| Выберите «Локально (офлайн)» или раннер с установленным Local-Interactive
+Select VI:MP Version ||| Выбрать версию VI:MP
+Server ||| Сервер
+Server version ||| Версия сервера
+Servers ||| Серверы
+Servers for VI:MP ||| Серверы VI:MP
+Set the game folder (the one with game_scarlett_master.exe) in the launcher's settings first. ||| Сначала укажите папку игры (с game_scarlett_master.exe) в настройках лаунчера.
+Shared saves are on for Vodka. Moving the saves now would break the next launch. ||| Общие сохранения включены для Vodka. Перемещение сохранений сейчас нарушит следующий запуск.
+Show Me The Logos ||| Show Me The Logos — логотипы районов
+Show retired runners in Other Runners ||| Показывать устаревшие раннеры в разделе «Другие раннеры»
+Single player only. Back up your saves before using a trainer. ||| Только одиночная игра. Сделайте резервную копию сохранений перед использованием трейнера.
+Single player only. Needs game build 1.0.2.1 and about 12 GB of free space per runner. After installing, empty the runner's dstorage cache if it has one. The program is not signed, so Windows may show a warning. ||| Только одиночная игра. Требуется версия игры 1.0.2.1 и около 12 ГБ свободного места на раннер. После установки очистите кэш dstorage раннера, если он имеется. Программа не подписана, Windows может показать предупреждение.
+Single player only. Needs game build 1.0.2.1 and about 3 GB of free space per runner. The program is not signed, so Windows may show a warning. ||| Только одиночная игра. Требуется версия игры 1.0.2.1 и около 3 ГБ свободного места на раннер. Программа не подписана, Windows может показать предупреждение.
+Single player only. Windows may ask whether to run the installer. ||| Только одиночная игра. Windows может запросить разрешение на запуск установщика.
+Skip Player Inputs ||| Skip Player Inputs — пропуск ввода
+Snow in Leonida, F11 ||| Снег в Леониде, F11
+Stable ||| Стабильная
+Staging (beta) ||| Тестовая (бета)
+Start options and graphics settings of Tequila. ||| Параметры запуска и графические настройки Tequila.
+Starting {0} on {1}... ||| Запуск {0} на {1}...
+Steam starts the runner itself (Steam overlay and recording): OFF ||| Steam запускает сам раннер (оверлей и запись Steam): ВЫКЛ
+Steam starts the runner's exe with the same arguments as Play, like Add a Non-Steam Game. The Steam overlay and game recording then work. The launcher does not open, so its environment variables, save protection and Before you launch steps are skipped. Click Add your runner to steam again after changing launch options. ||| Steam напрямую запускает exe раннера с теми же аргументами, что и «Играть», как при добавлении сторонней игры в Steam. Оверлей и запись игры работают, но лаунчер не открывается и его переменные среды, защита сохранений и предварительные шаги запуска пропускаются. После изменения параметров запуска снова нажмите «Добавить раннер в Steam».
+Superhero Mod ||| Superhero Mod — мод супергероя
+Switching VI:MP to {0}... ||| Переключение VI:MP на {0}...
+Taxi Leonida ||| Taxi Leonida — такси
+Temporarily change one monitor's refresh rate while a game session runs, keeping resolution and other displays unchanged. Automatically restored on exit or next launch after a crash. ||| Временно изменяет частоту обновления одного монитора во время игрового сеанса, сохраняя разрешение и настройки других экранов. Исходная частота восстанавливается после выхода или следующего запуска после сбоя.
+Temporary display refresh rate: OFF ||| Временная частота обновления экрана: ВЫКЛ
+Tennis, Anyone? ||| Tennis, Anyone? — теннис
+Tennis, Anyone? is a VISE mod. Requires VISE 1.0.0 or newer with its scripts/lib folder. Restart the game after installing so new animations load. ||| Tennis, Anyone? — мод VISE. Требуется VISE 1.0.0 или новее с папкой scripts/lib. После установки перезапустите игру для загрузки новых анимаций.
+The mods folder of WingVIn (%LOCALAPPDATA%\wingvin\mods). Shown once WingVIn is installed. The folder cannot be changed here. ||| Папка модов WingVIn (%LOCALAPPDATA%\wingvin\mods). Отображается после установки WingVIn. Здесь изменить расположение папки нельзя.
+The name over your head. Empty: VI:MP's own setting, else this PC's name. ||| Имя над головой. Если пусто, используется настройка VI:MP или имя этого ПК.
+They are now in {0}. ||| Теперь они находятся в {0}.
+This may be caused by your Internet Service Provider (ISP) blocking GTAHub or similar sites. You can try downloading through a VPN. You do not need a VPN to play, only to download. ||| Причиной может быть блокировка GTAHub или подобных сайтов вашим интернет-провайдером. Можно попробовать загрузить через VPN. Для игры VPN не требуется, только для скачивания.
+Total download size: ~700 MB · Saved to %LOCALAPPDATA%\AmericasLauncher\maps ||| Общий размер загрузки: ~700 МБ · Сохранение в %LOCALAPPDATA%\AmericasLauncher\maps
+Turn shared saves off in Save > Folders first, then press this button again. ||| Сначала отключите общие сохранения в «Сохранения» → «Папки», затем повторите.
+Turns on the snow system the game has but never uses: roads, grass, roofs, trees and parked cars turn white, and rain falls as snow. Press F11 in game to turn the snow on or off. Nothing goes into your save or game files. Install copies VI-Snow.dll into the mods folder of each runner you choose. ||| Включает штатную, но не используемую игрой систему снега: дороги, трава, крыши, деревья и припаркованные машины становятся белыми, вместо дождя идёт снег. F11 включает и выключает снег. Сохранения и игровые файлы не изменяются. Установка копирует VI-Snow.dll в папку mods каждого выбранного раннера.
+Turns the phone in the game into a white iPhone 18 Pro: a new 3D model, an iOS home screen, official icons and screens for the apps, iPhone wallpapers and the Apple logo in shops. It is a VISE mod, so only runners with VISE installed are offered. Install copies it into the folder with vise_core.dll of each runner you pick, in a console window: press Enter when it is done. Your game files are not changed. Delete runs the mod's own uninstaller. ||| Превращает игровой телефон в белый iPhone 18 Pro: новая 3D-модель, домашний экран iOS, официальные иконки и экраны приложений, обои и логотип Apple в магазинах. Мод VISE, поэтому доступны только раннеры с VISE. Установка копирует файлы в папку с vise_core.dll каждого раннера через консоль; в конце нажмите Enter. Игровые файлы не меняются. «Удалить» запускает деинсталлятор мода.
+Uninstall BetterSettings VI ||| Удалить BetterSettings VI
+Uninstall DriveHUD ||| Удалить DriveHUD
+Uninstall Leonida Outfitters ||| Удалить Leonida Outfitters
+Uninstall No Honor in Game ||| Удалить No Honor in Game
+Uninstall Open All Interiors ||| Удалить Open All Interiors
+Uninstall Protagonist Swap ||| Удалить Protagonist Swap
+Uninstall Realistic Trunks ||| Удалить Realistic Trunks
+Uninstall Show Me The Logos ||| Удалить Show Me The Logos
+Uninstall Taxi Leonida ||| Удалить Taxi Leonida
+Uninstall VIronMan ||| Удалить VIronMan
+Unofficial and early. The launcher updates itself. ||| Неофициальная ранняя версия. Лаунчер обновляется автоматически.
+VI Emotes ||| VI Emotes — эмоции
+VI Emotes adds a Fortnite-style emote wheel with 157 emotes (20 wheel pages), synced group and squad emotes, Conga Line (C or R3 + D-Pad Up), and Party Mode (up to 500 NPCs) powered by a native C++20 pose engine (vi-emotes-pose.asi) with 2-bone Foot IK, cloth/expression sync, and gapless audio. Install extracts the full VI-Emotes-*.zip into each chosen runner's VISE root folder (plugins\ and scripts\). ||| VI Emotes добавляет колесо эмоций в стиле Fortnite: 157 эмоций (20 страниц), синхронные групповые эмоции, танец «Конга» (C или R3 + крестовина вверх) и режим вечеринки до 500 NPC. Используется движок поз на C++20 (vi-emotes-pose.asi), IK ног, синхронизация одежды и мимики, звук без пауз. Установка распаковывает VI-Emotes-*.zip в корневую папку VISE каждого выбранного раннера (plugins\ и scripts\).
+VI Snow ||| VI Snow — снег
+VI:MP is not installed for any runner yet. Install it now? ||| VI:MP пока не установлен ни для одного раннера. Установить сейчас?
+VI:MP is not installed for any runner. ||| VI:MP не установлен ни для одного раннера.
+VI:MP is the multiplayer mod these servers run. Install it once for a runner on the Mods page, then Join starts that runner's game on the server you pick. ||| VI:MP — многопользовательский мод, который используют эти серверы. Установите один раз для раннера на странице «Моды», затем «Подключиться» запустит игру этого раннера на выбранном сервере.
+VI:MP was deleted. ||| VI:MP удалён.
+Vice Living ||| Vice Living — жизнь в Вайс-Сити
+VICEHUSTLING ||| VICEHUSTLING — уличная карьера
+VICEHUSTLING adds the TRAP phone app and a free-roam street career to the game story mode: take orders by text and call, meet plugs, run 22 gang blocks, manage trap houses, hire crews, and evade heat and undercover police. Install extracts VICEHUSTLING-*.zip from GitHub Releases into each chosen runner's mods folder. ||| VICEHUSTLING добавляет приложение TRAP на телефон и уличную карьеру в свободном сюжетном режиме: заказы по SMS и звонкам, встречи с поставщиками, 22 района группировок, управление точками и командой, противодействие розыску и полиции под прикрытием. Установка распаковывает VICEHUSTLING-*.zip из выпусков GitHub в папку mods выбранных раннеров.
+VICEHUSTLING adds the TRAP phone app and a free-roam street career to the game's story mode: take orders by text and call, meet plugs, run 22 gang blocks, manage trap houses, hire crews, and evade heat and undercover police. Install extracts VICEHUSTLING-*.zip from GitHub Releases into each chosen runner's mods folder. ||| VICEHUSTLING добавляет приложение TRAP на телефон и уличную карьеру в свободном сюжетном режиме: заказы по SMS и звонкам, встречи с поставщиками, 22 района группировок, управление точками и командой, противодействие розыску и полиции под прикрытием. Установка распаковывает VICEHUSTLING-*.zip из выпусков GitHub в папку mods выбранных раннеров.
+ViceNET ||| ViceNET — общение с NPC
+ViceNET gives NPCs in story mode AI conversations, voices, memory, relationships, daily schedules, and phone texting. It installs ViceNet-*-vise.zip from GitHub Releases into each chosen runner's mods folder. ||| ViceNET добавляет NPC в сюжетном режиме диалоги с ИИ, голоса, память, отношения, распорядок дня и переписку на телефон. Устанавливает ViceNet-*-vise.zip из выпусков GitHub в папку mods каждого выбранного раннера.
+ViceNET gives NPCs in the game story mode AI conversations, voices, memory, relationships, daily schedules, and phone texting. It installs ViceNet-*-vise.zip from GitHub Releases into each chosen runner's mods folder. ||| ViceNET добавляет NPC в сюжетном режиме диалоги с ИИ, голоса, память, отношения, распорядок дня и переписку на телефон. Устанавливает ViceNet-*-vise.zip из выпусков GitHub в папку mods каждого выбранного раннера.
+VIctory - Bogdy Save folder ||| Папка сохранений VIctory - Bogdy
+vimp.exe is missing, so the client cannot be removed. ||| vimp.exe отсутствует, поэтому клиент невозможно удалить.
+vimp.exe is missing. ||| vimp.exe отсутствует.
+VIronMan ||| VIronMan — Железный человек
+VISE is not installed. Install Vise Mod (Trainers group) into a runner first. ||| VISE не установлен. Сначала установите VISE (группа «Трейнеры») в раннер.
+VISE More Tiles ||| VISE More Tiles — больше приложений
+VISE More Tiles raises the iFruit phone app registry limit from 32 to 64 custom tiles and removes the stock-screen clone collision check in memory, allowing many modded phone apps to coexist cleanly across multiple home screen pages. Install drops vise-more-tiles.asi into each chosen runner's plugins folder. ||| VISE More Tiles увеличивает предел реестра приложений iFruit с 32 до 64 пользовательских плиток и устраняет конфликт стандартных экранов в памяти, чтобы многочисленные моды телефона могли работать вместе на нескольких домашних экранах. Установка копирует vise-more-tiles.asi в папку plugins каждого выбранного раннера.
+Vodka-RDNA Save folder ||| Папка сохранений Vodka-RDNA
+VR Mod ||| VR-мод
+VR Mod shows the game in a VR headset: the camera follows your head, and you can aim and drive with the headset controllers. It is made for Meta Quest 3 with Virtual Desktop (VDXR as the OpenXR runtime); other headsets are untested. Install copies the mod files into the mods folder of each runner you choose. Connect the headset before you start the game. With NumLock on, Numpad0 turns VR on or off, Numpad5 recenters and Ctrl+Alt+M opens the VR menu. ||| VR Mod запускает игру в VR-гарнитуре: камера следует за движением головы, можно целиться и управлять транспортом контроллерами. Создан для Meta Quest 3 с Virtual Desktop (VDXR в качестве OpenXR); другие гарнитуры не проверены. Установка копирует файлы мода в папку mods каждого раннера. Подключите гарнитуру до запуска игры. При включённом NumLock Numpad0 переключает VR, Numpad5 центрирует изображение, Ctrl+Alt+M открывает меню VR.
+Welcome to Miami ||| Добро пожаловать в Майами
+Which runner is VI:MP for? ||| Для какого раннера установить VI:MP?
+While a game is running (game time counter active), lowers launcher CPU priority, switches WPF to software rendering to free GPU/VRAM, slows background polling, and trims cached RAM. ||| Во время игры (при активном счётчике игрового времени) снижает приоритет CPU лаунчера, переводит WPF на программную отрисовку, освобождая GPU и видеопамять, замедляет фоновые проверки и очищает кэш оперативной памяти.
+WingVIn Mods Folder ||| Папка модов WingVIn
+WingVIn's Game Settings: display, graphics, quality of life, advanced graphics and general system settings. ||| Настройки игры WingVIn: экран, графика, удобство, расширенная графика и общие параметры системы.
+Works with: Darner, Larpcity (Community), Larp More Better, Larp-AMD, Vodka, Vodka-RDNA, Vodka Continued, VIctory - Bogdy, Tequila ||| Совместимость: Darner, Larpcity (сообщество), Larp More Better, Larp-AMD, Vodka, Vodka-RDNA, Vodka Continued, VIctory - Bogdy, Tequila
+Works with: Darner, VIctory - Bogdy, Vodka, Vodka-RDNA, Vodka Continued, Larpcity (Community), Larp More Better, Larp-AMD, Tequila, Suspect ||| Совместимость: Darner, VIctory - Bogdy, Vodka, Vodka-RDNA, Vodka Continued, Larpcity (сообщество), Larp More Better, Larp-AMD, Tequila, Suspect
+Works with: Darner, VIctory - Bogdy, Vodka, Vodka-RDNA, Vodka Continued, Larpcity (Community), Larp More Better, Larp-AMD, Tequila, WingVIn, Suspect ||| Совместимость: Darner, VIctory - Bogdy, Vodka, Vodka-RDNA, Vodka Continued, Larpcity (сообщество), Larp More Better, Larp-AMD, Tequila, WingVIn, Suspect
+Works with: the runners Vise Mod supports ||| Совместимость: the runners Vise Mod supports
+Works with: Vodka, Vodka Continued ||| Совместимость: Vodka, Vodka Continued
+Works with: Vodka, Vodka Continued, Larpcity (Community), Larp More Better, Larp-AMD, MiniXS, Tequila ||| Совместимость: Vodka, Vodka Continued, Larpcity (сообщество), Larp More Better, Larp-AMD, MiniXS, Tequila
+Works with: Vodka, Vodka Continued, Larpcity (Community), Larp More Better, Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory, Tequila ||| Совместимость: Vodka, Vodka Continued, Larpcity (сообщество), Larp More Better, Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory, Tequila
+Works with: Vodka, Vodka Continued, Larpcity (Community), Larp More Better, Larp-AMD, Original CNF, Gimzzy, Tequila ||| Совместимость: Vodka, Vodka Continued, Larpcity (сообщество), Larp More Better, Larp-AMD, Original CNF, Gimzzy, Tequila
+Works with: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Gimzzy, MiniXS ||| Совместимость: Vodka, Vodka-RDNA, VIctory - Bogdy, Larpcity (сообщество), Larp More Better, Larp-AMD, Gimzzy, MiniXS
+Works with: Vodka, Vodka-RDNA, Vodka Continued, Larpcity (Community), Larp More Better, Darner, Tequila ||| Совместимость: Vodka, Vodka-RDNA, Vodka Continued, Larpcity (сообщество), Larp More Better, Darner, Tequila
+Works with: Vodka, Vodka-RDNA, Vodka Continued, Larpcity (Community), Larp More Better, Larp-AMD, Darner, VIctory - Bogdy, Tequila, Suspect, WingVIn ||| Совместимость: Vodka, Vodka-RDNA, Vodka Continued, Larpcity (сообщество), Larp More Better, Larp-AMD, Darner, VIctory - Bogdy, Tequila, Suspect, WingVIn
+Works with: Vodka, Vodka-RDNA, Vodka Continued, Larpcity (Community), Larp More Better, Larp-AMD, MiniXS, Gimzzy, ReVIctory, Darner, VIctory - Bogdy, Tequila ||| Совместимость: Vodka, Vodka-RDNA, Vodka Continued, Larpcity (сообщество), Larp More Better, Larp-AMD, MiniXS, Gimzzy, ReVIctory, Darner, VIctory - Bogdy, Tequila
+Works with: Vodka, Vodka-RDNA, Vodka Continued, Larpcity (Community), Larp More Better, Larp-AMD, MiniXS, Gimzzy, ReVIctory, Darner, VIctory - Bogdy, Tequila, Suspect ||| Совместимость: Vodka, Vodka-RDNA, Vodka Continued, Larpcity (сообщество), Larp More Better, Larp-AMD, MiniXS, Gimzzy, ReVIctory, Darner, VIctory - Bogdy, Tequila, Suspect
+Works with: Vodka, Vodka-RDNA, Vodka Continued, Larpcity (Community), Larp More Better, Larp-AMD, MiniXS, Gimzzy, ReVIctory, Darner, VIctory - Bogdy, Tequila, Suspect, WingVIn ||| Совместимость: Vodka, Vodka-RDNA, Vodka Continued, Larpcity (сообщество), Larp More Better, Larp-AMD, MiniXS, Gimzzy, ReVIctory, Darner, VIctory - Bogdy, Tequila, Suspect, WingVIn
+Works with: Vodka, Vodka-RDNA, Vodka Continued, Larpcity (Community), Larp More Better, VIctory - Bogdy, Tequila, Suspect, WingVIn, Darner. On Darner, native_input.dll installs into %LOCALAPPDATA%\darner\mods and MenuKey = F5 is written to mods\native-input\native-input.ini so it does not clash with Darner's F2 FPS overlay. Larpcity, Larp More Better and VIctory - Bogdy get their env.ini changed; your own env.ini is kept as env-old.ini and put back by Delete. ||| Совместимость: Vodka, Vodka-RDNA, Vodka Continued, Larpcity (сообщество), Larp More Better, VIctory - Bogdy, Tequila, Suspect, WingVIn, Darner. Для Darner native_input.dll устанавливается в %LOCALAPPDATA%\darner\mods, а MenuKey = F5 записывается в mods\native-input\native-input.ini, чтобы избежать конфликта с FPS-оверлеем F2. Для Larpcity, Larp More Better и VIctory - Bogdy меняется env.ini; ваша копия сохраняется как env-old.ini и восстанавливается при удалении.
+Works with: Vodka, Vodka-RDNA, Vodka Continued, Larpcity (Community), Larp More Better, VIctory - Bogdy, Tequila. It changes the game's own code in memory, so the runner does not matter. Install asks which one gets it and copies larp_exit_game.dll into its mods folder. Game build 1.0.2.1 only: on any other build the mod changes nothing. ||| Совместимость: Vodka, Vodka Continued, Larpcity (сообщество), Larp More Better, VIctory - Bogdy, Tequila. Мод меняет код игры в памяти, поэтому раннер не имеет значения. Установка предлагает выбор раннера и копирует larp_exit_game.dll в его папку mods. Только версия игры 1.0.2.1: на других версиях мод ничего не меняет.
+Works with: Vodka, Vodka-RDNA, Vodka Continued, Larpcity (Community), Larp More Better, VIctory - Bogdy. It changes the game's own code in memory, so the runner does not matter. Install asks which one gets it and copies larp_skip_player_inputs.dll into its mods folder. Game build 1.0.2.1 only: on any other build the mod changes nothing. ||| Совместимость: Vodka, Vodka Continued, Larpcity (сообщество), Larp More Better, VIctory - Bogdy. Мод меняет код игры в памяти, поэтому раннер не имеет значения. Установка предлагает выбор раннера и копирует larp_skip_player_inputs.dll в его папку mods. Только версия игры 1.0.2.1: на других версиях мод ничего не меняет.
+Works with: Vodka, Vodka-RDNA, Vodka Continued, Project-Kovak, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Gimzzy, MiniXS, Tequila ||| Совместимость: Vodka, Vodka-RDNA, Vodka Continued, Project-Kovak, VIctory - Bogdy, Larpcity (сообщество), Larp More Better, Larp-AMD, Gimzzy, MiniXS, Tequila
+Works with: Vodka, Vodka-RDNA, Vodka Continued, Project-Kovak, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory, Tequila ||| Совместимость: Vodka, Vodka-RDNA, Vodka Continued, Project-Kovak, VIctory - Bogdy, Larpcity (сообщество), Larp More Better, Larp-AMD, Original CNF, Gimzzy, MiniXS, Darner, ReVIctory, Tequila
+Works with: Vodka, Vodka-RDNA, Vodka Continued, VIctory - Bogdy, Larpcity (Community), Larp More Better, Larp-AMD, Gimzzy, MiniXS, Tequila ||| Совместимость: Vodka, Vodka-RDNA, Vodka Continued, VIctory - Bogdy, Larpcity (сообщество), Larp More Better, Larp-AMD, Gimzzy, MiniXS, Tequila
+Your name ||| Ваше имя
+Your saves could not be moved: {0} ||| Не удалось переместить сохранения: {0}
+Your saves were recovered. ||| Ваши сохранения восстановлены.
+Zoom in ||| Увеличить
+Zoom out ||| Уменьшить
+# ---- Additional dynamic UI coverage
+{0} shown ||| Показано: {0}
+{0} has a newer save ({1}) than the shared folder. ||| У {0} более новое сохранение ({1}), чем в общей папке.
+{0} was detected. To use this runner, install it from its card on Launch Game. External folders are not supported. ||| Обнаружен {0}. Чтобы использовать этот раннер, установите его с карточки «Запуск игры». Сторонние папки не поддерживаются.
+{0}  ({1}/{2} files) ||| {0} ({1}/{2} файлов)
+{0} MiB ||| {0} МиБ
+After building {0}, apply its NVIDIA shader heap setting. ||| После сборки {0} примените его настройку кучи шейдеров NVIDIA.
+Also download photo pack (local_achievements.pak, ~380 MB) ||| Также скачать пакет фото (local_achievements.pak, ~380 МБ)
+Automatic backup: {0} ||| Автоматическая резервная копия: {0}
+Browse… ||| Обзор…
+Building custom characters & skins for {0} (this can take ~10 min)... ||| Создание пользовательских персонажей и текстур для {0} (до 10 мин)...
+Building open wounds for {0}... ||| Создание открытых ран для {0}...
+Check again ||| Проверить снова
+Checking for the latest release... ||| Проверка последнего выпуска...
+Checking GitHub for the latest release... ||| Проверка последнего выпуска на GitHub...
+Choose an individual install folder or the shared Runners folder. ||| Выберите отдельную папку установки или общую папку раннеров.
+Choose the install folder ||| Выберите папку установки
+Choose the runner that should use this executable. ||| Выберите раннер, который будет использовать этот исполняемый файл.
+Code: {0} ||| Код: {0}
+Copied: {0}, {1}, {2} ||| Скопировано: {0}, {1}, {2}
+Could not find a matching release asset on GitHub. ||| Подходящий файл выпуска на GitHub не найден.
+Could not find a release ZIP on GitHub. ||| Не найден ZIP-архив выпуска на GitHub.
+Could not find a release ZIP. ||| Не найден ZIP-архив выпуска.
+Could not find the NO_INSTALLER release ZIP on GitHub. ||| Не найден архив NO_INSTALLER на GitHub.
+Could not load map data: {0} ||| Не удалось загрузить данные карты: {0}
+Could not open file: {0} ||| Не удалось открыть файл: {0}
+Could not read local saves: {0} ||| Не удалось прочитать локальные сохранения: {0}
+Could not remove {0}: {1} ||| Не удалось удалить {0}: {1}
+Could not start Uninstall.bat: {0} ||| Не удалось запустить Uninstall.bat: {0}
+DLC: Vice City ||| DLC: Вайс-Сити
+Download cancelled. ||| Загрузка отменена.
+Download failed: {0} ||| Ошибка загрузки: {0}
+Download the newest stable Vodka release (its Windows zip) into {0}. Nothing is built. ||| Скачивание последнего стабильного выпуска Vodka (Windows ZIP) в {0}. Сборка не выполняется.
+Downloaded, but Install.bat was not found in the archive. ||| Загружено, но Install.bat не найден в архиве.
+Downloading {0}... ||| Скачивание {0}...
+Downloading {0} (~390 MB)... ||| Скачивание {0} (~390 МБ)...
+Downloading {0} (NO_INSTALLER)... ||| Скачивание {0} (NO_INSTALLER)...
+Downloading photo pack (local_achievements.pak, ~380 MB)... ||| Скачивание пакета фото (local_achievements.pak, ~380 МБ)...
+Downloads the newest stable Suspect {0} release. ||| Скачивает последний стабильный выпуск Suspect {0}.
+Downloads the newest VIctory - Bogdy release and unpacks it into {0} ||| Скачивает последний выпуск VIctory - Bogdy и распаковывает в {0}
+Enabled ||| Включено
+ERROR: {0} ||| ОШИБКА: {0}
+Export Map Progress ||| Экспорт прогресса карты
+Extracting... ||| Распаковка...
+Failed to save config.toml: {0} ||| Не удалось сохранить config.toml: {0}
+Filter settings across all sections ||| Поиск настроек во всех разделах
+Give each profile a unique ID in the file below, then restart the launcher. ||| Назначьте каждому профилю уникальный ID в файле ниже, затем перезапустите лаунчер.
+Import Map Progress ||| Импорт прогресса карты
+Install folder ||| Папка установки
+Install Stable ({0}) ||| Установить стабильную версию ({0})
+Install Stable downloads the newest stable Coroq-windows-x64.zip. Select Version lets you pick any release. ||| «Установить стабильную» скачивает последнюю стабильную Coroq-windows-x64.zip. «Выбрать версию» позволяет выбрать любой выпуск.
+Install Stable downloads the newest stable WingVIn-windows-x64.zip. Select Version lets you pick any release. ||| «Установить стабильную» скачивает последнюю стабильную WingVIn-windows-x64.zip. «Выбрать версию» позволяет выбрать любой выпуск.
+Install Stable gets the newest stable release. Select Version lists every release. ||| «Установить стабильную» скачивает последний стабильный выпуск. «Выбрать версию» показывает все выпуски.
+Install Stable or Select Version for Suspect {0}. ||| Установить стабильную или выбрать версию Suspect {0}.
+Installation type ||| Тип установки
+Installed {0} into {1} runner(s). ||| Установлено {0} в {1} раннеров.
+Installed {0} into {1} runner(s). Restart the game to load the new animations. ||| Установлено {0} в {1} раннеров. Перезапустите игру для загрузки новых анимаций.
+Installed for {0}: {1}. ||| Установлено для {0}: {1}.
+Installed for {0}: {1} ({2} files). ||| Установлено для {0}: {1} ({2} файлов).
+Installing {0} ||| Установка {0}
+Installing {0} for {1}... ||| Установка {0} для {1}...
+Installing for {0}... ||| Установка для {0}...
+Installing VI:MP {0}... ||| Установка VI:MP {0}...
+Latest stable release: {0} ||| Последний стабильный выпуск: {0}
+Latest ViceX is {0}. Not installed yet. ||| Последняя версия ViceX: {0}. Пока не установлена.
+Latest x3GPS is {0}. Not installed yet. ||| Последняя версия x3GPS: {0}. Пока не установлена.
+Location saved. Existing files were left in place. ||| Расположение сохранено. Существующие файлы оставлены на месте.
+Map and photos downloaded. ||| Карта и фотографии скачаны.
+Move existing… ||| Перенести существующее…
+No Local-Interactive progress file found for {0} (raw game saves cannot be decoded directly). ||| Файл прогресса Local-Interactive для {0} не найден (исходные сохранения игры напрямую не декодируются).
+No save folder yet. Start VIctory - Bogdy once; the folder is created automatically. ||| Папки сохранений пока нет. Запустите VIctory - Bogdy один раз, она создастся автоматически.
+No save folder yet. Start Vodka-RDNA once; the folder is created automatically. ||| Папки сохранений пока нет. Запустите Vodka-RDNA один раз, она создастся автоматически.
+No saves folder yet: {0} ||| Папки сохранений пока нет: {0}
+No settings matching "{0}". ||| Нет настроек по запросу «{0}».
+None of the configured runners can use this build. ||| Ни один из настроенных раннеров не совместим с этой сборкой.
+Not found yet. Run Configure and start the game once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| Пока не найдено. Выполните настройку и запустите игру один раз, чтобы создалась папка data\TITLE_ID\saves, затем нажмите «Обновить».
+Not found yet. Start Vodka once so its data\TITLE_ID\saves folder is created, then press Refresh. ||| Пока не найдено. Запустите Vodka один раз, чтобы создалась папка data\TITLE_ID\saves, затем нажмите «Обновить».
+Open {0} on the Mods tab ||| Открыть {0} на вкладке «Моды»
+Open config.toml ||| Открыть config.toml
+Opened Install.bat ({0}). Complete the setup in the installer window. ||| Открыт Install.bat ({0}). Завершите настройку в окне установщика.
+Opened Uninstall.bat. Complete removal in the window. ||| Открыт Uninstall.bat. Завершите удаление в открывшемся окне.
+Override removed. The previous configured or default location is in use. ||| Переопределение удалено. Используется предыдущее или стандартное расположение.
+Pick any release from the list, pre-releases included. ||| Выберите любой выпуск из списка, включая предварительные версии.
+Pick any Suspect {0} release. ||| Выберите любой выпуск Suspect {0}.
+Pre-Settings did not finish: {0} ||| Предварительная настройка не завершилась: {0}
+Re-Saved: {0} ||| Повторно сохранено: {0}
+Reading the NVIDIA shader heap... ||| Чтение кучи шейдеров NVIDIA...
+Remove override ||| Удалить переопределение
+Removed {0}. ||| Удалено: {0}.
+Removed Discord Phone App from installed runners. ||| Discord Phone App удалён из раннеров.
+Removed GTO - Zombie Mod from installed runners. ||| GTO — зомби-мод удалён из раннеров.
+Removed Leonida Patrol from installed runners. ||| Leonida Patrol удалён из раннеров.
+Removed Local-Interactive from installed runners (progress kept). ||| Local-Interactive удалён из раннеров (прогресс сохранён).
+Removed Realistic Guns and Sounds (including audio overrides) from installed runners. ||| Realistic Guns and Sounds удалён из раннеров (включая замены звука).
+Removed Tennis, Anyone? from installed runners. ||| Tennis, Anyone? удалён из раннеров.
+Reset to defaults ||| Сбросить настройки по умолчанию
+Restart the game for the DLC change to take effect. ||| Перезапустите игру, чтобы изменения DLC вступили в силу.
+Resume shared progress ||| Продолжить общий прогресс
+Save failed: {0} ||| Ошибка сохранения: {0}
+Save location ||| Расположение сохранений
+Saved launch options and {0} settings.ini change(s). Changes apply on next start. ||| Сохранены параметры запуска и изменения settings.ini: {0}. Применятся при следующем запуске.
+Saved to config.toml. You can also adjust settings in-game from the WingVIn pause menu page. ||| Сохранено в config.toml. Настройки также можно менять в игре на странице WingVIn в меню паузы.
+Saved! ||| Сохранено!
+Search results ({0}) ||| Результаты поиска ({0})
+Search settings... ||| Поиск настроек...
+Search stopped: {0} ||| Поиск остановлен: {0}
+Select Coroq version ||| Выбрать версию Coroq
+Select Tequila version ||| Выбрать версию Tequila
+Select Version ({0}) ||| Выбрать версию ({0})
+Select WingVIn version ||| Выбрать версию WingVIn
+Selected folder is a shared parent for runners ||| Выбранная папка является общей родительской папкой раннеров
+Sets the NVIDIA shader heap to 2048 MB. Windows asks for administrator permission. ||| Устанавливает размер кучи шейдеров NVIDIA 2048 МБ. Windows запросит права администратора.
+Setting up Pre-Settings. Downloading: {0} ||| Выполняется предварительная настройка. Загрузка: {0}
+Settings file not found. ||| Файл настроек не найден.
+Start from another runner ||| Запустить из другого раннера
+Starting download (~700 MB total)... ||| Начало скачивания (~700 МБ)...
+Tequila runtime ||| Среда выполнения Tequila
+The build in this folder cannot be used with {0}. Choose another folder. ||| Сборку в этой папке нельзя использовать с {0}. Выберите другую папку.
+The change list is on the release page ||| Список изменений представлен на странице выпуска
+The check could not finish: {0} ||| Не удалось завершить проверку: {0}
+The launcher is already using this folder. ||| Лаунчер уже использует эту папку.
+The launcher skipped these profiles because their IDs are reserved. ||| Лаунчер пропустил эти профили, поскольку их идентификаторы зарезервированы.
+The newest stable release. ||| Последний стабильный выпуск.
+The NVIDIA shader heap could not be read using {0}. Check that the NVIDIA driver and game files are accessible. ||| Не удалось прочитать кучу шейдеров NVIDIA с помощью {0}. Проверьте доступность драйвера NVIDIA и игровых файлов.
+The NVIDIA shader heap is already {0} MB. ||| Куча шейдеров NVIDIA уже равна {0} МБ.
+This download cannot be checked: its publisher lists no SHA-256, or the list could not be read. ||| Эту загрузку невозможно проверить: издатель не указал SHA-256 или список недоступен.
+Up to date. Installed {0} is newer than the stable release {1}. ||| Обновление не требуется. Установленный {0} новее стабильного выпуска {1}.
+Update available: {0}. Click Install to update. ||| Доступно обновление: {0}. Нажмите «Установить», чтобы обновиться.
+Update to get the changes below. ||| Обновитесь, чтобы получить перечисленные ниже изменения.
+Version {0}  ·  commit {1} ||| Версия {0} · коммит {1}
+Version: {0} ||| Версия: {0}
+Version: not installed ||| Версия: не установлена
+Waiting for administrator permission... ||| Ожидание разрешения администратора...
+You can look this value up on virustotal.com. Install the file? ||| Вы можете проверить это значение на virustotal.com. Установить файл?
+# ---- Accessible names and built-in status
+Maximize or restore ||| Развернуть или восстановить
+Darner options ||| Параметры Darner
+Favourite ||| Избранное
+Monitor ||| Монитор
+Refresh rate ||| Частота обновления
+Remove variable ||| Удалить переменную
+Runner options ||| Параметры раннера
+Variable name ||| Имя переменной
+Variable value ||| Значение переменной
+Built-in ||| Встроенный
+{0} (Built-in) ||| {0} (встроенный)
+# ---- Runner game settings: WingVIn, Coroq, Tequila, Suspect, Vodka, CNF, Bogdy
+--card-budget <MB> CLI flag ||| Параметр CLI --card-budget <MB>
+--card-budget <MB> CLI flag (min 512, e.g. 14336). Blank = Default. ||| Параметр CLI --card-budget <MB> (мин. 512, например 14336). Пусто = по умолчанию.
+--stream-budget <MB> CLI flag ||| Параметр CLI --stream-budget <MB>
+--stream-budget <MB> CLI flag (min 512, e.g. 8192). Blank = Default. ||| Параметр CLI --stream-budget <MB> (мин. 512, например 8192). Пусто = по умолчанию.
+0 keeps full throttle immediately when W is pressed. ||| При 0 полный газ сразу при нажатии W.
+1 (By time) ||| 1 (по времени)
+1 (Lowest latency) ||| 1 (минимальная задержка)
+100% (Full) ||| 100% (полная)
+12 (Nearest) ||| 12 (ближайший)
+16x anisotropic filtering ||| Анизотропная фильтрация 16x
+2 (Default) ||| 2 (по умолчанию)
+2 (Smoother pipelining) ||| 2 (плавнее конвейер)
+25% (Quarter) ||| 25% (четверть)
+2560 × 1080 (Ultrawide) ||| 2560 × 1080 (сверхширокое)
+3440 × 1440 (Ultrawide) ||| 3440 × 1440 (сверхширокое)
+3840 × 1080 (Super UW) ||| 3840 × 1080 (суперширокое)
+50% (Half) ||| 50% (половина)
+5120 × 1440 (Dual QHD) ||| 5120 × 1440 (двойное QHD)
+A frame rate target the title keeps beside the cap. ||| Целевая частота кадров игры наряду с ограничением.
+A second sharpening strength of the advanced part. ||| Дополнительная интенсивность резкости расширенной части.
+Achievement popups ||| Всплывающие достижения
+Action when swiping down on the touchpad. ||| Действие при свайпе вниз по сенсорной панели.
+Action when swiping left on the touchpad. ||| Действие при свайпе влево по сенсорной панели.
+Action when swiping right on the touchpad. ||| Действие при свайпе вправо по сенсорной панели.
+Action when swiping up on the touchpad. ||| Действие при свайпе вверх по сенсорной панели.
+Adaptive stock shaders ||| Адаптивные штатные шейдеры
+Adaptive trigger effect when aiming. ||| Эффект адаптивного курка при прицеливании.
+Adaptive trigger kick when firing. ||| Отдача адаптивного курка при стрельбе.
+Adaptive trigger resistance when accelerating. ||| Сопротивление адаптивного курка при разгоне.
+Adaptive trigger resistance when braking. ||| Сопротивление адаптивного курка при торможении.
+Adaptive trigger strength ||| Сила адаптивных курков
+Adaptive triggers (DualSense) ||| Адаптивные курки (DualSense)
+Adaptive triggers (launch) ||| Адаптивные курки (при запуске)
+Adds Ultimate Edition entitlement to LARP_OWNED. ||| Добавляет право на Ultimate Edition в LARP_OWNED.
+Adds Ultimate Edition entitlement to SUSPECT_OWNED / SUSPECT_NATIVE_OWNED. ||| Добавляет право на Ultimate Edition в SUSPECT_OWNED / SUSPECT_NATIVE_OWNED.
+Adds Vice City Pack entitlement to LARP_OWNED. ||| Добавляет право на Vice City Pack в LARP_OWNED.
+Adds Vice City Pack entitlement to SUSPECT_OWNED / SUSPECT_NATIVE_OWNED. ||| Добавляет право на Vice City Pack в SUSPECT_OWNED / SUSPECT_NATIVE_OWNED.
+Adjusts lifted gray shadows. ||| Настраивает поднятые серые тени.
+Adjusts mid-tone brightness in SDR. ||| Настраивает яркость средних тонов SDR.
+Advanced Graphics ||| Расширенная графика
+Aim sensitivity ||| Чувствительность прицеливания
+Aim trigger effect ||| Эффект курка при прицеливании
+Aim vignette ||| Виньетка при прицеливании
+Aircraft bumper yaw ||| Рыскание самолёта на бамперах
+Alias heap sharing ||| Совместное использование памяти (alias heap)
+All required runtimes are already installed. Game settings were left untouched. ||| Все необходимые компоненты уже установлены. Настройки игры не изменены.
+All shaders ||| Все шейдеры
+All videos ||| Все видеоролики
+Allow gamepad in background ||| Разрешить геймпад в фоне
+Allow Native on RX 6000/7000 ||| Разрешить Native на RX 6000/7000
+Alternate flight keys for keyboards without a numpad. ||| Альтернативные клавиши полёта для клавиатур без цифрового блока.
+Ambient light estimation. ||| Оценка окружающего освещения.
+Ambient pedestrian density. ||| Плотность прохожих.
+Ambient pedestrian spawn density. ||| Плотность появления прохожих.
+Ambient vehicle density. ||| Плотность транспорта.
+Ambient vehicle spawn density. ||| Плотность появления транспорта.
+Anti-aliasing ||| Сглаживание
+Applied {0} preset (experimental). Click Save to write to config.toml. ||| Применён пресет {0} (экспериментальный). Нажмите «Сохранить» для записи в config.toml.
+Applies dynamic weather stability fix. ||| Применяет исправление стабильности динамической погоды.
+Apply Suspect 3.3.0 console graphics preset on Save. ||| Применить графический пресет консоли Suspect 3.3.0 при сохранении.
+Aspect ratio ||| Соотношение сторон
+Async compute ||| Асинхронные вычисления
+Async compute queue ||| Асинхронная очередь вычислений
+Asynchronous compute (engine) ||| Асинхронные вычисления (движок)
+Audio & Input ||| Звук и управление
+Audio buffer latency preset. ||| Пресет задержки звукового буфера.
+Audio cores ||| Потоки звука
+Audio latency ||| Задержка звука
+Audio output ||| Вывод звука
+Auto (experimental) ||| Авто (экспериментально)
+Auto (MiB) ||| Авто (МиБ)
+Automatic mask ||| Автоматическая маска
+Automatic masking for UI/sky/effects. ||| Автоматическое маскирование интерфейса, неба и эффектов.
+Background opacity for overlays and notices. ||| Непрозрачность фона оверлеев и уведомлений.
+Base horizontal FOV at 16:9. ||| Базовый горизонтальный угол обзора при 16:9.
+Behavior of the DualSense mute button. ||| Поведение кнопки отключения звука DualSense.
+Below 100% also lowers the top movement speed. ||| Ниже 100% также уменьшает максимальную скорость движения.
+Below 100% also lowers the top turn speed. ||| Ниже 100% также уменьшает максимальную скорость поворота.
+Black bars beside pause menu ||| Чёрные полосы по бокам меню паузы
+Black bars in cutscenes ||| Чёрные полосы в кат-сценах
+Black floor adjustment. ||| Настройка уровня чёрного.
+Blend strength of neural rendering. ||| Сила смешивания нейросетевого рендеринга.
+bogdy-cli {0} ended with code {1}. {2} ||| bogdy-cli {0} завершился с кодом {1}. {2}
+Boosts DualSense haptic feedback intensity. ||| Повышает интенсивность виброотклика DualSense.
+Boosts render thread priority for smoother pacing. ||| Повышает приоритет потока рендеринга для плавности.
+Borderless fills the monitor; Windowed uses a movable frame. ||| Безрамочный режим заполняет монитор; оконный использует перемещаемое окно.
+Borderless fullscreen or windowed. ||| Безрамочный полноэкранный или оконный режим.
+Bottom Middle ||| Снизу по центру
+Brake trigger effect ||| Эффект курка при торможении
+Brightness & HUD ||| Яркость и интерфейс
+Brightness and HDR ||| Яркость и HDR
+Brightness of HUD, menus and subtitles (nits). ||| Яркость HUD, меню и субтитров (нит).
+BT.2020 PQ output (requires Windows HDR enabled). ||| Вывод BT.2020 PQ (требуется HDR в Windows).
+Builds a Windows executable from your copy (~7.5 GB, can take 30+ min first time). ||| Собирает исполняемый файл Windows из вашей копии (~7,5 ГБ; первый раз может занять более 30 минут).
+BVH quality ||| Качество BVH
+Camera effects, clouds, fog, rain and colour grading. ||| Эффекты камеры, облака, туман, дождь и цветокоррекция.
+Camera lens flare effect. ||| Блики объектива.
+Camera lens flare effects. ||| Эффекты бликов объектива.
+Camera motion blur. ||| Размытие движения камеры.
+Camera speed in menus and the weapon wheel, and when raw mouse aim is off. ||| Скорость камеры в меню и колесе оружия, а также при отключённом прямом вводе мыши.
+Camera switch notice ||| Уведомление о смене камеры
+Caps overly bright volumetric fog. ||| Ограничивает чрезмерную яркость объёмного тумана.
+Car paint strength ||| Интенсивность окраски автомобиля
+Centered or stretched to screen edges. ||| По центру или у краёв экрана.
+Changes apply on the next launch. You can also adjust settings in-game from the WingVIn pause menu page. ||| Изменения применятся при следующем запуске. Настройки также доступны в игре на странице WingVIn в меню паузы.
+Character skin texture enhancement. ||| Улучшение текстуры кожи персонажа.
+Character's view on foot and while driving. ||| Вид персонажа пешком и за рулём.
+Choose how sprint is activated. ||| Выберите способ активации спринта.
+Choose the output resolution or Match Monitor. ||| Выберите выходное разрешение или «Как у монитора».
+Choose your graphics card. Only the required runtime files will be downloaded (no game settings or NVIDIA profile changes). ||| Выберите видеокарту. Будут скачаны только необходимые компоненты (настройки игры и профиль NVIDIA не изменятся).
+Clean detail changes ||| Плавные переходы детализации
+Cleaner uncovered ground ||| Более чистая открытая поверхность земли
+Clearer rain ||| Более чёткий дождь
+Click menus and drag the map with the mouse. ||| Нажимайте пункты меню и перетаскивайте карту мышью.
+Close the game before changing the NVIDIA shader heap. ||| Закройте игру перед изменением кучи шейдеров NVIDIA.
+Color filter ||| Цветовой фильтр
+Color temperature ||| Цветовая температура
+Color tone strength for neural rendering. ||| Сила цветового тона нейросетевого рендеринга.
+Compute lanes optimization ||| Оптимизация вычислительных линий
+Console mode ||| Режим консоли
+Console profile ||| Профиль консоли
+Console profile (3.3.0 preset) ||| Профиль консоли (пресет 3.3.0)
+Console profile, resolution, Native PC renderer, launch toggles, and DLC options. ||| Профиль консоли, разрешение, Native PC, параметры запуска и DLC.
+Console target, shader precompilation and AMD options. ||| Целевая консоль, предварительная компиляция шейдеров и параметры AMD.
+Console, Shaders & GPU ||| Консоль, шейдеры и GPU
+Controller connection ||| Подключение контроллера
+Controller icons ||| Значки контроллера
+Controller shortcut for first-person view. ||| Быстрая клавиша вида от первого лица на геймпаде.
+Controller speaker ||| Динамик контроллера
+Controller vibration ||| Вибрация контроллера
+Controls optional heap defrag/heat haze pass. ||| Управляет дополнительной дефрагментацией памяти и эффектом марева.
+Cooler (-) or warmer (+) white balance. ||| Более холодный (-) или тёплый (+) баланс белого.
+Copy admit reserve (MB) ||| Резерв копирования (МБ)
+Corner/side for the performance overlay. ||| Угол или сторона экрана оверлея производительности.
+Coroq - Game Settings ||| Coroq — настройки игры
+Could not set NVIDIA shader heap: {0} ||| Не удалось задать кучу шейдеров NVIDIA: {0}
+Could not start tequila.exe. ||| Не удалось запустить tequila.exe.
+CPU thread count for audio mixing. ||| Количество потоков CPU для микширования звука.
+Cursor/swipe sensitivity on the touchpad. ||| Чувствительность курсора и свайпов сенсорной панели.
+Cutscenes framing ||| Кадрирование кат-сцен
+CVV, pipeline cache, scaling, SUSPECT_NATIVE_* overrides, and all [untested] engine overrides. ||| CVV, кэш конвейеров, масштабирование, параметры SUSPECT_NATIVE_* и все непроверенные настройки движка.
+Damage models of vehicles and objects. ||| Модели повреждений транспорта и объектов.
+Dark edges ||| Затемнение краёв
+Dark title bar ||| Тёмная строка заголовка
+Dark vignette when aiming or moving fast. ||| Тёмная виньетка при прицеливании или быстром движении.
+Dark vignette when aiming or speeding. ||| Тёмная виньетка при прицеливании или высокой скорости.
+Darkened screen corners. ||| Затемнённые углы экрана.
+Default (e.g. -0.5) ||| По умолчанию (например, -0,5)
+Default (MB) ||| По умолчанию (МБ)
+Default (min 512 MB) ||| По умолчанию (мин. 512 МБ)
+Default 16 (GB) ||| По умолчанию 16 (ГБ)
+Depth-of-field blur. ||| Размытие глубины резкости.
+Detail & World ||| Детализация и мир
+Detail bias of vehicles. ||| Смещение детализации транспорта.
+Detailed clouds ||| Детализированные облака
+Detected {0} ({1} GB VRAM) → applied {2} preset (experimental). Click Save to write to config.toml. ||| Обнаружена {0} ({1} ГБ видеопамяти) → применён пресет {2} (экспериментальный). Нажмите «Сохранить» для записи в config.toml.
+Direct slab feeding ||| Прямая подача блоков памяти
+DirectStorage cache size (GB) ||| Размер кэша DirectStorage (ГБ)
+Disable gamepads (Native) ||| Отключить геймпады (Native)
+Disable tearing ||| Отключить разрывы изображения
+Discord Rich Presence ||| Статус активности Discord
+Discord: show elapsed time ||| Discord: показывать прошедшее время
+Discord: show location ||| Discord: показывать местоположение
+Discord: show mission ||| Discord: показывать миссию
+Display & HDR ||| Экран и HDR
+Display mode ||| Режим экрана
+Display/render scaling method. ||| Способ масштабирования изображения и рендеринга.
+Displayed FPS ||| Отображаемые FPS
+Distance scale of grass detail. ||| Дальность детализации травы.
+Distance scale of object detail. ||| Дальность детализации объектов.
+Distant RT shadows ||| Дальние RT-тени
+DLC owned flag (Native) ||| Флаг владения DLC (Native)
+DLSS 5 & Neural ||| DLSS 5 и нейросети
+DLSS 5 Neural Rendering (DLSSNR-AMD) ||| Нейросетевой рендеринг DLSS 5 (DLSSNR-AMD)
+DLSS 5 neural rendering pass. ||| Проход нейросетевого рендеринга DLSS 5.
+DLSS denoiser for ray-traced reflections and shadows. ||| Шумоподавление DLSS для отражений и теней с трассировкой лучей.
+DLSS Full ||| DLSS (полный)
+DLSS INT8 Acceleration (RTX 20/30) ||| Ускорение DLSS INT8 (RTX 20/30)
+DLSS Lite ||| DLSS (облегчённый)
+DLSS model preset (RTX) ||| Пресет модели DLSS (RTX)
+DLSS RR model preset. ||| Пресет модели реконструкции лучей DLSS.
+DLSS RR preset ||| Пресет DLSS RR
+DLSS sharpener ||| Резкость DLSS
+DLSS SR preset ||| Пресет DLSS SR
+DLSS, FSR 4, XeSS, sharpening, frame generation, NVIDIA Reflex, and Frame Warp. ||| DLSS, FSR 4, XeSS, резкость, генерация кадров, NVIDIA Reflex и Frame Warp.
+DLSS, FSR, or XeSS frame generation. ||| Генерация кадров DLSS, FSR или XeSS.
+DLSS, FSR, XeSS, or game default (TAAU). ||| DLSS, FSR, XeSS или штатный режим игры (TAAU).
+DLSS, FSR, XeSS, or MVFG frame generation. ||| Генерация кадров DLSS, FSR, XeSS или MVFG.
+Drive with left stick ||| Управление транспортом левым стиком
+DualSense speaker ||| Динамик DualSense
+DualSense speaker volume. ||| Громкость динамика DualSense.
+Dynamic weather fix ||| Исправление динамической погоды
+Dynamic weather fix (exp.) ||| Исправление динамической погоды (эксп.)
+Enable add-ons / DLC entitlement ||| Включить дополнения / права DLC
+Enable Dolby Vision compatibility mode (Native). ||| Включить режим совместимости Dolby Vision (Native).
+Enable DualSense touchpad support. ||| Включить сенсорную панель DualSense.
+Enable Neural Rendering ||| Включить нейросетевой рендеринг
+Enable neural rendering if supported. ||| Включает нейросетевой рендеринг при поддержке.
+Enables DLSS 5 neural rendering pass. ||| Включает проход нейросетевого рендеринга DLSS 5.
+Enables extra keyboard shortcuts. ||| Включает дополнительные клавиши.
+Enables local trophies & unlock notifications. ||| Включает локальные трофеи и уведомления об открытии.
+Enables vertical synchronization. ||| Включает вертикальную синхронизацию.
+Enables Vodka Continued's PC keyboard and mouse input. ||| Включает управление клавиатурой и мышью в Vodka Continued.
+Engine overrides ||| Переопределения движка
+Enhanced car paint ||| Улучшенная окраска автомобиля
+ERROR: Pre-settings: {0} ||| ОШИБКА предварительной настройки: {0}
+Essential shaders first ||| Сначала необходимые шейдеры
+Experimental Windows executable generated from your copy. ||| Экспериментальный исполняемый файл Windows, созданный из вашей копии.
+Exposure (EV) ||| Экспозиция (EV)
+Extends ray-traced shadows to distant geometry. ||| Расширяет трассируемые тени на дальнюю геометрию.
+Extra PC keys ||| Дополнительные клавиши ПК
+Extra texture sharpness. ||| Дополнительная резкость текстур.
+F10 menu style ||| Стиль меню F10
+F10/F9 menu styling, HUD scaling, hotkeys, and audio settings. ||| Стиль меню F10/F9, масштаб HUD, горячие клавиши и звук.
+F9 panel side ||| Сторона панели F9
+F9/F10 panel background opacity. ||| Непрозрачность фона панели F9/F10.
+F9/F10 panel scale. ||| Масштаб панели F9/F10.
+Fast / X3D CPU cores (Native) ||| Быстрые / X3D-ядра CPU (Native)
+Fast BC pack compression ||| Быстрое сжатие BC-pack
+Fast shaders ||| Быстрые шейдеры
+Fast simulation ||| Быстрая симуляция
+FG car fix ||| Исправление генерации кадров транспорта
+Field of view in first-person mode. ||| Угол обзора в режиме от первого лица.
+Fill Screen ||| Заполнить экран
+Filter (Default) ||| Фильтр (по умолчанию)
+Find optimized settings (experimental): ||| Найти оптимальные настройки (экспериментально):
+Fine surface detail enhancement. ||| Улучшение мелких деталей поверхности.
+Fine-grained rendering quality and shader replacements. ||| Точная настройка качества рендеринга и замены шейдеров.
+Fine-tune intensity, tone, local structure, skin and history weight. ||| Настройка интенсивности, тона, локальной структуры, кожи и веса истории.
+Finish the interrupted Vodka update before writing settings. ||| Завершите прерванное обновление Vodka перед записью настроек.
+First-person FOV ||| Угол обзора от первого лица
+First-person key ||| Клавиша вида от первого лица
+First-person mode ||| Режим от первого лица
+First-person shortcut (pad) ||| Быстрая клавиша вида от первого лица (геймпад)
+First-person view ||| Вид от первого лица
+First-person view (F7) ||| Вид от первого лица (F7)
+Fixed seed ||| Фиксированный seed
+Fixes rain rendering artifacts. ||| Исправляет артефакты отрисовки дождя.
+Flash the light bar red/blue when wanted. ||| При розыске мигает красным и синим на световой панели.
+Fog brightness cap ||| Ограничение яркости тумана
+Fog smoothing ||| Сглаживание тумана
+Forces a specific weather condition (Native). ||| Принудительно задаёт определённую погоду (Native).
+FP16 history buffer ||| Буфер истории FP16
+Frame catch-up ||| Догоняющие кадры
+Frame gen backend (Native) ||| Сервер генерации кадров (Native)
+Frame generation guard ||| Защита генерации кадров
+Frame generation type ||| Тип генерации кадров
+Frame latency ||| Задержка кадра
+Frame pacing ||| Равномерность кадров
+Frame pacing, Anti-Lag 2, menu FPS cap and performance HUD. ||| Равномерность кадров, Anti-Lag 2, лимит FPS меню и HUD производительности.
+Frame rate limit ||| Ограничение частоты кадров
+Frame start ||| Начало кадра
+Frame Warp ||| Деформация кадра (Frame Warp)
+Frame Warp reach ||| Дальность Frame Warp
+Free-roam rain ||| Дождь в свободном режиме
+FSR 4 / FSR 3, XeFG, DLSS frame gen and texture detail. ||| FSR 4 / FSR 3, XeFG, генерация кадров DLSS и детализация текстур.
+FSR 4 INT8 model ||| Модель FSR 4 INT8
+FSR graphics queue present ||| Вывод FSR через графическую очередь
+FSR paced presentation ||| Равномерный вывод кадров FSR
+FSR sharpness ||| Резкость FSR
+Full reflections ||| Полные отражения
+Full Width ||| Полная ширина
+Full-detail reflections ||| Отражения с полной детализацией
+Game & DLC ||| Игра и DLC
+Game color grading filter strength. ||| Сила цветового фильтра игры.
+Game default, rain, or varied. ||| По умолчанию, дождь или переменная погода.
+Game language ||| Язык игры
+Game Settings (NVIDIA) ||| Настройки игры (NVIDIA)
+Game settings: {0} ||| Настройки игры: {0}
+Game style ||| Стиль игры
+Gas trigger effect ||| Эффект курка газа
+General & System ||| Общие и системные
+Generated frame multiplier. ||| Множитель генерируемых кадров.
+Generated frames multiplier. ||| Множитель генерируемых кадров.
+Global illumination ||| Глобальное освещение
+GPU crash diagnostics (DRED) ||| Диагностика сбоев GPU (DRED)
+Grade acceleration ||| Ускорение цветокоррекции
+Graphics (NVIDIA settings.ini) ||| Графика (settings.ini NVIDIA)
+Haptic feedback (launch) ||| Виброотклик (при запуске)
+Haptics boost ||| Усиление виброотклика
+Hardware ray-tracing acceleration structure build. ||| Аппаратное построение структуры ускорения трассировки лучей.
+Hardware RT BLAS compaction. ||| Аппаратное уплотнение RT BLAS.
+Hardware RT hit triangle positions. ||| Положение треугольников пересечений аппаратной трассировки лучей.
+Hardware, software, or off (applies on next start). ||| Аппаратный, программный или выключено (при следующем запуске).
+Hardware, software, or off (Native, next launch). ||| Аппаратный, программный или выключено (Native, следующий запуск).
+Hardware/software RT, Path Tracing, RTAO, Ray Reconstruction, and DLSS 5 Neural Rendering. ||| Аппаратная/программная трассировка лучей, Path Tracing, RTAO, реконструкция лучей и нейросетевой рендеринг DLSS 5.
+HDR black level ||| Уровень чёрного HDR
+HDR brightness ||| Яркость HDR
+HDR Brightness Multiplier ||| Множитель яркости HDR
+HDR HUD brightness ||| Яркость HUD HDR
+HDR paper white ||| Белый HDR (paper white)
+HDR peak brightness ||| Пиковая яркость HDR
+HDR Peak Nits (Native) ||| Пиковая яркость HDR в нитах (Native)
+HDR picture brightness ||| Яркость изображения HDR
+Heap defrag and heat haze ||| Дефрагментация кучи памяти и марево
+Heat haze ||| Марево
+Heat shimmer distortion. ||| Искажения от горячего воздуха.
+Height of water reflections. ||| Высота отражений на воде.
+Hide shader progress bar ||| Скрыть индикатор прогресса шейдеров
+High dynamic range output (applies on next start). ||| Расширенный динамический диапазон (при следующем запуске).
+Higher leans generated frames harder toward the nearer rendered frame. ||| Чем выше значение, тем сильнее генерируемые кадры смещаются к ближайшему отрисованному кадру.
+Higher-detail raw reflections for Ray Reconstruction (restart). ||| Более детальные исходные отражения для реконструкции лучей (перезапуск).
+Higher-detail water and glass reflections. ||| Более детальные отражения воды и стекла.
+Highest texture quality of pedestrian props. ||| Максимальное качество текстур предметов прохожих.
+Highest texture quality of pedestrians. ||| Максимальное качество текстур прохожих.
+Highest texture quality of vehicles. ||| Максимальное качество текстур транспорта.
+Highest texture quality of weapons. ||| Максимальное качество текстур оружия.
+History strength ||| Сила истории кадров
+Hold action when swiping down. ||| Действие при удержании свайпа вниз.
+Hold action when swiping left. ||| Действие при удержании свайпа влево.
+Hold action when swiping right. ||| Действие при удержании свайпа вправо.
+Hold action when swiping up. ||| Действие при удержании свайпа вверх.
+Hotkey to toggle first-person camera. ||| Горячая клавиша переключения камеры от первого лица.
+Hotkey to toggle the F9 performance overlay. ||| Горячая клавиша переключения оверлея производительности F9.
+How the performance overlay is displayed. ||| Способ отображения оверлея производительности.
+HUD background opacity ||| Непрозрачность фона HUD
+HUD corner ||| Угол размещения HUD
+HUD margin/alignment mode. ||| Режим расположения HUD.
+HUD placement ||| Расположение HUD
+HUD scale ||| Масштаб HUD
+HUD size scaling. ||| Масштаб размера интерфейса.
+HUD/UI brightness in nits. ||| Яркость HUD/интерфейса в нитах.
+Idle power saver ||| Экономия энергии в простое
+Idle targets to RAM (Native) ||| Неиспользуемые цели в ОЗУ (Native)
+Image quality ||| Качество изображения
+In-game 1P/3P prompt ||| Подсказка смены вида в игре
+In-game menu and overlay language. ||| Язык внутриигрового меню и оверлея.
+In-game menu toggle key. ||| Клавиша переключения игрового меню.
+In-game status overlay. ||| Внутриигровой оверлей состояния.
+In-world speaker DSP gain. ||| Усиление DSP динамиков игрового мира.
+Input delay ||| Задержка ввода
+Install Tequila first. ||| Сначала установите Tequila.
+Install WingVIn first. ||| Сначала установите WingVIn.
+Intensity multiplier for motion blur. ||| Множитель силы размытия движения.
+Internal render resolution quality preset. ||| Пресет качества внутреннего разрешения рендеринга.
+Internal resolution scale for neural rendering. ||| Масштаб внутреннего разрешения нейросетевого рендеринга.
+Internal scaling fraction. ||| Доля внутреннего масштабирования.
+Intro only ||| Только вступление
+Invert touchpad ||| Инвертировать сенсорную панель
+Invert touchpad swipe direction. ||| Инвертировать направление свайпов.
+Invert Y axis ||| Инвертировать ось Y
+Inverts vertical mouse look. ||| Инвертирует вертикальное движение мыши.
+Jason's light bar color ||| Цвет световой панели Джейсона
+K (lighter on RTX 40), J, M, or L. ||| K (легче для RTX 40), J, M или L.
+Keep compiled graphics pipelines between starts. ||| Сохраняет скомпилированные графические конвейеры между запусками.
+Keep generated frames under display refresh rate. ||| Удерживает генерируемые кадры ниже частоты обновления дисплея.
+Keep graphics pipelines ||| Сохранять графические конвейеры
+Keep invalid shader cache ||| Хранить недействительный кэш шейдеров
+Keep mouse in window ||| Удерживать мышь в окне
+Keep performance history ||| Хранить историю производительности
+Keep pipelines in RAM ||| Хранить конвейеры в ОЗУ
+Keep screen on ||| Не выключать экран
+Keeps frames evenly spaced below the cap. ||| Обеспечивает равномерные интервалы кадров ниже лимита.
+Keeps roads, floors and walls sharp at shallow angles. ||| Сохраняет дороги, пол и стены чёткими под острым углом.
+Key to toggle first-person camera. ||| Клавиша переключения камеры от первого лица.
+Key to toggle performance overlay. ||| Клавиша переключения оверлея производительности.
+Keyboard & mouse controls ||| Управление клавиатурой и мышью
+Keyboard & mouse enabled ||| Включить клавиатуру и мышь
+Keyboard gas ramp (ms) ||| Нарастание газа клавиатуры (мс)
+Keyboard input for mods ||| Ввод клавиатуры для модов
+Keyboard steering and throttle tuning. ||| Настройка рулевого управления и газа клавиатуры.
+Kills go on ||| Продолжать при ошибках (Kills go on)
+Language, first-person view, and owned DLC entitlements. ||| Язык, вид от первого лица и права на DLC.
+LARP_ALIAS_SHARE — low-level GPU heap aliasing override. ||| LARP_ALIAS_SHARE — низкоуровневое переопределение совместного использования памяти GPU.
+LARP_ASYNC_COMPUTE — runs GPU work in parallel (5 workers). ||| LARP_ASYNC_COMPUTE — параллельные вычисления GPU (5 потоков).
+LARP_ASYNC_COMPUTE (takes effect with 5 rendering threads) ||| LARP_ASYNC_COMPUTE (действует при 5 потоках рендеринга)
+LARP_AUDIO_BUFFER_MS=150 & LARP_AUDIO_MMCSS=1. ||| LARP_AUDIO_BUFFER_MS=150 и LARP_AUDIO_MMCSS=1.
+LARP_COPY_ADMIT_RESERVE_MB — placement cap reserve (0 = stock). ||| LARP_COPY_ADMIT_RESERVE_MB — резерв лимита размещения (0 = штатный).
+LARP_CORES=fast — pins game to P-cores or largest L3-cache cores. ||| LARP_CORES=fast — закрепляет игру на P-ядрах или ядрах с максимальным кэшем L3.
+LARP_CORES=fast (Native: keep game on fastest / largest-cache cores) ||| LARP_CORES=fast (Native: игра на быстрых ядрах или ядрах с максимальным кэшем)
+LARP_D3D12_DRED (GPU crash diagnostics) ||| LARP_D3D12_DRED (диагностика сбоев GPU)
+LARP_D3D12_DRED=1 — extra crash details, slight FPS cost. ||| LARP_D3D12_DRED=1 — дополнительные сведения о сбоях, небольшое снижение FPS.
+LARP_DLSS_INT8 — faster DLSS & native FG on RTX 20/30. ||| LARP_DLSS_INT8 — более быстрый DLSS и нативная генерация кадров на RTX 20/30.
+LARP_DS_HAPTICS — set 0 to turn off (USB required). ||| LARP_DS_HAPTICS — установите 0 для отключения (нужен USB).
+LARP_DS_HAPTICS (default = on for USB DualSense) ||| LARP_DS_HAPTICS (по умолчанию включено для DualSense по USB)
+LARP_DS_TRIGGERS — set 0 to turn off. ||| LARP_DS_TRIGGERS — установите 0 для отключения.
+LARP_DS_TRIGGERS (default = on for PS5 pads) ||| LARP_DS_TRIGGERS (по умолчанию включено для контроллеров PS5)
+LARP_DSTORAGE_CACHE_GB — disk cache for faster loading. ||| LARP_DSTORAGE_CACHE_GB — дисковый кэш для быстрой загрузки.
+LARP_DUALSENSE / LARP_DS_SDL — Auto, Native or SDL. ||| LARP_DUALSENSE / LARP_DS_SDL — авто, Native или SDL.
+LARP_FED_DIRECT — low-level direct slab memory path. ||| LARP_FED_DIRECT — низкоуровневый прямой путь блочной памяти.
+LARP_FG_CAR_FIX — frame generation vehicle fix override. ||| LARP_FG_CAR_FIX — переопределение исправления генерации кадров транспорта.
+LARP_GAME_LANGUAGE passed on launch. ||| LARP_GAME_LANGUAGE передаётся при запуске.
+LARP_HIDE_PIPELINE_BANNER — hides on-screen shader bar. ||| LARP_HIDE_PIPELINE_BANNER — скрывает индикатор шейдеров.
+LARP_KEPT_MIPS_MB — extra VRAM reserved for textures. ||| LARP_KEPT_MIPS_MB — дополнительная видеопамять для текстур.
+LARP_KILLS_GO_ON — keep-going override. ||| LARP_KILLS_GO_ON — переопределение продолжения работы.
+LARP_LAZY_PIPELINES — faster start, stutter in new areas. ||| LARP_LAZY_PIPELINES — более быстрый запуск, рывки в новых областях.
+LARP_MEM_LOG=1 logs memory stats in release builds. ||| LARP_MEM_LOG=1 записывает статистику памяти в релизных сборках.
+LARP_MIP_BIAS — negative values (-0.5) sharpen textures. ||| LARP_MIP_BIAS — отрицательные значения (-0,5) повышают резкость текстур.
+LARP_NATIVE_RADEON=1 — lets RDNA 2/3 GPUs try Native renderer. ||| LARP_NATIVE_RADEON=1 — позволяет GPU RDNA 2/3 пробовать Native.
+LARP_NATIVE_RADEON=1 (allows Native renderer on RX 6000/7000) ||| LARP_NATIVE_RADEON=1 (разрешает Native на RX 6000/7000)
+LARP_NO_LETTERBOX — removes black bars in cutscenes. ||| LARP_NO_LETTERBOX — убирает чёрные полосы в кат-сценах.
+LARP_NO_TEARING (1 = disable tearing) ||| LARP_NO_TEARING (1 = отключить разрывы)
+LARP_NO_TEARING=1 disables tearing when VSync is off. ||| LARP_NO_TEARING=1 отключает разрывы при выключенной VSync.
+LARP_PC_IDLE_TARGETS (Native: move idle targets to RAM when VRAM is full) ||| LARP_PC_IDLE_TARGETS (Native: перенос неиспользуемых целей в ОЗУ при заполнении видеопамяти)
+LARP_PC_IDLE_TARGETS=1 — moves unused render targets to system RAM when VRAM is full. ||| LARP_PC_IDLE_TARGETS=1 — перемещает неиспользуемые цели рендеринга в системную ОЗУ при заполнении видеопамяти.
+LARP_RAIN_FIX — restores free-roam rain. ||| LARP_RAIN_FIX — восстанавливает дождь в свободном режиме.
+LARP_RESIZABLE_BAR — lets CPU write straight into GPU memory. Turn off (0) if the game crashes or stutters. ||| LARP_RESIZABLE_BAR — позволяет CPU записывать прямо в видеопамять. Отключите (0) при вылетах или рывках.
+LARP_RESIZABLE_BAR — lets the CPU write straight into GPU memory. Turn off (0) if the game crashes or stutters. ||| LARP_RESIZABLE_BAR — позволяет CPU записывать прямо в видеопамять. Отключите (0) при вылетах или рывках.
+LARP_RESOLUTION passed on launch. ||| LARP_RESOLUTION передаётся при запуске.
+LARP_RESOLUTION passed when starting Vodka Continued. ||| LARP_RESOLUTION передаётся при запуске Vodka Continued.
+LARP_RR_PRESET — Ray Reconstruction model preset. ||| LARP_RR_PRESET — пресет модели реконструкции лучей.
+LARP_SUBRENDER_WORKERS (default = Auto). ||| LARP_SUBRENDER_WORKERS (по умолчанию = авто).
+LARP_ULTRAWIDE — applies when Resolution is Auto. ||| LARP_ULTRAWIDE — применяется при автоматическом разрешении.
+LARP_VSYNC — forces vertical sync at launch. ||| LARP_VSYNC — принудительная вертикальная синхронизация при запуске.
+LARP_WCHEAP_FINAL_CHECK=1 (debug overhead). ||| LARP_WCHEAP_FINAL_CHECK=1 (накладные расходы отладки).
+LARP_WEATHER_FIX — turn off during hurricane mission. ||| LARP_WEATHER_FIX — отключите во время миссии с ураганом.
+Lazy pipeline compilation ||| Отложенная компиляция конвейеров
+Left stick response ||| Кривая отклика левого стика
+Left stick sensitivity ||| Чувствительность левого стика
+Lets the title run work on its asynchronous compute queue. ||| Позволяет игре использовать асинхронную очередь вычислений.
+Lets the title use its transfer queues. ||| Позволяет игре использовать очереди передачи данных.
+Light bar (launch) ||| Световая панель (при запуске)
+Light bar color ||| Цвет световой панели
+Light bar color when not chased by police. ||| Цвет световой панели без розыска.
+Light bar color while playing Jason. ||| Цвет световой панели при игре за Джейсона.
+Light bar color while playing Lucia. ||| Цвет световой панели при игре за Люсию.
+Light bar effect ||| Эффект световой панели
+Limit applies to ||| Ограничение относится к
+Lite adds contact shadows; Full adds sun shadows & bounce (Native, DXR 1.1). ||| Lite добавляет контактные тени; Full — солнечные тени и отражённое освещение (Native, DXR 1.1).
+Load cached shader objects at startup ||| Загружать кэшированные объекты шейдеров при запуске
+Loads textures based on screen resolution (uses more VRAM, Native). ||| Загружает текстуры в зависимости от разрешения экрана (использует больше видеопамяти, Native).
+Local contrast / tone adjustment. ||| Настройка локального контраста и тона.
+Local structure ||| Локальная структура
+Local structure enhancement. ||| Улучшение локальной структуры.
+Local tone ||| Локальный тон
+Local tone adjustment. ||| Настройка локального тона.
+LOD sharpness when upscaling. ||| Резкость LOD при масштабировании.
+Long shadows. ||| Длинные тени.
+Look preset for neural rendering. ||| Пресет внешнего вида нейросетевого рендеринга.
+Low latency mode for AMD Radeon GPUs. ||| Режим низкой задержки для AMD Radeon.
+Low latency mode. ||| Режим низкой задержки.
+Low VRAM ||| Мало видеопамяти
+Lucia's light bar color ||| Цвет световой панели Люсии
+Master output volume. ||| Общая громкость вывода.
+Master volume ||| Общая громкость
+Match controller layout ||| Соответствовать раскладке геймпада
+Match Monitor ||| Как у монитора
+Matches keyboard keys to your in-game controller layout. ||| Согласует клавиши клавиатуры с игровой раскладкой контроллера.
+Max Ray Tracing ||| Максимальная трассировка лучей
+Max texture detail upgrades the streamer makes per frame. ||| Максимум повышений качества текстур за кадр.
+Maximum blur sample distance. ||| Максимальная длина выборки размытия.
+Maximum degrees Frame Warp may turn a frame. ||| Максимальный угол поворота кадра для Frame Warp.
+Maximum display brightness in nits. ||| Максимальная яркость дисплея в нитах.
+Maximum prediction reach for Frame Warp. ||| Максимальная дальность прогнозирования Frame Warp.
+Maximum prediction reach for Reflex 2 Frame Warp. ||| Максимальная дальность прогнозирования Reflex 2 Frame Warp.
+Maximum ray-tracing detail with Ray Reconstruction. ||| Максимальная детализация трассировки с реконструкцией лучей.
+Memory budget of hair on the GPU. ||| Бюджет памяти волос на GPU.
+Memory compression (Radeon RX 9000) ||| Сжатие памяти (Radeon RX 9000)
+Memory log ||| Журнал памяти
+Menu frame rate cap ||| Лимит кадров в меню
+MFG lean ||| Смещение MFG
+MFG Unlocker (Native) ||| Разблокировка MFG (Native)
+Minimal (experimental) ||| Минимально (экспериментально)
+Mip bias adjustment (applies on next start). ||| Настройка смещения mip-текстур (при следующем запуске).
+Mirror light ||| Освещение зеркал
+Mirror reflection lighting. ||| Освещение отражений в зеркалах.
+Mouse & keyboard enabled (Native) ||| Клавиатура и мышь включены (Native)
+Mouse capture for mods ||| Захват мыши для модов
+Mouse cursor in menus ||| Курсор мыши в меню
+Mouse invert Y ||| Инвертировать мышь по Y
+Mouse sensitivity while aiming. ||| Чувствительность мыши при прицеливании.
+Mouse, keyboard, DualSense, sound & light, touchpad, and controller bindings. ||| Мышь, клавиатура, DualSense, звук и подсветка, сенсорная панель и назначение кнопок.
+Multiplier for HDR brightness (Native). ||| Множитель яркости HDR (Native).
+Multisampling of the map. ||| Мультисэмплинг карты.
+Mute audio ||| Отключить звук
+Mute audio when the game window is unfocused. ||| Отключать звук, когда окно игры неактивно.
+Mute button action ||| Действие кнопки отключения звука
+Mute in background ||| Отключать звук в фоне
+Native (1920 × 1080) ||| Нативное (1920 × 1080)
+Native AA ||| Нативное сглаживание
+Native PC renderer, language, skip intro, camera, fixes, and owned DLC content. ||| Native PC, язык, пропуск вступления, камера, исправления и DLC.
+Negative values look sharper; positive values blurrier. ||| Отрицательные значения повышают резкость, положительные размывают.
+Neural layers ||| Слои нейросети
+Neural model ||| Модель нейросети
+Neural Rendering (DLSS 5) ||| Нейросетевой рендеринг (DLSS 5)
+Neural rendering (RTX) ||| Нейросетевой рендеринг (RTX)
+Neural rendering auto mask ||| Автоматическая маска нейросети
+Neural rendering detail ||| Детализация нейросети
+Neural rendering local tone ||| Локальный тон нейросети
+Neural rendering passes ||| Проходы нейросетевого рендеринга
+Neural rendering preset ||| Пресет нейросетевого рендеринга
+Neural rendering preset. ||| Пресет нейросетевого рендеринга.
+Neural Rendering resolution ||| Разрешение нейросетевого рендеринга
+Neural rendering scale ||| Масштаб нейросетевого рендеринга
+Neural rendering skin detail ||| Детализация кожи нейросетью
+Neural rendering strength ||| Сила нейросетевого рендеринга
+Neural rendering style ||| Стиль нейросетевого рендеринга
+Neural Strength & Blending ||| Сила и смешивание нейросети
+Neural style ||| Стиль нейросети
+Nintendo button layout by label ||| Раскладка Nintendo по надписям кнопок
+no change ||| Без изменений
+Non-looping ||| Без зацикливания
+NR Color Tone ||| Цветовой тон NR
+NR Intensity ||| Интенсивность NR
+NR Local Structure ||| Локальная структура NR
+NR Local Tone ||| Локальный тон NR
+NR Passes ||| Проходы NR
+NR Preset ||| Пресет NR
+NR Skin Structure ||| Структура кожи NR
+NR Style ||| Стиль NR
+Number of neural rendering passes. ||| Число проходов нейросетевого рендеринга.
+Number of sequential DLSS 5 passes (1–10). ||| Количество последовательных проходов DLSS 5 (1–10).
+Number of shader precompile worker threads. ||| Количество потоков предварительной компиляции шейдеров.
+NVAPI CPU-Visible VRAM (CVV) ||| Память NVAPI, видимая CPU (CVV)
+NVIDIA DLSS Ray Reconstruction. ||| Реконструкция лучей NVIDIA DLSS.
+NVIDIA Frame Warp ||| Деформация кадров NVIDIA Frame Warp
+NVIDIA shader heap updated. ||| Куча шейдеров NVIDIA обновлена.
+nvprofile exited with code {0}. ||| nvprofile завершился с кодом {0}.
+Off (Unlimited) ||| Выкл. (без ограничения)
+Off disables depth-of-field blur. ||| «Выкл.» отключает размытие глубины резкости.
+On (All compatible) ||| Вкл. (всё совместимое)
+Optional enhancements and Discord Rich Presence. ||| Дополнительные улучшения и статус активности Discord.
+Output channel layout. ||| Раскладка выходных каналов.
+Output resolution ||| Выходное разрешение
+Output resolution (applies on next start). ||| Выходное разрешение (при следующем запуске).
+Output resolution on launch. ||| Выходное разрешение при запуске.
+Output resolution passed when starting Tequila. ||| Выходное разрешение при запуске Tequila.
+Overall controller rumble strength. ||| Общая сила вибрации геймпада.
+Overall HDR brightness (0–100). ||| Общая яркость HDR (0–100).
+Overall HUD scaling factor. ||| Общий масштаб HUD.
+Overall image brightness curve. ||| Общая кривая яркости изображения.
+Overall image exposure adjustment. ||| Общая настройка экспозиции изображения.
+Overall neural rendering profile. ||| Общий профиль нейросетевого рендеринга.
+Overall picture brightness in HDR. ||| Общая яркость изображения в HDR.
+Overall scene exposure adjustment (-2.0 to +2.0 EV). ||| Общая экспозиция сцены (от -2,0 до +2,0 EV).
+Overall stiffness multiplier for adaptive triggers. ||| Общий множитель жёсткости адаптивных курков.
+Overlay mode ||| Режим оверлея
+Overlay opacity ||| Непрозрачность оверлея
+Overlay panel opacity ||| Непрозрачность панели оверлея
+Overlay panel scale ||| Масштаб панели оверлея
+Overlay scale ||| Масштаб оверлея
+Overlay, HUD & Audio ||| Оверлей, HUD и звук
+Owned content ||| Приобретённый контент
+Pacing mode (auto / off / interval). ||| Режим равномерности кадров (авто / выкл. / интервал).
+Pacing, AA & Overlay ||| Равномерность кадров, сглаживание и оверлей
+Path Tracing ||| Трассировка путей (Path Tracing)
+PC Controls & Input ||| Управление и ввод ПК
+PC controls mode (Native) ||| Режим управления ПК (Native)
+PC keyboard, mouse, and controller overrides for Suspect Native. ||| Переопределения клавиатуры, мыши и геймпада для Suspect Native.
+Peak display nits override (Native). ||| Переопределение пиковой яркости в нитах (Native).
+Peak highlight brightness in nits. ||| Пиковая яркость светлых участков в нитах.
+Pedestrian density ||| Плотность прохожих
+Performance & Cache ||| Производительность и кэш
+Performance alerts ||| Уведомления производительности
+Performance HUD (F3) ||| HUD производительности (F3)
+Performance overlay ||| Оверлей производительности
+Performance overlay key ||| Клавиша оверлея производительности
+Performance overlay mode ||| Режим оверлея производительности
+Performance overlay position ||| Положение оверлея производительности
+Performance overlay size ||| Размер оверлея производительности
+Phone audio on speaker ||| Звук телефона через динамик
+Phone extras ||| Дополнительные функции телефона
+Phone navigation keys ||| Клавиши навигации телефона
+Pick PS5 Pro, Series X, or Series S to apply Suspect 3.3.0's official graphics & ray-tracing preset when saving. ||| Выберите PS5 Pro, Series X или Series S для применения официального пресета графики и трассировки Suspect 3.3.0 при сохранении.
+Picture & Effects ||| Изображение и эффекты
+Picture gamma adjustment. ||| Настройка гаммы изображения.
+Planar car mirrors ||| Плоские автомобильные зеркала
+Plays supported game audio through the DualSense speaker. ||| Воспроизводит поддерживаемый игровой звук через динамик DualSense.
+PlayStation controller input ||| Ввод контроллера PlayStation
+Police lights on the light bar. ||| Полицейская подсветка на световой панели.
+Police scanner on speaker ||| Полицейская рация через динамик
+Post-process screen overlay. ||| Экранный эффект постобработки.
+Post-Processing & Atmosphere ||| Постобработка и атмосфера
+Pre-settings: could not write settings.ini: {0} ||| Предварительная настройка: не удалось записать settings.ini: {0}
+Pre-settings: NVIDIA profile cancelled. ||| Предварительная настройка: профиль NVIDIA отменён.
+Pre-settings: NVIDIA profile was not applied: {0} ||| Предварительная настройка: профиль NVIDIA не применён: {0}
+Pre-settings: the graphics settings are written to the game's settings.ini. ||| Предварительная настройка: графические параметры записываются в settings.ini игры.
+Precompile shaders ||| Предварительная компиляция шейдеров
+Precompile workers ||| Потоки предварительной компиляции
+Preferred DualSense connection mode. ||| Предпочтительный режим подключения DualSense.
+Preload workers ||| Потоки предварительной загрузки
+Present interval (1 = VSync). ||| Интервал вывода кадра (1 = VSync).
+Present Timed ||| Вывод по таймеру
+Presentation aspect ratio. ||| Соотношение сторон вывода.
+Preset, image quality, DLSS presets, frame generation, input delay, detail, effects, and neural rendering. ||| Пресет, качество изображения, настройки DLSS, генерация кадров, задержка ввода, детализация, эффекты и нейросетевой рендеринг.
+Prevents display sleep while playing. ||| Предотвращает отключение экрана во время игры.
+Previously used ||| Использованные ранее
+Prioritizes real-time audio mixing thread. ||| Приоритет потока микширования звука в реальном времени.
+Puts aircraft yaw on L1/R1 (Q/E). ||| Переназначает рыскание самолёта на L1/R1 (Q/E).
+Quality of decals. ||| Качество декалей.
+Quality of deep surfaces (snow, mud, sand that deforms). ||| Качество деформируемых поверхностей (снег, грязь, песок).
+Quality of flat stand-ins for distant objects. ||| Качество плоских заменителей дальних объектов.
+Quality of fur. ||| Качество меха.
+Quality of global illumination. ||| Качество глобального освещения.
+Quality of grass shadows. ||| Качество теней травы.
+Quality of hair simulation. ||| Качество симуляции волос.
+Quality of Life ||| Удобство игры
+Quality of light through thin surfaces (leaves, cloth). ||| Качество света сквозь тонкие поверхности (листья, ткань).
+Quality of lighting of volumetric effects. ||| Качество освещения объёмных эффектов.
+Quality of lighting of water. ||| Качество освещения воды.
+Quality of lighting. ||| Качество освещения.
+Quality of local light shadows. ||| Качество теней локальных источников света.
+Quality of mirror reflections. ||| Качество отражений в зеркалах.
+Quality of parallax occlusion mapping. ||| Качество параллаксного отображения рельефа (POM).
+Quality of particles. ||| Качество частиц.
+Quality of reflections. ||| Качество отражений.
+Quality of RT local light shadows. ||| Качество RT-теней локальных источников света.
+Quality of RT sun shadows (Suspect 3.3.0 allows above Low). ||| Качество RT-теней солнца (Suspect 3.3.0 поддерживает значения выше низкого).
+Quality of shadows of local lights. ||| Качество теней локального света.
+Quality of shadows of see-through surfaces. ||| Качество теней прозрачных поверхностей.
+Quality of soft shadows. ||| Качество мягких теней.
+Quality of subsurface scattering (skin and the like). ||| Качество подповерхностного рассеивания (кожа и подобные материалы).
+Quality of texture streaming. ||| Качество потоковой загрузки текстур.
+Quality of the ray-tracing BVH structures. ||| Качество структур BVH трассировки лучей.
+Quality of the sun's screen-space shadows. ||| Качество экранных солнечных теней.
+Quality of the sun's shadows. ||| Качество теней солнца.
+Quality of time-of-day effects. ||| Качество эффектов времени суток.
+Quality of trees. ||| Качество деревьев.
+Quality of volumetric effects (fog, light shafts). ||| Качество объёмных эффектов (туман, лучи света).
+Quality of water simulation. ||| Качество симуляции воды.
+Quality of water surface wave simulation. ||| Качество симуляции волн на воде.
+Quality of water. ||| Качество воды.
+Quality of world height-map shadows. ||| Качество теней карты высот мира.
+Quality preset ||| Пресет качества
+Quick settings ||| Быстрые настройки
+Radiance cache ||| Кэш освещённости
+Rain fix ||| Исправление дождя
+Rain fix (exp.) ||| Исправление дождя (эксп.)
+Raw reflections ||| Исходные отражения
+Raw reflections (RR) ||| Исходные отражения (RR)
+Ray marching of volumetric effects at unclamped resolution. ||| Трассировка объёмных эффектов с неограниченным разрешением.
+Ray Reconstruction ||| Реконструкция лучей
+Ray Reconstruction (RTX) ||| Реконструкция лучей (RTX)
+Ray Reconstruction model preset (D or E). ||| Пресет модели реконструкции лучей (D или E).
+Ray Reconstruction preset ||| Пресет реконструкции лучей
+Ray regeneration ||| Регенерация лучей
+Ray regeneration quality ||| Качество регенерации лучей
+Ray Tracing & DLSS 5 ||| Трассировка лучей и DLSS 5
+Ray Tracing & Reflections ||| Трассировка лучей и отражения
+Ray Tracing & Shadows ||| Трассировка лучей и тени
+Ray tracing acceleration structure quality. ||| Качество структуры ускорения трассировки лучей.
+Ray tracing quality ||| Качество трассировки лучей
+Ray-traced ambient occlusion when Path Tracing is off. ||| Затенение RT при выключенной трассировке путей.
+Ray-traced lighting ||| Освещение с трассировкой лучей
+Ray-traced lighting, shadows, reflections and regeneration. ||| Трассируемые свет, тени, отражения и регенерация лучей.
+Ray-traced reflections ||| Отражения с трассировкой лучей
+Ray-traced shadows ||| Тени с трассировкой лучей
+Ray-traced shadows for distant lights. ||| Трассируемые тени дальних источников света.
+Ray-traced shadows for moving objects. ||| Трассируемые тени движущихся объектов.
+Ray-traced shadows of distant lights. ||| Трассируемые тени дальних источников света.
+Ray-traced shadows of local lights. ||| Трассируемые тени локальных источников света.
+Ray-traced shadows of moving objects. ||| Трассируемые тени движущихся объектов.
+Ray-traced shadows of the sun. ||| Трассируемые тени солнца.
+RCAS, CAS (DLSS only), or NIS. ||| RCAS, CAS (только DLSS) или NIS.
+RCAS, CAS, or NIS sharpening filter. ||| Фильтр резкости RCAS, CAS или NIS.
+Real-time audio ||| Звук в реальном времени
+Realistic window glass ||| Реалистичное оконное стекло
+Recenter delay for the driving camera. ||| Задержка центрирования автомобильной камеры.
+Recoded shaders ||| Перекодированные шейдеры
+Reduces resource usage when paused/unfocused. ||| Снижает расход ресурсов при паузе или неактивном окне.
+Reduces system latency. ||| Снижает задержку системы.
+Reduces yellow color cast. ||| Уменьшает жёлтый оттенок.
+Reflection intensity estimation. ||| Оценка интенсивности отражений.
+Reflex 2 Frame Warp ||| Деформация кадров Reflex 2 Frame Warp
+Reflex Frame Warp ||| Деформация кадров Reflex Frame Warp
+Refresh slots (frame gen) ||| Обновлять слоты (генерация кадров)
+Remove letterboxing ||| Убрать чёрные полосы
+Remove warm colour filter ||| Убрать тёплый цветовой фильтр
+Render resolution preset. ||| Пресет разрешения рендеринга.
+Render scale for DLSS 5 neural rendering. ||| Масштаб рендеринга DLSS 5.
+Render thread priority boost ||| Повышение приоритета потока рендеринга
+Rendered FPS ||| Отрисованные FPS
+Rendering threads ||| Потоки рендеринга
+Rendering, performance, memory budgets, presentation, low-level overrides, and all 81 [untested] engine overrides. ||| Рендеринг, производительность, бюджеты памяти, вывод, низкоуровневые параметры и все 81 непроверенное переопределение движка.
+Renders above output resolution for extra sharpness. ||| Рендеринг выше выходного разрешения для дополнительной чёткости.
+RenoDX UI brightness ||| Яркость интерфейса RenoDX
+Reports store add-ons as owned. ||| Сообщает, что дополнения магазина приобретены.
+Requires RDNA 3 or 4 and downloaded DLSSNR files. ||| Требуются RDNA 3 или 4 и скачанные файлы DLSSNR.
+Requires Windows HDR enabled on your display. ||| Требуется включённый HDR в параметрах дисплея Windows.
+Resolution of decoration textures, as a power-of-two shift down. ||| Разрешение текстур декораций со снижением в степени двойки.
+Resolution of lens flares as a power-of-two division of the screen. ||| Разрешение бликов объектива относительно экрана (деление в степени двойки).
+Resolution scale for neural rendering. ||| Масштаб разрешения нейросетевого рендеринга.
+Resolution, frame-rate cap, upscaler, frame generation, latency, and HUD. ||| Разрешение, лимит FPS, масштабирование, генерация кадров, задержка и HUD.
+Resolution, fullscreen mode, aspect ratio, HDR and cutscenes. ||| Разрешение, полноэкранный режим, соотношение сторон, HDR и кат-сцены.
+Response curve for the left analog stick. ||| Кривая отклика левого аналогового стика.
+Response curve for the right analog stick. ||| Кривая отклика правого аналогового стика.
+Right stick response ||| Кривая отклика правого стика
+Right stick sensitivity ||| Чувствительность правого стика
+Route in-game phone calls to the controller speaker. ||| Направляет игровые телефонные звонки на динамик контроллера.
+Route police radio chatter to the controller speaker. ||| Направляет переговоры полицейской рации на динамик контроллера.
+RR preset (RTX) ||| Пресет RR (RTX)
+RT build (hardware) ||| Построение RT (аппаратное)
+RT compaction (HW) ||| Уплотнение RT (аппаратное)
+RT distant light shadows ||| RT-тени дальних источников света
+RT global illumination quality. ||| Качество глобального освещения RT.
+RT hit triangles (HW) ||| Треугольники пересечений RT (аппаратное)
+RT moving shadows ||| RT-тени движущихся объектов
+Runtimes downloaded. Game settings were left untouched. ||| Компоненты скачаны. Настройки игры не изменены.
+Samples of screen-space reflection and occlusion. ||| Количество выборок экранных отражений и затенения.
+Saved {0} INI setting(s) and all launch env/CLI options. ||| Сохранено параметров INI: {0}, а также все параметры среды/CLI запуска.
+Saved {0} setting(s), DLC, and env options to {1}. ||| Сохранено параметров: {0}, DLC и параметры среды в {1}.
+Saved monitor (unavailable) ||| Сохранённый монитор (недоступен)
+Saved settings.ini, but env options could not be saved: {0} ||| settings.ini сохранён, но не удалось сохранить параметры среды: {0}
+Saved settings.ini, but launch options could not be saved: {0} ||| settings.ini сохранён, но не удалось сохранить параметры запуска: {0}
+Saved Suspect {0} game settings ({1} INI change(s) + env options). ||| Сохранены настройки Suspect {0} (изменения INI: {1} и параметры среды).
+Saved Vodka Continued game settings ({0} INI change(s) + launch env/CLI options). ||| Сохранены настройки Vodka Continued (изменения INI: {0} и параметры среды/CLI запуска).
+Scale factor for the performance overlay. ||| Коэффициент масштаба оверлея производительности.
+Scales motion blur intensity. ||| Масштабирует интенсивность размытия движения.
+Scales object and grass detail distance. ||| Масштабирует дальность детализации объектов и травы.
+Scales object draw distance. ||| Масштабирует дальность отрисовки объектов.
+Scaling mode ||| Режим масштабирования
+Screen & Window ||| Экран и окно
+Screen darkening strength ||| Сила затемнения экрана
+screen edges ||| По краям экрана
+Screen-space reflections on water. ||| Экранные отражения на воде.
+Screen, resolution, ultrawide, letterboxing, VSync, HDR10, and overlays. ||| Экран, разрешение, сверхширокий формат, чёрные полосы, VSync, HDR10 и оверлеи.
+Script null guard (Native) ||| Защита от пустых объектов скриптов (Native)
+Scroll wheel weapon switch ||| Переключение оружия колёсиком мыши
+Search: {0} ||| Поиск: {0}
+Select DLSS, FSR, or off. ||| Выберите DLSS, FSR или отключение.
+Select DLSS, FSR, XeSS, TAAU, or off. ||| Выберите DLSS, FSR, XeSS, TAAU или отключение.
+Sets upscaling, frame generation, texture quality, draw distance, and crowd/traffic density. ||| Задаёт масштабирование, генерацию кадров, качество текстур, дальность отрисовки и плотность людей и машин.
+Settings for VIctory - Bogdy NVIDIA v1.1+. Changes are saved at once; the game reads them when it starts. You can also press F10 in-game. ||| Настройки VIctory - Bogdy NVIDIA v1.1+. Изменения сохраняются сразу, игра читает их при запуске. Также можно нажать F10 в игре.
+Settings menu key ||| Клавиша меню настроек
+Shaders, Water & Detail ||| Шейдеры, вода и детализация
+Shadow black level (0–100). ||| Уровень чёрного теней (0–100).
+Shadow quality ||| Качество теней
+Shadows of particles. ||| Тени частиц.
+Sharp reflection shadows ||| Чёткие тени в отражениях
+Sharp sun shadows ||| Чёткие солнечные тени
+Sharpener (NVIDIA) ||| Резкость (NVIDIA)
+Sharpening filter ||| Фильтр резкости
+Sharpening strength (off to 1.0). ||| Сила резкости (от выключения до 1,0).
+Sharper textures ||| Более чёткие текстуры
+Sharper, fuller reflections (needs DLSS + Ray Reconstruction). ||| Более чёткие и полные отражения (требуются DLSS и реконструкция лучей).
+Shoot trigger effect ||| Эффект курка при стрельбе
+Show FPS overlay (F9) ||| Показывать FPS-оверлей (F9)
+Show WingVIn overlay HUD ||| Показывать HUD WingVIn
+Show WingVIn splash screen ||| Показывать заставку WingVIn
+Showing {0} settings.ini option(s) ({1} from file) + DLC & SUSPECT_NATIVE_* env options. Resolution and CVV apply on next start. You can change other settings in-game by pressing F10. ||| Параметры settings.ini: {0} (из файла: {1}), а также параметры DLC и SUSPECT_NATIVE_*. Разрешение и CVV применятся при следующем запуске. Другие параметры можно менять в игре клавишей F10.
+Showing {0} launch/DLC options + {1} settings.ini options. You can change other settings in-game by pressing F10. ||| Параметры запуска и DLC: {0}, параметры settings.ini: {1}. Остальные настройки можно менять в игре клавишей F10.
+Showing {0} settings ({1} from settings.ini + all 81 engine overrides + LARP_* / CLI launch options). You can change other settings in-game by pressing F10. ||| Параметры: {0} (из settings.ini: {1} и все 81 переопределение движка, LARP_* и параметры CLI). Другие параметры можно менять в игре клавишей F10.
+Shows FPS and frame-time HUD. ||| Показывает FPS и время кадра.
+Shows low-FPS/VRAM warning alerts. ||| Показывает предупреждения о низком FPS и недостатке видеопамяти.
+Shows notification when changing view. ||| Показывает уведомление при смене вида.
+Shows on-screen camera toggle prompt. ||| Показывает экранную подсказку смены камеры.
+Shows or hides cinematic bars in cutscenes. ||| Показывает или скрывает чёрные полосы в кат-сценах.
+Shows or hides side bars in the pause menu. ||| Показывает или скрывает боковые полосы меню паузы.
+Shows performance stats overlay on launch. ||| Показывает статистику производительности при запуске.
+Silver Aardwold Optimized ||| Silver Aardwold (оптимизированная)
+Size under which small objects are not drawn. ||| Размер, ниже которого мелкие объекты не отрисовываются.
+Skin detail preservation. ||| Сохранение деталей кожи.
+Skin linked to structure ||| Привязка кожи к структуре
+Skin structure ||| Структура кожи
+Skip intros, fast boot options and gameplay conveniences. ||| Пропуск вступлений, быстрый запуск и удобство игры.
+Skip Press Play (load newest save) ||| Пропустить «Нажмите играть» (загрузить последнее сохранение)
+Skip start screen ||| Пропустить стартовый экран
+Skip videos ||| Пропуск видеороликов
+Skips intro logo videos in Native mode. ||| Пропускает вступительные ролики с логотипами в режиме Native.
+Skips startup intro videos when launching. ||| Пропускает вступительные ролики при запуске.
+Skips startup intro videos. ||| Пропускает вступительные ролики.
+Skips the start screen prompt when possible. ||| По возможности пропускает приглашение на стартовом экране.
+Small FP8 ||| Малая FP8
+Small FP8 Optimized ||| Малая FP8 (оптимизированная)
+Small light occlusion ||| Затенение малых источников света
+Small objects culling ||| Отсечение мелких объектов
+Smooth frame pacing ||| Плавная выдача кадров
+Smooth frame pacing mode (Native). ||| Плавная выдача кадров (Native).
+Smooth lamp shadows ||| Плавные тени фонарей
+Smooth reflection shadows ||| Плавные тени в отражениях
+Smoother hair (FSR 4) ||| Сглаживание волос (FSR 4)
+Soft shadows. ||| Мягкие тени.
+Softens grainy ray-traced lamp shadows. ||| Смягчает зернистые трассируемые тени ламп.
+Softer highlights ||| Более мягкие светлые участки
+Sound and light ||| Звук и подсветка
+Sound output, keyboard/mouse and controller support. ||| Вывод звука, клавиатура и мышь, поддержка геймпадов.
+Speaker volume ||| Громкость динамика
+Specified element is already the logical child of another element ||| Указанный элемент уже является логическим дочерним элементом другого.
+Sprint mode ||| Режим спринта
+Standalone RTAO ||| Отдельное RTAO
+Start & DLC ||| Запуск и DLC
+Startup & Gameplay ||| Запуск и игровой процесс
+Stay under screen rate ||| Не превышать частоту экрана
+Steadier sound ||| Более стабильный звук
+Steam Controller HD haptics ||| HD-виброотклик Steam Controller
+Stops tearing; adds some input lag. ||| Убирает разрывы, увеличивает задержку ввода.
+Streamed texture resolution. ||| Разрешение потоковых текстур.
+Strength of DLSS 5 neural rendering. ||| Сила нейросетевого рендеринга DLSS 5.
+Strength of DualSense adaptive triggers. ||| Сила адаптивных курков DualSense.
+Strength of screen-edge darkening. ||| Сила затемнения краёв экрана.
+Stretch picture to fill the window. ||| Растягивает изображение на всё окно.
+Stronger water reflections ||| Усиленные отражения на воде
+Style grade ||| Цветокоррекция стиля
+Suspect {0} — Game Settings ||| Suspect {0} — настройки игры
+Suspect runner profile not found. ||| Профиль раннера Suspect не найден.
+SUSPECT_NATIVE_DLC_OWNED — force DLC entitlement flag. ||| SUSPECT_NATIVE_DLC_OWNED — принудительный флаг владения DLC.
+SUSPECT_NATIVE_FG_BACKEND — streamline, fsr, xess, or mvfg. ||| SUSPECT_NATIVE_FG_BACKEND — streamline, fsr, xess или mvfg.
+SUSPECT_NATIVE_MFG_UNLOCKER — enable/disable MFG unlocker DLL. ||| SUSPECT_NATIVE_MFG_UNLOCKER — включить/отключить DLL разблокировки MFG.
+SUSPECT_NATIVE_MNK — 1 enables, 0 disables. ||| SUSPECT_NATIVE_MNK — 1 включает, 0 отключает.
+SUSPECT_NATIVE_NO_PADS — 1 ignores controllers. ||| SUSPECT_NATIVE_NO_PADS — 1 игнорирует геймпады.
+SUSPECT_NATIVE_PC_CONTROLS — built-in keyboard/mouse handler. ||| SUSPECT_NATIVE_PC_CONTROLS — встроенный обработчик клавиатуры и мыши.
+SUSPECT_NATIVE_SCRIPT_NULL — answer calls on missing script objects. ||| SUSPECT_NATIVE_SCRIPT_NULL — отвечает на вызовы отсутствующих объектов скриптов.
+Swapchain present sync interval. ||| Интервал синхронизации вывода swapchain.
+Swipe down ||| Свайп вниз
+Swipe down (hold) ||| Свайп вниз (удержание)
+Swipe left ||| Свайп влево
+Swipe left (hold) ||| Свайп влево (удержание)
+Swipe right ||| Свайп вправо
+Swipe right (hold) ||| Свайп вправо (удержание)
+Swipe up ||| Свайп вверх
+Swipe up (hold) ||| Свайп вверх (удержание)
+System & Advanced ||| Система и расширенные параметры
+Target console profile. ||| Целевой профиль консоли.
+Target frame-rate limit. ||| Целевое ограничение FPS.
+Temporal anti-aliasing mode. ||| Режим временного сглаживания.
+Temporal anti-aliasing toggle. ||| Переключатель временного сглаживания.
+Temporal anti-aliasing. ||| Временное сглаживание.
+Tenkeyless aircraft keys ||| Клавиши самолёта без цифрового блока
+Tequila — Game Settings ||| Tequila — настройки игры
+Tequila Liquid Glass or Game monochrome style. ||| Стиль Tequila Liquid Glass или игровой монохромный.
+Tessellation level. ||| Уровень тесселяции.
+Tessellation of trees. ||| Тесселяция деревьев.
+Tessellation of water. ||| Тесселяция воды.
+Texture cache (MiB) ||| Кэш текстур (МиБ)
+Texture detail distance scale for all textures. ||| Масштаб дальности детализации всех текстур.
+Texture detail distance scale for buildings. ||| Масштаб дальности детализации текстур зданий.
+Texture detail distance scale for distant models. ||| Масштаб дальности детализации текстур дальних моделей.
+Texture detail distance scale for far models (level 1). ||| Масштаб дальности детализации текстур дальних моделей (уровень 1).
+Texture detail distance scale for far models (level 2). ||| Масштаб дальности детализации текстур дальних моделей (уровень 2).
+Texture detail distance scale for far models (level 3). ||| Масштаб дальности детализации текстур дальних моделей (уровень 3).
+Texture detail distance scale for far models (level 4). ||| Масштаб дальности детализации текстур дальних моделей (уровень 4).
+Texture detail distance scale for HD models. ||| Масштаб дальности детализации текстур HD-моделей.
+Texture detail distance scale for high-detail materials. ||| Масштаб дальности детализации текстур материалов высокого качества.
+Texture detail distance scale for low-detail materials. ||| Масштаб дальности детализации текстур материалов низкого качества.
+Texture detail distance scale for medium-detail materials. ||| Масштаб дальности детализации текстур материалов среднего качества.
+Texture detail distance scale for objects. ||| Масштаб дальности детализации текстур объектов.
+Texture detail distance scale for orphan HD models. ||| Масштаб дальности детализации текстур отдельных HD-моделей.
+Texture detail, draw distance, density, and post-processing effects. ||| Детализация текстур, дальность отрисовки, плотность и постобработка.
+Texture distance, high mat. ||| Дальность текстур, высок. мат.
+Texture distance, low mat. ||| Дальность текстур, низк. мат.
+Texture distance, medium mat. ||| Дальность текстур, сред. мат.
+Texture level bias (engine) ||| Смещение уровня текстур (движок)
+Texture level bias added by hand (below 0 sharper, above 0 blurrier). ||| Смещение уровня текстур вручную (отрицательное — резче, положительное — размытее).
+Texture mip bias ||| Смещение mip-текстур
+Texture quality (engine) ||| Качество текстур (движок)
+Texture sharpness ||| Резкость текстур
+Texture streaming budget (MB) ||| Бюджет потоковой загрузки текстур (МБ)
+Textures, LOD bias, draw distances, densities, first-person view, camera effects, and lighting. ||| Текстуры, смещение LOD, дальность отрисовки, плотность, вид от первого лица, эффекты камеры и освещение.
+The game's own settings. Changes are saved at once. ||| Собственные настройки игры. Изменения сохраняются сразу.
+The selected Vodka settings file changed. ||| Выбранный файл настроек Vodka изменился.
+The title's graphics preset number. ||| Номер пресета графики игры.
+Tinted shadows of see-through surfaces. ||| Цветные тени прозрачных поверхностей.
+Title Default ||| По умолчанию в игре
+Title texture quality level. ||| Уровень качества текстур игры.
+Top Middle ||| Сверху по центру
+Top, bottom, and side darkening. ||| Затемнение сверху, снизу и по бокам.
+Touchpad sensitivity ||| Чувствительность сенсорной панели
+Traces ray-traced reflections at full detail (next launch). ||| Трассирует отражения с полной детализацией (при следующем запуске).
+Transformer/CNN model preset (M, L, K, J). ||| Пресет модели Transformer/CNN (M, L, K, J).
+Trigger stiffness ||| Жёсткость курков
+Trigger strength (launch) ||| Сила курков (при запуске)
+Turn on HDR in Windows display settings first. ||| Сначала включите HDR в настройках экрана Windows.
+Turns on DLSSNR-AMD on RDNA 3/4 GPUs. ||| Включает DLSSNR-AMD на видеокартах RDNA 3/4.
+UI brightness when RenoDX HDR is active. ||| Яркость интерфейса при активном RenoDX HDR.
+ultra quality ||| Ультракачество
+Ultrawide (uw-options.ini) ||| Сверхширокий экран (uw-options.ini)
+Upper limit on motion blur length. ||| Верхний предел длины размытия движения.
+Upscaler quality ||| Качество масштабирования
+Upscaler sharpening strength. ||| Сила резкости масштабирования.
+Upscaling & Frame Gen ||| Масштабирование и генерация кадров
+Upscaling & Frame Generation ||| Масштабирование и генерация кадров
+Upscaling mode ||| Режим масштабирования
+Use pre-history ||| Использовать предысторию
+Use Pre-Settings - {0} ||| Использовать предварительную настройку — {0}
+Use RT cores ||| Использовать RT-ядра
+Use the mouse wheel to switch weapons. ||| Используйте колесо мыши для смены оружия.
+Uses a dark window title bar. ||| Использует тёмную строку заголовка.
+Uses fsr4-int8/amd_fidelityfx_upscaler_dx12.dll (next launch). ||| Использует fsr4-int8/amd_fidelityfx_upscaler_dx12.dll (при следующем запуске).
+Uses neutral reflection probe lighting. ||| Использует нейтральное освещение проб отражений.
+Uses NVAPI CPU-Visible VRAM optimization on RTX cards. ||| Использует оптимизацию NVAPI CPU-Visible VRAM на RTX.
+Uses NVAPI CVV for faster uploads (applies on next start). ||| Использует NVAPI CVV для быстрой передачи данных (при следующем запуске).
+Variable-rate shading. ||| Шейдинг с переменной частотой.
+Vehicle camera auto-center ||| Автоцентрирование автомобильной камеры
+Vehicles in high detail at once. ||| Количество машин высокой детализации одновременно.
+Vibration strength ||| Интенсивность вибрации
+Vignette & colour gradient ||| Виньетка и цветовой градиент
+Visual style preset for neural rendering. ||| Пресет визуального стиля нейросетевого рендеринга.
+Vodka Continued — Game Settings ||| Vodka Continued — настройки игры
+VODKA_PT_FULL=1 — full path tracing (NVIDIA RTX + Legacy renderer; pauses Neural Rendering). ||| VODKA_PT_FULL=1 — полная трассировка путей (NVIDIA RTX и Legacy-рендерер; приостанавливает нейросетевой рендеринг).
+VRAM limit (MB) ||| Лимит видеопамяти (МБ)
+VSync (launch env) ||| VSync (параметр запуска)
+Walk & drive in phone apps ||| Ходьба и вождение в приложениях телефона
+Wanted stars light bar ||| Подсветка по звёздам розыска
+Warm/cool image balance. ||| Баланс тёплых и холодных цветов.
+Warps the 3D view to latest aim. ||| Корректирует 3D-вид по последнему прицеливанию.
+Warps the 3D view to latest mouse aim. ||| Корректирует 3D-вид по последнему движению мыши при прицеливании.
+Warps the 3D view toward your aim. ||| Корректирует 3D-вид в направлении прицеливания.
+Water lighting tweak. ||| Настройка освещения воды.
+Water reflection filter ||| Фильтр отражений воды
+WC heap integrity check ||| Проверка целостности WC heap
+Weapon wheel sensitivity ||| Чувствительность колеса оружия
+Weather override ||| Переопределение погоды
+When the performance advisor shows alerts or limiter bar. ||| Когда советник производительности показывает предупреждения или индикатор ограничителя.
+Which button icons the game shows. ||| Какие значки кнопок показывает игра.
+Which side of the screen shows the F9 panel. ||| С какой стороны экрана показывается панель F9.
+Width of water reflections. ||| Ширина отражений на воде.
+Window glass distance (m) ||| Дальность оконного стекла (м)
+Window glass strength ||| Сила эффекта оконного стекла
+Window mode, frame-rate cap, aspect ratio, scaling, HDR10, Dolby Vision, gamma, and exposure. ||| Режим окна, ограничение FPS, соотношение сторон, масштабирование, HDR10, Dolby Vision, гамма и экспозиция.
+Window scaling behavior. ||| Поведение масштабирования окна.
+Window/system tweaks, shader precompile workers, NVAPI CVV, and extra settings.ini keys. ||| Настройки окна и системы, потоки компиляции шейдеров, NVAPI CVV и дополнительные ключи settings.ini.
+Windows Dolby Vision compatibility ||| Совместимость Windows Dolby Vision
+WingVIn — Game Settings ||| WingVIn — настройки игры
+WingVIn page in pause menu ||| Страница WingVIn в меню паузы
+With VSync on, 2 shows a frame every second refresh. ||| При включённой VSync значение 2 выводит кадр при каждом втором обновлении.
+Worker threads used while preloading assets. ||| Потоки для предварительной загрузки ресурсов.
+World & Effects ||| Мир и эффекты
+World & Extras ||| Мир и дополнения
+World speaker volume ||| Громкость динамиков мира
+Xbox Series S (lower VRAM) ||| Xbox Series S (меньше видеопамяти)
+Xbox Series S or Series X profile. ||| Профиль Xbox Series S или Series X.
+XeFG async compute ||| Асинхронные вычисления XeFG
+Yellow color filter ||| Жёлтый цветовой фильтр
+# ---- Runner filter
+# ---- Runner cards, descriptions and dedicated-launch actions
+AMD FidelityFX files from the Runtime download. ||| Файлы AMD FidelityFX из загрузки компонентов.
+Built from source. Launch runs victory.exe play with your game exe. Console and GPU options are not used. ||| Собирается из исходников. При запуске victory.exe play использует исполняемый файл игры. Параметры консоли и видеокарты не используются.
+Built-in MFG-Unlocker for DLSS Frame Generation (RTX 20/30/40). ||| Встроенный MFG-Unlocker для генерации кадров DLSS (RTX 20/30/40).
+Intel XeSS files from the Runtime download. ||| Файлы Intel XeSS из загрузки компонентов.
+Load the .dll and .asi mods (LARP_NO_MODS=1 turns them off). ||| Загружать моды .dll и .asi (LARP_NO_MODS=1 отключает их).
+NVIDIA DLSS files from the Runtime download. ||| Файлы NVIDIA DLSS из загрузки компонентов.
+NVIDIA Streamline files from the Runtime download. ||| Файлы NVIDIA Streamline из загрузки компонентов.
+Save and settings data, inside %LOCALAPPDATA%\vodka-continued. ||| Сохранения и настройки в %LOCALAPPDATA%\vodka-continued.
+Shader and driver caches, inside %LOCALAPPDATA%\vodka-continued. ||| Кэш шейдеров и драйверов в %LOCALAPPDATA%\vodka-continued.
+Start environment for Vodka ||| Среда запуска Vodka
+Start environment for Vodka Continued ||| Среда запуска Vodka Continued
+Start environment for Vodka-RDNA ||| Среда запуска Vodka-RDNA
+The Mods page folder, inside %LOCALAPPDATA%\vodka-continued. ||| Папка страницы модов в %LOCALAPPDATA%\vodka-continued.
+Vodka Continued: the continuation of Vodka 1.0.2 from the last version of the original project. It installs the Windows zip from the releases page into %LOCALAPPDATA%\vodka-continued. ||| Vodka Continued — продолжение Vodka 1.0.2 на основе последней версии исходного проекта. Устанавливает ZIP для Windows со страницы выпусков в %LOCALAPPDATA%\vodka-continued.
+Vodka will no longer receive updates because the project has stopped. The last version is 0.9.2 and it will stay that way. ||| Vodka больше не будет получать обновлений: проект закрыт. Последняя версия — 0.9.2.
+Vodka-RDNA: VODKA for AMD Radeon cards (RDNA 2/3). Download the source and press Build, then you can play the game. First-time downloaders need to download the required files through Runtime after building. Use FSR; the DLSS options need an NVIDIA card. ||| Vodka-RDNA — VODKA для видеокарт AMD Radeon (RDNA 2/3). Скачайте исходники и нажмите «Собрать», затем можно играть. При первой установке после сборки скачайте необходимые компоненты через раздел Runtime. Используйте FSR: для DLSS нужна видеокарта NVIDIA.
+Suspect Native (NVIDIA, AMD, Intel). Installs directly into %LOCALAPPDATA%\Suspect\native with its own settings and shaders. For the older Classic 3.x build, see Suspect Classic under Other runners. ||| Suspect Native (NVIDIA, AMD, Intel). Устанавливается непосредственно в %LOCALAPPDATA%\Suspect\native с собственными настройками и шейдерами. Старая сборка Classic 3.x доступна в разделе «Другие раннеры» под названием Suspect Classic.
+Suspect Classic (3.x, NVIDIA only). Installs directly into %LOCALAPPDATA%\Suspect\classic, separate from Suspect (Native). ||| Suspect Classic (3.x, только NVIDIA). Устанавливается непосредственно в %LOCALAPPDATA%\Suspect\classic отдельно от Suspect Native.
+Installs Coroq-windows-x64.zip into %LOCALAPPDATA%\coroq. Launch Game starts native\coroq-engine.exe directly with your Game Executable from Settings. ||| Устанавливает Coroq-windows-x64.zip в %LOCALAPPDATA%\coroq. «Запустить игру» напрямую запускает native\coroq-engine.exe с исполняемым файлом игры, указанным в настройках.
+WingVIn is PengVIn for Windows. It follows PengVIn's own changes closely and still builds for Linux. It plays your own dump of the title; nothing of the title is in here or comes with it. ||| WingVIn — версия PengVIn для Windows. Следует изменениям PengVIn и сохраняет поддержку сборки для Linux. Запускает вашу собственную копию игры; игровые файлы не входят в комплект.
+Only for Nvidia. Runs tequila.exe from %LocalAppData%\tequila-n with the Game Folder from Settings. Install downloads tequila-win64.zip from a Tequila release. ||| Только для NVIDIA. Запускает tequila.exe из %LocalAppData%\tequila-n с папкой игры, указанной в настройках. «Установить» скачивает tequila-win64.zip из выпуска Tequila.
+Runs MiniXS.exe from %LocalAppData%\minixs. Install downloads a MiniXS release; Play starts the Game Executable from Settings in Series S or Series X mode. Runtime downloads the files it needs. ||| Запускает MiniXS.exe из %LocalAppData%\minixs. «Установить» скачивает выпуск MiniXS; «Играть» запускает исполняемый файл игры из настроек в режиме Series S или Series X. Раздел Runtime скачивает необходимые компоненты.
+The original Larp CNF build. ||| Оригинальная сборка Larp CNF.
+Main ||| Основное
+Main settings ||| Основные настройки
+(release) ||| (выпуск)
+• installed ||| • установлено
+(full install) ||| (полная установка)
+- Game Settings ||| — настройки игры
+(up to date). ||| (последняя версия).
+--update: Skipped. A pre-release is installed. ||| --update: пропущено. Установлена предварительная версия.
+--update: Skipped. Install the first Vodka release from its card. ||| --update: пропущено. Сначала установите выпуск Vodka с карточки.
+--update: Up to date. ||| --update: обновление не требуется.
+. Your saves, settings, data and mods are kept. ||| . Сохранения, настройки, данные и моды остаются.
+↻  Update ||| ↻ Обновить
+=== Installing release {0} === ||| === Установка выпуска {0} ===
+=== Preparing shaders === ||| === Подготовка шейдеров ===
+=== Running {0} launch === ||| === Запуск {0} ===
+=== Running {0} ({1}) === ||| === Запуск {0} ({1}) ===
+=== Running scripts\PLAY_AMD.ps1 ({0}) === ||| === Запуск scripts\PLAY_AMD.ps1 ({0}) ===
+=== Running scripts\PLAY_NVIDIA.ps1 ({0}) === ||| === Запуск scripts\PLAY_NVIDIA.ps1 ({0}) ===
+=== Runtime: {0} into {1} === ||| === Компоненты: {0} в {1} ===
+=== Runtime: checking the files, downloading the missing pinned ones === ||| === Компоненты: проверка файлов и загрузка недостающих ===
+▶  Play ||| ▶ Играть
+✓ installed ||| ✓ установлено
+✗ {0}/{1} files ||| ✗ {0}/{1} файлов
+✗ not found ||| ✗ не найдено
+⬇  Install ||| ⬇ Установить
+1 item needs attention before Play. ||| Перед запуском нужно исправить один пункт.
+1) Close Americas Launcher and start it WITHOUT Administrator rights. ||| 1) Закройте Americas Launcher и запустите его БЕЗ прав администратора.
+2) Close overlay/capture apps (Overwolf, Medal, RTSS/Afterburner, OBS, Steam/Epic/GOG overlays). ||| 2) Закройте программы записи и оверлеи (Overwolf, Medal, RTSS/Afterburner, OBS, Steam/Epic/GOG).
+3) Make sure you have an AMD RX 6000+ (RDNA 2/3/4) GPU with a recent Adrenalin driver and Resizable BAR (SAM) enabled in BIOS. ||| 3) Убедитесь, что у вас AMD RX 6000+ (RDNA 2/3/4) с актуальным драйвером Adrenalin и включённым Resizable BAR (SAM) в BIOS.
+4) Check %LOCALAPPDATA%\wingvin\logs\driver-check.txt for details. ||| 4) Подробности в %LOCALAPPDATA%\wingvin\logs\driver-check.txt.
+A new release is available ({0} -> {1}). Click Install / Update. ||| Доступен новый выпуск ({0} → {1}). Нажмите «Установить / обновить».
+A newer Coroq release is available. Use Install to update. ||| Доступен новый выпуск Coroq. Нажмите «Установить», чтобы обновиться.
+A newer stable release is available. Use Install / Update to get it. ||| Доступен новый стабильный выпуск. Нажмите «Установить / обновить», чтобы скачать его.
+A newer Suspect {0} release is available. Use Install to update. ||| Доступен новый выпуск Suspect {0}. Нажмите «Установить», чтобы обновиться.
+A newer Tequila release is available. Use Install to update. ||| Доступен новый выпуск Tequila. Нажмите «Установить», чтобы обновиться.
+A newer version is available. Use Update Source to update. ||| Доступна новая версия. Нажмите «Обновить исходники».
+A newer WingVIn release is available. Use Install to update. ||| Доступен новый выпуск WingVIn. Нажмите «Установить», чтобы обновиться.
+A pre-release is installed, so it is not compared with the stable releases. ||| Установлен предварительный выпуск, поэтому он не сравнивается со стабильными.
+Already built. Update the source to build a newer version. ||| Уже собрано. Обновите исходники для сборки новой версии.
+AMD GPUs only (RDNA 2, 3 or 4 with Resizable BAR / SAM enabled). Saves and mods live inside WingVIn's folder. ||| Только видеокарты AMD (RDNA 2, 3 или 4 с включённым Resizable BAR / SAM). Сохранения и моды находятся в папке WingVIn.
+Apply {0}'s NVIDIA shader heap setting? ||| Применить настройку кучи шейдеров NVIDIA для {0}?
+bin\configure.ps1 is not in the install folder, so nothing was configured. ||| В папке установки нет bin\configure.ps1, ничего не настроено.
+Changes are written only when you click Save. Applies on the next launch. ||| Изменения записываются только после нажатия «Сохранить». Применятся при следующем запуске.
+Check setup - {0} ||| Проверить настройку — {0}
+Checking Suspect {0} for updates... ||| Проверка обновлений Suspect {0}...
+Choose a Vodka release to download: ||| Выберите выпуск Vodka для скачивания:
+Choose an install location or set the Game Folder in Settings. ||| Выберите место установки или задайте папку игры в настройках.
+configure finished with code {0}. ||| configure завершился с кодом {0}.
+configure stopped. ||| configure остановлен.
+Could not check for updates right now. ||| Не удалось проверить обновления сейчас.
+Could not check for updates. ||| Не удалось проверить обновления.
+Could not connect to {0}. The site may be blocked on your network or temporarily unavailable. Check your internet connection (or try a different network), then try again. ||| Не удалось подключиться к {0}. Возможно, сайт заблокирован в сети или временно недоступен. Проверьте подключение к интернету (или попробуйте другую сеть), затем повторите.
+Could not load releases: {0} ||| Не удалось загрузить выпуски: {0}
+Could not load the CNF releases ||| Не удалось загрузить выпуски CNF
+Could not open config.toml: {0} ||| Не удалось открыть config.toml: {0}
+Could not read the CNF release page ||| Не удалось прочитать страницу выпуска CNF
+Could not read the community releases ||| Не удалось прочитать выпуски сообщества
+Could not save the Vodka migration status. Retry Install / Update. ||| Не удалось сохранить статус переноса Vodka. Повторите «Установить / обновить».
+Could not start Vodka. ||| Не удалось запустить Vodka.
+Could not update config.toml: {0} ||| Не удалось обновить config.toml: {0}
+Darner has not created its settings files yet. Start the game once (Launch Game), then open Game Settings again. ||| Darner пока не создал файлы настроек. Запустите игру один раз («Запустить игру»), затем снова откройте настройки игры.
+Did not finish (exit code {0}). Check the log. ||| Не завершено (код выхода {0}). Проверьте журнал.
+Did not finish. Check the log. ||| Не завершено. Проверьте журнал.
+Display, upscaling and visual options from settings.ini. ||| Экран, масштабирование и визуальные параметры из settings.ini.
+DLC toggles are unavailable on LMB v0.9.0+: LMB itself removed [addons] and LARP_OWNED support (supported on v0.8.x and earlier only). ||| Переключатели DLC недоступны на LMB v0.9.0+: в LMB убрана поддержка [addons] и LARP_OWNED (поддержка только в v0.8.x и старше).
+Done. The runtime files are in {0}. ||| Готово. Файлы компонентов находятся в {0}.
+Done. The runtime files are next to {0}. ||| Готово. Файлы компонентов находятся рядом с {0}.
+Done. You can launch the game now. ||| Готово. Теперь можно запустить игру.
+Download the runtime files that {0} uses. "Download all" puts every file next to {1}. ||| Скачайте компоненты, которые использует {0}. «Скачать всё» помещает каждый файл рядом с {1}.
+Download the source: Stable (latest release) or Experimental (latest commit). Nothing is built. ||| Скачать исходники: стабильные (последний выпуск) или экспериментальные (последний коммит). Сборка не выполняется.
+Each file is checked against its SHA-256 before it is kept. ||| Каждый файл проверяется по SHA-256 перед сохранением.
+ERROR: Could not load releases: {0} ||| ОШИБКА: не удалось загрузить выпуски: {0}
+ERROR: Installation failed: {0} ||| ОШИБКА установки: {0}
+Everything Play needs is in place. If the game still closes, the cause is in the runner or the game: see its log. ||| Всё необходимое для запуска на месте. Если игра всё равно закрывается, причина в раннере или игре; смотрите журнал.
+Experimental engine flags read by the title from settings.ini. ||| Экспериментальные параметры движка, читаемые из settings.ini.
+F1 menu setting saved to darner-settings.txt. Applies on next launch. ||| Настройка меню F1 сохранена в darner-settings.txt. Применится при следующем запуске.
+Fetching get-runtimes.ps1... ||| Получение get-runtimes.ps1...
+Finish building Vodka and close the game first. ||| Сначала завершите сборку Vodka и закройте игру.
+FoxHound's folder changed. Start the install again. ||| Папка FoxHound изменилась. Начните установку заново.
+Game settings change with F10 in the game. ||| Настройки игры меняются клавишей F10 в игре.
+graphics driver didn't load ||| Не загрузился графический драйвер
+Install downloads the nvidia-FULL or amd-FULL release from git.larpcity.xyz/larpcity/larp/releases, then runs configure.cmd in the log below. Play runs series-s.cmd or series-x.cmd. ||| «Установить» скачивает выпуск nvidia-FULL или amd-FULL с git.larpcity.xyz/larpcity/larp/releases, затем запускает configure.cmd (журнал ниже). «Играть» запускает series-s.cmd или series-x.cmd.
+Install Tequila first. Its runtime script comes with it. ||| Сначала установите Tequila. Его скрипт компонентов поставляется вместе с ним.
+Install the source before checking for updates. ||| Установите исходники перед проверкой обновлений.
+Install the source first. ||| Сначала установите исходники.
+Install Vodka first, then check for updates. ||| Сначала установите Vodka, затем проверьте обновления.
+Installation failed: {0} ||| Ошибка установки: {0}
+Installed {0}. ||| Установлено: {0}.
+Installed release {0} into {1}. ||| Установлен выпуск {0} в {1}.
+Installed Suspect {0} {1} ({2}) in {3}. ||| Установлен Suspect {0} {1} ({2}) в {3}.
+Installed Suspect {0} {1}. ||| Установлен Suspect {0} {1}.
+Installed: Experimental (latest commit). Update to the latest Stable or Experimental. ||| Установлена экспериментальная версия (последний коммит). Обновите до последнего стабильного или экспериментального выпуска.
+Installed: Stable {0}. Update to the latest Stable or Experimental. ||| Установлена стабильная версия {0}. Обновите до последнего стабильного или экспериментального выпуска.
+Installing replacement shaders... ||| Установка замен шейдеров...
+Installs the replacement shaders for this version of Vodka-RDNA next to vodka.exe. ||| Устанавливает замены шейдеров для этой версии Vodka-RDNA рядом с vodka.exe.
+Installs the shader replacements the build made (target\shader-replace) next to vodka.exe, each one checked against its hash. ||| Устанавливает замены шейдеров, созданные сборкой (target\shader-replace), рядом с vodka.exe, проверяя контрольную сумму каждого файла.
+Kept the old cache in {0}: {1} already has one. ||| Старый кэш оставлен в {0}: у {1} уже есть свой кэш.
+Larp More Better is not installed. Install it in the launcher first. ||| Larp More Better не установлен. Сначала установите его в лаунчере.
+Launch ended with exit code {0}. ||| Запуск завершился с кодом выхода {0}.
+Launch failed. Install the {0} in 'Runtime' before starting the game. ||| Запуск не удался. Установите {0} в разделе «Компоненты» перед запуском игры.
+Launch finished. ||| Запуск завершён.
+Launching {0}... ||| Запуск {0}...
+LMB v0.9.0+ removed DLC/add-on ownership support ([addons] and LARP_OWNED). Only supported on v0.8.x and earlier. ||| LMB v0.9.0+ больше не поддерживает владение DLC/дополнениями ([addons] и LARP_OWNED). Поддержка только в v0.8.x и старше.
+Moved {0} item(s) (cache, data) from {1} to {2}. ||| Перемещено объектов: {0} (кэш, данные) из {1} в {2}.
+No Coroq releases with Coroq-windows-x64.zip were found. ||| Не найден выпуск Coroq с Coroq-windows-x64.zip.
+No NVIDIA profile change is needed on this PC. ||| На этом ПК не требуется изменение профиля NVIDIA.
+No profile installer for {0} using {1}. ||| Нет установщика профиля для {0} с методом {1}.
+No recognized settings were found in Darner's settings files. ||| В файлах настроек Darner не найдено распознаваемых параметров.
+No release with a zip was found. ||| Не найден выпуск с ZIP-архивом.
+No releases with a Windows zip were found. ||| Не найдены выпуски с ZIP для Windows.
+No stable Suspect {0} release was found. ||| Не найден стабильный выпуск Suspect {0}.
+No update: {0} is already the selected version. ||| Обновление не требуется: {0} уже выбранная версия.
+No WingVIn releases with WingVIn-windows-x64.zip were found. ||| Не найден выпуск WingVIn с WingVIn-windows-x64.zip.
+Not moving {0}: the Vodka folder is set to {1}. ||| {0} не перемещается: папка Vodka задана как {1}.
+NOTE: {0} ||| ПРИМЕЧАНИЕ: {0}
+Nothing is changed: the launcher only looks at these files and folders. Nothing is written, moved or downloaded. ||| Ничего не меняется: лаунчер только проверяет эти файлы и папки. Ничего не записывается, не переносится и не скачивается.
+NVIDIA profile ready. The setting applies the next time you start {0}. ||| Профиль NVIDIA готов. Настройка применится при следующем запуске {0}.
+Only Stable releases are checked for updates. The installed source is not Stable. ||| Проверяются обновления только стабильных выпусков. Установленная версия не является стабильной.
+PengVIn's driver does not run here ||| Драйвер PengVIn не запускается на этом ПК
+PLAY_AMD.ps1 exited with code {0}. ||| PLAY_AMD.ps1 завершился с кодом {0}.
+PLAY_NVIDIA.ps1 exited with code {0}. ||| PLAY_NVIDIA.ps1 завершился с кодом {0}.
+Pre-release installed ||| Установлен предварительный выпуск
+Preparing Coroq installation... ||| Подготовка установки Coroq...
+Preparing Suspect {0} installation... ||| Подготовка установки Suspect {0}...
+Preparing WingVIn installation... ||| Подготовка установки WingVIn...
+Press any key ||| Нажмите любую клавишу
+PS5 Pro settings set back to default. ||| Настройки PS5 Pro сброшены к значениям по умолчанию.
+PS5 Pro: its settings are set in settings.ini. They apply from this start. ||| PS5 Pro: настройки записаны в settings.ini. Применятся с этого запуска.
+PS5 Pro: settings.ini is missing. Start the game once, then choose PS5 Pro again. ||| PS5 Pro: settings.ini отсутствует. Запустите игру один раз, затем снова выберите PS5 Pro.
+Release: {0} ||| Выпуск: {0}
+Rendering layer options from settings.ini. ||| Настройки слоя рендеринга из settings.ini.
+Reserved runner IDs ||| Зарезервированные идентификаторы раннеров
+Run as administrator ||| Запустить от имени администратора
+Runtime - {0} ||| Компоненты — {0}
+Runtime: all files are in place. ||| Компоненты: все файлы на месте.
+Runtime: the check ended with code {0}. See the messages above. ||| Компоненты: проверка завершилась с кодом {0}. См. сообщения выше.
+Section [{0}] from settings.ini. ||| Раздел [{0}] из settings.ini.
+Set the Game Folder in Settings first. ||| Сначала задайте папку игры в настройках.
+Set the NVIDIA shader heap to {0} MB now? Windows will ask for administrator permission. ||| Задать размер кучи шейдеров NVIDIA {0} МБ? Windows запросит права администратора.
+Set your Game Folder / Game Executable in Settings first. ||| Сначала задайте папку игры и исполняемый файл в настройках.
+Setup check: {0} item(s) need attention. ||| Проверка настройки: требуется внимание к {0} пунктам.
+Setup check: everything Play needs is in place. ||| Проверка настройки: всё необходимое для запуска на месте.
+Setup did not finish. Check the messages above. ||| Настройка не завершена. Проверьте сообщения выше.
+Shader Replace did not finish. Check the log. ||| Замена шейдеров не завершена. Проверьте журнал.
+Shader Replace: the pack is installed next to {0}. ||| Замена шейдеров: пакет установлен рядом с {0}.
+Some files could not be deleted (is Tequila running?): {0} ||| Некоторые файлы не удалось удалить (запущена Tequila?): {0}
+Source update did not finish. Check the messages above. ||| Обновление исходников не завершено. Проверьте сообщения выше.
+Stopped. ||| Остановлено.
+Suspect {0} is not installed. Click Install. ||| Suspect {0} не установлен. Нажмите «Установить».
+Suspect {0} is up to date ({1}). ||| Suspect {0} обновлён до последней версии ({1}).
+Suspect Classic (3.x, NVIDIA only). ||| Suspect Classic (3.x, только NVIDIA).
+The {0} is missing next to vodka.exe. Downloading it before the game starts... ||| {0} отсутствует рядом с vodka.exe. Скачивание перед запуском игры...
+The game has closed. ||| Игра закрыта.
+the newest release has no {0}. ||| В последнем выпуске нет {0}.
+The NVIDIA shader heap is set to {0} MB. ||| Куча шейдеров NVIDIA установлена на {0} МБ.
+The shader heap was not set. Accept the administrator prompt and try again. ||| Куча шейдеров не установлена. Примите запрос прав администратора и повторите попытку.
+The UPDATE zip could not be installed ({0}). Installing the FULL zip instead. ||| Не удалось установить ZIP обновления ({0}). Вместо него устанавливается полный ZIP.
+The Vodka source on disk has an older runtime list. Getting the newest runtime script... ||| Исходники Vodka на диске содержат старый список компонентов. Загружается последний скрипт компонентов...
+This is a protected existing installation. Change its location to stop using it; its files will remain. ||| Это защищённая существующая установка. Измените её расположение, чтобы прекратить использование; файлы останутся.
+This runs the program below with nvprofile. It changes the NVIDIA driver profile for {0} and any other applications sharing it. The setting stays after uninstalling {1}. ||| Запускает указанную ниже программу с nvprofile. Меняет профиль драйвера NVIDIA для {0} и других приложений, которые его используют. Настройка сохранится после удаления {1}.
+To download the source, pick 'Install Stable' in the 'Install Source' menu, then click 'Build'. ||| Для скачивания исходников выберите «Установить стабильную» в меню «Установить исходники», затем нажмите «Собрать».
+Tracking suspect-native.exe... ||| Отслеживание suspect-native.exe...
+Uninstall {0}? ||| Удалить {0}?
+Uninstall Tequila ||| Удалить Tequila
+Uninstall Tequila? Every file in the Tequila folder is deleted except the data folder. ||| Удалить Tequila? Все файлы в папке Tequila будут удалены, кроме папки data.
+Up to date: {0}. ||| Обновление не требуется: {0}.
+Update Stable ||| Обновить стабильную
+Updating to {0} with the UPDATE zip. The files it does not carry are kept. ||| Обновление до {0} с помощью UPDATE ZIP. Файлы, отсутствующие в архиве, сохраняются.
+Use Vodka's default data location before recovering legacy saves. ||| Используйте стандартное расположение данных Vodka перед восстановлением старых сохранений.
+VIctory - Bogdy is not installed. Click Install / Update first. ||| VIctory - Bogdy не установлен. Сначала нажмите «Установить / обновить».
+Vodka is not installed. Getting its runtime download script... ||| Vodka не установлен. Загружается его скрипт компонентов...
+WingVIn Mod Support ||| Поддержка модов WingVIn
+WingVIn mod support is not tested yet and may not work for all mods. Developers are actively improving it through updates. ||| Поддержка модов WingVIn пока не прошла полное тестирование и может работать не со всеми модами. Разработчики активно улучшают её в обновлениях.
+WingVIn's driver self-check (win-check --card) timed out or was refused. ||| Самопроверка драйвера WingVIn (win-check --card) превысила время ожидания или была отклонена.
+WingVIn's graphics driver did not load (exit code 11). ||| Графический драйвер WingVIn не загрузился (код выхода 11).
+Writes [addons] ultimate_edition = true into lmb.toml. ||| Записывает [addons] ultimate_edition = true в lmb.toml.
+Writes [addons] vice_city_pack = true into lmb.toml. ||| Записывает [addons] vice_city_pack = true в lmb.toml.
+# ---- Runner storage, quick setup and cards accessibility
+Choose a folder outside the current installation. ||| Выберите папку вне текущей установки.
+Choose a folder, not a file. ||| Выберите папку, а не файл.
+Choose a full folder path below the drive root. ||| Выберите полный путь к папке ниже корня диска.
+Choose an empty destination folder. ||| Выберите пустую папку назначения.
+Choose an empty folder for {0} ||| Выберите пустую папку для {0}
+Choose the CNF-Larp folder containing bin\larp.exe and either series-s.cmd or series-x.cmd. ||| Выберите папку CNF-Larp с bin\larp.exe и series-s.cmd или series-x.cmd.
+Choose the Game Folder and the Game Executable in Settings. The game picture will show here once Quick Play is set up. ||| Выберите папку игры и исполняемый файл в настройках. Изображение игры появится здесь после настройки быстрого запуска.
+Could not save detected runner locations: {0} ||| Не удалось сохранить обнаруженные расположения раннеров: {0}
+Could not uninstall {0}: {1} ||| Не удалось удалить {0}: {1}
+Folder actions do not match the definition for {0}. ||| Действия с папкой не соответствуют определению {0}.
+Install location… ||| Расположение установки…
+Move runner folder ||| Переместить папку раннера
+Moving runner: {0}% ({1} of {2}) ||| Перемещение раннера: {0}% ({1} из {2})
+No Quick Setup installer for {0}. ||| Нет установщика быстрой настройки для {0}.
+Refusing to delete {0} because it is your Game Folder. ||| Удаление {0} отклонено: это папка игры.
+Runner locations ||| Расположение раннеров
+Runner moved to {0} ||| Раннер перемещён в {0}
+The folder overlaps {0} ||| Папка пересекается с {0}
+The runner must be separate from the game folder. ||| Папка раннера должна быть отдельно от папки игры.
+This folder contains other files. Choose an empty folder or an existing matching installation. ||| В папке есть другие файлы. Выберите пустую папку или существующую подходящую установку.
+This location overlaps {0} ||| Расположение пересекается с {0}
+Unlink the external executable before moving this installation. ||| Отсоедините внешний исполняемый файл перед перемещением установки.
+xbs_splash.png could not be read. ||| Не удалось прочитать xbs_splash.png.
+Could not move the runner folder. ||| Не удалось переместить папку раннера.
+Move the entire folder, including its mods and settings? ||| Переместить всю папку вместе с модами и настройками?
+Use this existing installation? Future updates may change its files. ||| Использовать эту существующую установку? Будущие обновления могут изменить её файлы.
+Use this runner's folder inside the shared Runners folder? ||| Использовать папку раннера внутри общей папки раннеров?
+Some cache files could not be removed: ||| Некоторые файлы кэша не удалось удалить:
+This will delete the entire folder: ||| Будет удалена вся папка:
+This will delete only: ||| Будут удалены только:
+# ---- Additional 3.7.4 interface strings
+Adds a classic weapon wheel giving instant access to every weapon you own (up to 94 weapons) with no carry limit. Open the VISE Menu in-game to configure Open Carry options. Installs as plugins\open_carry.asi. ||| Добавляет классическое колесо выбора оружия без ограничения переносимого оружия (до 94 единиц). Для настройки Open Carry откройте меню VISE в игре. Устанавливается как plugins\open_carry.asi.
+Adds a manual gearbox with clutch, tuning shop with setup sheets, procedural engine audio, driving cameras, telemetry dashboard HUD (shift lights, tyre heat, g-meter, 0-100 & 1/4 mile timers), and wheel support. Installs as plugins\larp-motorsport.asi. ||| Добавляет ручную коробку передач со сцеплением, мастерскую тюнинга с листами настроек, процедурный звук двигателя, камеры вождения, телеметрию на экране (индикаторы переключения передач, нагрев шин, перегрузки, таймеры разгона 0–100 и 1/4 мили) и поддержку руля. Устанавливается как plugins\larp-motorsport.asi.
+Adds a ride-hailing, taxi, and driver career system with contextual passengers, rentals, demand zones on the pause map, perks progression, and a native-style phone app. Open your in-game phone to launch the RydeME Partner app. ||| Добавляет систему заказов поездок, такси и карьеру водителя с пассажирами, арендой, зонами спроса на карте паузы, развитием навыков и приложением в стиле игрового телефона. Откройте игровой телефон и запустите RydeME Partner.
+Adds food delivery to your in-game phone and a usable home fridge where you can store and consume meals. Open your phone to order food via the EatMe app. Installs plugin and Luau scripts into the runner's VISE folder. ||| Добавляет доставку еды на игровой телефон и рабочий холодильник дома, где можно хранить и употреблять блюда. Заказывайте еду через приложение EatMe на телефоне. Копирует плагин и скрипты Luau в папку VISE раннера.
+Adds new driving cameras including first-person with steering hands, drift and 360 cameras, dash cam, VHS look, and enhanced motion blur. Keys: Shift + Numpad 5 (or LB + RB + D-pad Up) opens menu; F8 toggles motion blur; F9 toggles the mod. ||| Добавляет новые камеры вождения: вид от первого лица с руками на руле, камеры дрифта и 360°, видеорегистратор, эффект VHS и улучшенное размытие в движении. Shift + Num 5 (или LB + RB + крестовина вверх) открывает меню, F8 переключает размытие, F9 включает и отключает мод.
+by Aciseus · Hides the Criminal Profile system (VISE) ||| Aciseus · Скрытие системы криминального профиля (VISE)
+by AllTooSloppy · Automatic body looting on walk-over (VISE) ||| AllTooSloppy · Автоматический сбор предметов при проходе рядом (VISE)
+by diskondire · Ride-hailing, taxi & driver career (VISE) ||| diskondire · Заказ поездок, такси и карьера водителя (VISE)
+by dtrack2 · New driving cameras, motion blur & VHS look (VISE) ||| dtrack2 · Новые камеры вождения, размытие и эффект VHS (VISE)
+by dtrack2 · Volumetric exhaust flames & custom colours (VISE) ||| dtrack2 · Объёмное пламя выхлопа и настраиваемые цвета (VISE)
+by gtracerr · Rescue, feed & heal injured animals (VISE Luau) ||| gtracerr · Спасение, кормление и лечение раненых животных (VISE Luau)
+by inerthel-agi · All-weapon wheel with no carry limit (VISE) ||| inerthel-agi · Колесо выбора без ограничений (VISE)
+by MART1NVNNNN · Steering wheel, manual gearbox & FFB (VISE) ||| MART1NVNNNN · Руль, ручная коробка передач и обратная связь (VISE)
+by noburuboer · Keeps Jason & Lucia at Hot Together (VISE) ||| noburuboer · Фиксирует отношения Джейсона и Люсии на уровне Hot Together (VISE)
+by Vausito · Food delivery phone app & home fridge (VISE) ||| Vausito · Доставка еды и домашний холодильник (VISE)
+by voidlab5 · Manual gearbox, tuning shop & telemetry HUD (VISE) ||| voidlab5 · Ручная коробка передач, тюнинг и телеметрия (VISE)
+by WinterMeat · Gore & dismemberment physics (VISE) ||| WinterMeat · Расширенная физика травм (VISE)
+Disables and hides the Criminal Profile row on the Jason & Lucia page and character switch display while keeping all other stats intact. No hotkeys needed. Installs as plugins\DisableCriminalProfile.asi and .ini. ||| Отключает и скрывает строку криминального профиля на странице Джейсона и Люсии и при переключении персонажей. Остальные показатели не изменяются. Горячие клавиши не нужны. Устанавливается как plugins\DisableCriminalProfile.asi и .ini.
+Enhances combat and vehicle collision physics so explosions and hard vehicle hits can dismember targets. Includes an in-game Quick Setup menu and configurable overkill.ini inside plugins\. ||| Улучшает физику боевых взаимодействий и столкновений транспорта с расширенными эффектами повреждений. Содержит игровое меню быстрой настройки и настраиваемый overkill.ini в папке plugins\.
+Keeps Jason and Lucia's relationship locked at Hot Together (4/4). No setup needed — view it in the pause menu (View or V) on the Jason & Lucia page. Installs as scripts\no_relationship.luau. ||| Фиксирует отношения Джейсона и Люсии на уровне Hot Together (4/4). Настройка не нужна: показатель можно посмотреть на странице Джейсона и Люсии в меню паузы (View или V). Устанавливается как scripts\no_relationship.luau.
+No keyboard & mouse support · No mod support. ||| Клавиатура и мышь не поддерживаются · Моды не поддерживаются.
+Refresh runner progress from Local-Interactive progress file ||| Обновить прогресс раннера из файла прогресса Local-Interactive
+Rescue, feed, heal, and recover injured strays and domestic pets you encounter in the world for a Criminal Profile boost and optional rewards from owners. Installs as scripts\animal_clinic.luau inside the runner's VISE folder. ||| Спасайте, кормите и лечите раненых бездомных и домашних животных, которых встречаете в игровом мире, чтобы улучшать криминальный профиль и при желании получать вознаграждения от владельцев. Устанавливается как scripts\animal_clinic.luau в папке VISE раннера.
+Steering wheel and manual gearbox mod with force feedback, clutch, rev lights, gauges, driver camera, and optional opentrack head tracking. Keys: Get in a vehicle and press End (or Page Down on Vodka) to open the setup panel. ||| Мод руля и ручной коробки передач с обратной связью, сцеплением, индикаторами оборотов, приборами, камерой водителя и необязательной поддержкой отслеживания головы OpenTrack. Сядьте в транспорт и нажмите End (или Page Down в Vodka), чтобы открыть панель настройки.
+Uninstall Animal Rescue VI ||| Удалить Animal Rescue VI
+Uninstall Auto Loot ||| Удалить Auto Loot
+Uninstall Better Exhaust Flames ||| Удалить Better Exhaust Flames
+Uninstall Better Vehicle Cam ||| Удалить Better Vehicle Cam
+Uninstall Disable Criminal Profile ||| Удалить Disable Criminal Profile
+Uninstall EatMe ||| Удалить EatMe
+Uninstall Motorsport Mod ||| Удалить Motorsport Mod
+Uninstall MTVI ||| Удалить MTVI
+Uninstall No Relationship ||| Удалить No Relationship
+Uninstall Open Carry ||| Удалить Open Carry
+Uninstall Overkill VI ||| Удалить Overkill VI
+Uninstall RydeME Partner ||| Удалить RydeME Partner
+Volumetric-style exhaust flames timed to every pop, with Classic, Realistic, and Afterburner looks plus custom flame colours and glow. Keys: Shift + L opens the in-game menu; Shift + K toggles the mod on/off. ||| Объёмное пламя выхлопа, синхронизированное с хлопками, с режимами Classic, Realistic и Afterburner, настраиваемыми цветами и свечением. Shift + L открывает игровое меню, Shift + K включает и отключает мод.
+Walk over a body to automatically loot what they carry — no button press required. Installs plugins\AutoLoot.asi and scripts\auto_loot.luau inside the runner's VISE folder. ||| Автоматически собирает предметы при проходе рядом с телом, без нажатия кнопок. Устанавливает plugins\AutoLoot.asi и scripts\auto_loot.luau в папку VISE раннера.
+Outer zip has no inner zip. ||| Во внешнем ZIP-архиве нет вложенного ZIP.
+Original CNF — Runtime ||| Original CNF — среда выполнения
+Original CNF Runtime ||| Среда выполнения Original CNF
+Could not start archive extractor. ||| Не удалось запустить распаковщик архива.
+Could not extract .7z archive (exit {0}): {1} ||| Не удалось распаковать архив .7z (код {0}): {1}
+Set the Game Executable in Settings first. ||| Сначала укажите исполняемый файл игры в настройках.
+Would you like to import your save from another runner into CNF? ||| Хотите импортировать сохранение из другого раннера в CNF?
+Your save files (0 and 1) will be copied unchanged into CNF's GameSave folder format. ||| Файлы ваших сохранений (0 и 1) будут скопированы без изменений в формате папок GameSave для CNF.
+CNF - Import Save ||| CNF — импорт сохранения
+Imported {0} save container(s) into {1}. ||| Импортировано контейнеров сохранений: {0}. Папка: {1}.
+No compatible save containers (SARC*/hash) were found in the selected backup. ||| В выбранной резервной копии не найдены совместимые контейнеры сохранений (SARC*/hash).
+Could not import save into CNF: {0} ||| Не удалось импортировать сохранение в CNF: {0}
+Save Game Header ||| Заголовок сохранения
+Save Game Data ||| Данные сохранения
+Local (offline) progress. Nothing is sent anywhere. ||| Локальный прогресс (офлайн). Данные никуда не отправляются.
+Synced {n0} new places from {1} ({2}). ||| Синхронизировано новых мест: {n0} из {1} ({2}).
+Connected to {0} ({1}) — progress is already up to date. ||| Подключено к {0} ({1}) — прогресс уже актуален.
 """;
 }
