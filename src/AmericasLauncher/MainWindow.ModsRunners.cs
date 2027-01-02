@@ -60,6 +60,7 @@ public partial class MainWindow
         ("No Relationship", ModPickNoRelationship, NoRelationshipStatusText),
         ("Disable Criminal Profile", ModPickDisableCriminalProfile, DisableCriminalProfileStatusText),
         ("Auto Loot", ModPickAutoLoot, AutoLootStatusText),
+        ("Superhuman", ModPickSuperhuman, SuperhumanStatusText),
         ("Local-Interactive", ModPickLocalInteractive, LocalInteractiveStatusText),
         ("Immersive Lights", ModPickImmersiveLights, ImmersiveLightsStatusText),
         ("Radio Volume", ModPickRadioVolume, RadioVolumeStatusText),

@@ -84,6 +84,8 @@ public partial class MainWindow
             n => n.Contains("Disable", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)),
         new("autoloot", "Auto Loot", "AllTooSloppy/auto-loot", BatchModKind.ViseZip, "AutoLoot.asi",
             n => n.StartsWith("AutoLoot", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase), ForgejoHost: "git.gtahub.st"),
+        new("superhuman", "Superhuman", "pbweb-studio/superhuman-mod", BatchModKind.ViseZip, "control_powers",
+            n => n.StartsWith("Superhuman-", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)),
     ];
 
     private static BatchModSpec GetBatchMod(string key) =>
@@ -161,6 +163,7 @@ public partial class MainWindow
         "norelationship" => (NoRelationshipStatusText, NoRelationshipLogText, NoRelationshipInstallButton, NoRelationshipCheckButton, NoRelationshipDeleteButton),
         "disablecriminalprofile" => (DisableCriminalProfileStatusText, DisableCriminalProfileLogText, DisableCriminalProfileInstallButton, DisableCriminalProfileCheckButton, DisableCriminalProfileDeleteButton),
         "autoloot" => (AutoLootStatusText, AutoLootLogText, AutoLootInstallButton, AutoLootCheckButton, AutoLootDeleteButton),
+        "superhuman" => (SuperhumanStatusText, SuperhumanLogText, SuperhumanInstallButton, SuperhumanCheckButton, SuperhumanDeleteButton),
         _ => (null, null, null, null, null),
     };
 
@@ -529,7 +532,8 @@ public partial class MainWindow
             var idx = Array.FindIndex(parts, p =>
                 p.Equals("plugins", StringComparison.OrdinalIgnoreCase)
                 || p.Equals("scripts", StringComparison.OrdinalIgnoreCase)
-                || p.Equals("packages", StringComparison.OrdinalIgnoreCase));
+                || p.Equals("packages", StringComparison.OrdinalIgnoreCase)
+                || p.Equals("mods", StringComparison.OrdinalIgnoreCase));
             var filesIdx = Array.FindIndex(parts, p => p.Equals("files", StringComparison.OrdinalIgnoreCase));
 
             string relPath;
@@ -758,4 +762,9 @@ public partial class MainWindow
     private async void AutoLootCheck_Click(object sender, RoutedEventArgs e) => await CheckBatchModAsync("autoloot");
     private void AutoLootDelete_Click(object sender, RoutedEventArgs e) => DeleteBatchMod("autoloot");
     private void AutoLootGitHub_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(GetBatchMod("autoloot").RepoUrl);
+
+    private async void SuperhumanInstall_Click(object sender, RoutedEventArgs e) => await InstallBatchModAsync("superhuman");
+    private async void SuperhumanCheck_Click(object sender, RoutedEventArgs e) => await CheckBatchModAsync("superhuman");
+    private void SuperhumanDelete_Click(object sender, RoutedEventArgs e) => DeleteBatchMod("superhuman");
+    private void SuperhumanGitHub_Click(object sender, RoutedEventArgs e) => ExternalLink.Open(GetBatchMod("superhuman").RepoUrl);
 }
