@@ -95,7 +95,8 @@ public partial class MainWindow
         {
             ExtractBackupZipToSaves(chosen.Store.PathOf(chosen.Entry), targetSaves);
             var title = string.IsNullOrWhiteSpace(chosen.Entry.Title) ? "Save" : chosen.Entry.Title;
-            var msg = $"Copied \"{title}\" ({chosen.Entry.Progress:0.0}%) into {targetSaves}.";
+            var pct = chosen.Entry.Progress >= 0.9995 ? "100%" : $"{chosen.Entry.Progress * 100:0.0}%";
+            var msg = $"Copied \"{title}\" ({pct}) into {targetSaves}.";
             log?.Invoke(msg);
             LocBox.Show(msg, runnerName, MessageBoxButton.OK, MessageBoxImage.Information);
         }
@@ -122,7 +123,7 @@ public partial class MainWindow
         {
             var entry = item.Entry;
             var title = string.IsNullOrWhiteSpace(entry.Title) ? "Untitled save" : entry.Title;
-            var pct = $"{entry.Progress:0.0}%";
+            var pct = entry.Progress >= 0.9995 ? "100%" : $"{entry.Progress * 100:0.0}%";
             var sourceLabel = item.Store == _sharedSaves.Backups ? "Shared Saves" : entry.Source;
             var label = string.IsNullOrWhiteSpace(sourceLabel)
                 ? $"{title}  —  {pct}"
