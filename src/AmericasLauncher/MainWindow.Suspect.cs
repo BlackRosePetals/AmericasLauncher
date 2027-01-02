@@ -345,9 +345,62 @@ public partial class MainWindow
                 _ = Dispatcher.BeginInvoke(() => RunnerConsole.FocusInputFor(id));
             }
             var launchOptions = _launchStore.Get(id) ?? _launchStore.Get(RunnerIds.Suspect);
-            var launchEnv = launchOptions?.Env is { Count: > 0 } saved
+            var envDict = launchOptions?.Env is { Count: > 0 } saved
                 ? saved.ToDictionary(kv => kv.Key, kv => (string?)kv.Value, StringComparer.OrdinalIgnoreCase)
-                : null;
+                : new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+
+            // Suspect Native only: point DLSS, Streamline, and MFG Unlocker to AmericasLauncher's
+            // own folders (Suspect\native\...) when present, falling back to Suspect Native's
+            // downloaded SDK folder (%LOCALAPPDATA%\suspect-native\nvidia-sdk\Streamline\bin\x64).
+            if (native)
+            {
+                var nativeDir = SuspectPackage.DirFor(true);
+                var sdkX64 = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "suspect-native", "nvidia-sdk", "Streamline", "bin", "x64");
+
+                if (!envDict.TryGetValue("SUSPECT_NATIVE_DLSS_PATH", out var existingDlss) || string.IsNullOrWhiteSpace(existingDlss))
+                {
+                    var launcherDlss = Path.Combine(nativeDir, "dlss");
+                    if (File.Exists(Path.Combine(launcherDlss, "nvngx_dlss.dll")))
+                    {
+                        envDict["SUSPECT_NATIVE_DLSS_PATH"] = launcherDlss;
+                        Log($"DLSS path: {launcherDlss}");
+                    }
+                    else if (File.Exists(Path.Combine(sdkX64, "nvngx_dlss.dll")))
+                    {
+                        envDict["SUSPECT_NATIVE_DLSS_PATH"] = sdkX64;
+                        Log($"DLSS path (SDK fallback): {sdkX64}");
+                    }
+                }
+
+                if (!envDict.TryGetValue("SUSPECT_NATIVE_STREAMLINE_DIR", out var existingSl) || string.IsNullOrWhiteSpace(existingSl))
+                {
+                    var launcherSl = Path.Combine(nativeDir, "streamline");
+                    if (File.Exists(Path.Combine(launcherSl, "sl.interposer.dll")))
+                    {
+                        envDict["SUSPECT_NATIVE_STREAMLINE_DIR"] = launcherSl;
+                        Log($"Streamline path: {launcherSl}");
+                    }
+                    else if (File.Exists(Path.Combine(sdkX64, "sl.interposer.dll")))
+                    {
+                        envDict["SUSPECT_NATIVE_STREAMLINE_DIR"] = sdkX64;
+                        Log($"Streamline path (SDK fallback): {sdkX64}");
+                    }
+                }
+
+                if (!envDict.TryGetValue("SUSPECT_NATIVE_MFG_UNLOCKER_DLL", out var existingMfg) || string.IsNullOrWhiteSpace(existingMfg))
+                {
+                    var mfgDll = Path.Combine(nativeDir, "mfg", "MFGUnlocker.dll");
+                    if (File.Exists(mfgDll))
+                    {
+                        envDict["SUSPECT_NATIVE_MFG_UNLOCKER_DLL"] = mfgDll;
+                        Log($"MFG Unlocker path: {mfgDll}");
+                    }
+                }
+            }
+
+            var launchEnv = envDict.Count > 0 ? envDict : null;
             var fullArgs = string.IsNullOrWhiteSpace(launchOptions?.ExtraArgs) ? args : $"{args} {launchOptions.ExtraArgs.Trim()}";
             var code = await ProcessRunner.RunInteractiveAsync(
                 exe, fullArgs, Path.GetDirectoryName(exe), Line,
