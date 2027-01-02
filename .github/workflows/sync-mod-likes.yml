@@ -31,9 +31,6 @@ jobs:
       - name: Update mod-likes-data branch
         run: |
           set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
           REMOTE="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
           if git ls-remote --exit-code --heads "$REMOTE" mod-likes-data >/dev/null 2>&1; then
             git clone --depth 1 --branch mod-likes-data "$REMOTE" /tmp/likes-repo
@@ -45,6 +42,8 @@ jobs:
 
           cp /tmp/likes.json /tmp/likes-repo/likes.json
           cd /tmp/likes-repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add likes.json
           if git diff --cached --quiet; then
             echo "No changes to likes.json."
