@@ -1940,8 +1940,8 @@ public partial class MainWindow : Window
             {
                 await _launcherUpdates.DownloadAndApplyUpdateAsync(
                     update,
-                    msg => Dispatcher.Invoke(() => LauncherUpdateStatusText.Text = msg),
-                    beforeInstall: () => WaitUntilLauncherIdleAsync(() => LauncherUpdateStatusText.Text = UpdateWaitingText));
+                    msg => Dispatcher.Invoke(() => LauncherUpdateStatusText.Text = Localizer.T(msg)),
+                    beforeInstall: () => WaitUntilLauncherIdleAsync(() => LauncherUpdateStatusText.Text = Localizer.T(UpdateWaitingText)));
                 Application.Current.Shutdown();
             }
             catch (Exception ex)
@@ -2065,18 +2065,20 @@ public partial class MainWindow : Window
                     _launcherUpdating = true;
                     CheckLauncherUpdateButton.IsEnabled = false;
                     OpenReleaseButton.IsEnabled = false;
-                    AutoUpdateBannerText.Text = $"Updating to {res.LatestVersion}... the launcher restarts by itself.";
+                    AutoUpdateBannerText.Text = Localizer.T($"Updating to {res.LatestVersion}... the launcher restarts by itself.");
                     AutoUpdateBanner.Visibility = Visibility.Visible;
                     try
                     {
                         await _launcherUpdates.DownloadAndApplyUpdateAsync(res, msg => Dispatcher.Invoke(() =>
                         {
-                            AutoUpdateBannerText.Text = $"Updating to {res.LatestVersion}: {msg}";
-                            LauncherUpdateStatusText.Text = msg;
+                            var localizedMsg = Localizer.T(msg);
+                            AutoUpdateBannerText.Text = $"{Localizer.T($"Updating to {res.LatestVersion}:")} {localizedMsg}";
+                            LauncherUpdateStatusText.Text = localizedMsg;
                         }), beforeInstall: () => WaitUntilLauncherIdleAsync(() =>
                         {
-                            AutoUpdateBannerText.Text = $"Updating to {res.LatestVersion}: {UpdateWaitingText}";
-                            LauncherUpdateStatusText.Text = UpdateWaitingText;
+                            var localizedWait = Localizer.T(UpdateWaitingText);
+                            AutoUpdateBannerText.Text = $"{Localizer.T($"Updating to {res.LatestVersion}:")} {localizedWait}";
+                            LauncherUpdateStatusText.Text = localizedWait;
                         }));
                     }
                     catch
